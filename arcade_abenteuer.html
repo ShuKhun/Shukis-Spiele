@@ -2,834 +2,967 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Arcade & Karibik-Schatz | Familien-Spielewelt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcade & Karibik-Schatz — Müllers Spielewelt</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --border: #334155;
+    --bg-grad: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    --card-bg: rgba(30, 41, 59, 0.92);
     --accent: #f59e0b;
-    --accent2: #38bdf8;
+    --accent-hover: #d97706;
     --text: #f8fafc;
     --muted: #94a3b8;
-    --success: #22c55e;
+    --success: #10b981;
     --danger: #ef4444;
   }
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 12px;
-    background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
-    color: var(--text); min-height: 100vh;
+    margin: 0;
+    padding: 14px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg-grad);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
   }
-  .container { max-width: 1100px; margin: 0 auto; }
-  .topbar {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-    padding: 10px 15px; margin-bottom: 14px; gap: 10px;
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    backdrop-filter: blur(8px);
+  }
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
   }
   .btn {
-    background: #334155; color: #fff; border: 1px solid #475569;
-    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
-    transition: all 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    background: #334155;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.2s;
   }
-  .btn:hover { background: #475569; transform: translateY(-1px); }
-  .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #000; }
-  .btn-info { background: linear-gradient(135deg, #0284c7, #0369a1); border: none; }
-  .btn-success { background: linear-gradient(135deg, #16a34a, #15803d); border: none; }
+  .btn:hover { background: #475569; }
+  .btn-accent { background: var(--accent); color: #0f172a; }
+  .btn-accent:hover { background: var(--accent-hover); }
+  .btn-success { background: var(--success); color: #0f172a; }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+  }
   .badge {
-    background: #0f172a; border: 1px solid var(--border); padding: 5px 10px;
-    border-radius: 20px; font-size: 0.85rem; color: var(--accent2);
+    background: rgba(15, 23, 42, 0.8);
+    padding: 6px 11px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.12);
   }
   .tabs {
-    display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
   }
   .tab-btn {
-    flex: 1; min-width: 170px; padding: 12px; border-radius: 10px;
-    background: var(--panel); border: 2px solid var(--border); color: var(--muted);
-    font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s;
+    flex: 1;
+    min-width: 150px;
+    padding: 11px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    background: rgba(15, 23, 42, 0.7);
+    color: var(--text);
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 15px;
   }
   .tab-btn.active {
-    border-color: var(--accent); color: #fff;
-    background: linear-gradient(180deg, #293548 0%, #1e293b 100%);
-    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2);
+    border-color: var(--accent);
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
   }
-  .section { display: none; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-  .section.active { display: block; }
-  .hud-bar {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    background: #0f172a; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px;
-    border: 1px solid var(--border); gap: 8px;
+  .game-section { display: none; }
+  .game-section.active { display: block; }
+
+  /* Wimmelbild */
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    background: rgba(15, 23, 42, 0.6);
+    padding: 10px 14px;
+    border-radius: 12px;
   }
-  canvas {
-    display: block; margin: 0 auto; border-radius: 10px; border: 2px solid #475569;
-    background: #050811; max-width: 100%; touch-action: none;
+  .suchliste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 12px;
   }
-  /* Wimmelbild Styles */
-  .wimmel-wrap {
-    position: relative; width: 100%; max-width: 920px; margin: 0 auto;
-    border-radius: 12px; overflow: hidden; border: 2px solid var(--accent);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.6); user-select: none;
+  .such-pill {
+    background: #1e293b;
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
-  .wimmel-bg { width: 100%; display: block; pointer-events: none; }
-  .hidden-obj {
-    position: absolute; transform: translate(-50%, -50%); cursor: pointer;
-    transition: transform 0.35s cubic-bezier(.17,.67,.3,1.33), opacity 0.35s, filter 0.2s;
-    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.85));
+  .such-pill.found {
+    text-decoration: line-through;
+    background: rgba(16, 185, 129, 0.25);
+    border-color: var(--success);
+    color: #6ee7b7;
+  }
+  #wimmel-stage {
+    position: relative;
+    width: 100%;
+    max-width: 860px;
+    aspect-ratio: 16 / 10;
+    margin: 0 auto;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 3px solid var(--accent);
+    background: #1b263b;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    user-select: none;
+  }
+  #wimmel-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .treasure-item {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: transform 0.35s ease, opacity 0.35s ease, filter 0.35s ease;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.75));
     z-index: 5;
   }
-  .hidden-obj:hover { filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.9)); }
-  .hidden-obj.found {
-    transform: translate(-50%, -90%) scale(1.6) rotate(18deg);
-    opacity: 0; pointer-events: none;
+  .treasure-item:hover {
+    transform: translate(-50%, -50%) scale(1.12);
   }
-  .item-dock {
-    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-    margin-top: 12px; padding: 10px; background: #0f172a; border-radius: 10px;
-    border: 1px solid var(--border);
+  .treasure-item.collected {
+    transform: translate(-50%, -90%) scale(1.55) rotate(18deg);
+    opacity: 0;
+    pointer-events: none;
   }
-  .dock-chip {
-    display: flex; align-items: center; gap: 6px; padding: 6px 12px;
-    background: #1e293b; border: 1px solid #475569; border-radius: 20px; font-size: 0.9rem;
+  .hint-pulse {
+    animation: pulseRing 0.8s infinite alternate;
+    filter: drop-shadow(0 0 12px #fde047) !important;
   }
-  .dock-chip.done {
-    text-decoration: line-through; opacity: 0.45; border-color: var(--success); color: var(--success);
+  @keyframes pulseRing {
+    from { transform: translate(-50%, -50%) scale(1.0); }
+    to { transform: translate(-50%, -50%) scale(1.35); }
   }
-  /* 10 Unterschiede Styles */
+  .sparkle {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 26px;
+    pointer-events: none;
+    animation: floatUp 0.7s forwards;
+    z-index: 10;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+    100% { opacity: 0; transform: translate(-50%, -140%) scale(1.5); }
+  }
+
+  /* 10 Unterschiede */
   .diff-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 980px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 880px;
+    margin: 0 auto;
   }
-  @media (max-width: 720px) { .diff-grid { grid-template-columns: 1fr; } }
-  .diff-box { position: relative; border: 2px solid #475569; border-radius: 10px; overflow: hidden; }
+  @media (max-width: 680px) {
+    .diff-grid { grid-template-columns: 1fr; }
+  }
+  .diff-box {
+    position: relative;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0f172a;
+  }
   .diff-label {
-    position: absolute; top: 8px; left: 8px; background: rgba(15,23,42,0.85);
-    padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; z-index: 4;
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    z-index: 4;
   }
-  .pulse-hint {
-    position: absolute; width: 46px; height: 46px; border: 4px solid #22c55e;
-    border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none;
-    animation: ping 1s infinite; z-index: 20;
+  .diff-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    cursor: crosshair;
   }
-  @keyframes ping {
-    0% { transform: translate(-50%, -50%) scale(0.8); opacity: 1; }
-    100% { transform: translate(-50%, -50%) scale(1.7); opacity: 0; }
+  .diff-marker {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border: 3px solid #22c55e;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    box-shadow: 0 0 10px #22c55e;
   }
-  select, input[type="file"] {
-    background: #0f172a; color: #fff; border: 1px solid #475569;
-    padding: 6px 10px; border-radius: 8px;
+
+  /* Breakout */
+  #breakout-wrap {
+    text-align: center;
+  }
+  #breakoutCanvas {
+    background: radial-gradient(circle at top, #1e293b, #090d16);
+    border: 3px solid var(--accent);
+    border-radius: 12px;
+    max-width: 100%;
+    touch-action: none;
+    display: block;
+    margin: 0 auto;
+  }
+  .toast {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid var(--success);
+    color: #a7f3d0;
+    font-weight: 600;
+    display: none;
   }
 </style>
 </head>
 <body>
+
 <div class="container">
-  <div class="topbar">
-    <a href="index.html" class="btn">⬅️ Zurück zum Hub</a>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-      <span class="badge" id="playerBadge">👤 Spieler: Gast</span>
-      <span class="badge" id="stageBadge">🎚️ Stufe: Jugendalter</span>
-      <span class="badge" id="boosterBadge">💡 Tipps: 0 | 🛡️ Breites Pad: Nein</span>
+  <div class="top-bar">
+    <a href="index.html" class="btn" id="back-link">⬅ Startseite</a>
+    <div class="badges">
+      <span class="badge">👤 Spieler: <strong id="ui-player">Gast</strong></span>
+      <span class="badge">🎚 Stufe: <strong id="ui-stufe">Jugendalter</strong></span>
+      <span class="badge">💡 Tipps: <strong id="ui-tipps">0</strong></span>
+      <span class="badge">🛡️ Breit-Pad: <strong id="ui-pad-boost">Nein</strong></span>
     </div>
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('wimmel', this)">🏴‍☠️ Karibik-Wimmelbild</button>
-    <button class="tab-btn" onclick="switchTab('diff', this)">🔎 10 Unterschiede finden</button>
-    <button class="tab-btn" onclick="switchTab('breakout', this)">🧱 Breakout Pro (Lvl 1–100)</button>
+    <button class="tab-btn active" onclick="switchTab('wimmel')">🏴‍☠️ Karibik-Wimmelbild</button>
+    <button class="tab-btn" onclick="switchTab('diff')">🔎 10 Unterschiede finden</button>
+    <button class="tab-btn" onclick="switchTab('breakout')">🧱 Breakout Pro (100 Level)</button>
   </div>
 
-  <!-- ================= 1. KARIBIK WIMMELBILD ================= -->
-  <div id="tab-wimmel" class="section active">
-    <div class="hud-bar">
+  <!-- TAB 1: WIMMELBILD -->
+  <div id="tab-wimmel" class="game-section active">
+    <div class="controls-row">
       <div>
-        <strong>Level <span id="wimLevel">1</span> / 100</strong> •
-        Gefunden: <span id="wimFound">0</span> / <span id="wimTotal">8</span> •
-        ⏱️ <span id="wimTimer">0</span>s
+        <strong>Level <span id="wimmel-lvl">1</span> / 100</strong> — Gefunden: <span id="wimmel-found">0</span> / <span id="wimmel-total">8</span>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <select id="wimSceneSelect" onchange="changeWimmelScene()">
-          <option value="cabin">Kapitänskajüte (Standard)</option>
-          <option value="vault">Privater Handy-Foto-Tresor</option>
-        </select>
-        <label class="btn btn-info" style="cursor:pointer;">
-          📷 Eigenes Foto lokal speichern
-          <input type="file" accept="image/*" style="display:none;" onchange="savePrivatePhoto(event)">
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button class="btn btn-accent" onclick="useWimmelHint()">💡 Tipp-Lupe</button>
+        <label class="btn" style="cursor:pointer;">
+          📷 Eigenes Foto (Lokal)
+          <input type="file" accept="image/*" style="display:none;" onchange="saveLocalPhoto(event)">
         </label>
-        <button class="btn btn-primary" onclick="useWimmelHint()">💡 Tipp-Lupe</button>
-        <button class="btn" onclick="initWimmelLevel()">🔄 Neu mischen</button>
+        <button class="btn" onclick="resetLocalPhoto()">🏝️ Kajüte</button>
+        <button class="btn btn-success" onclick="initWimmel()">🔄 Neue Runde</button>
       </div>
     </div>
 
-    <div class="wimmel-wrap" id="wimmelWrap">
-      <img id="wimmelImg" class="wimmel-bg" src="kapitaenskajuete_wimmelbild.png" alt="Wimmelbild Szene" onerror="fallbackSceneCanvas()">
-      <canvas id="wimmelFallbackCanvas" width="920" height="520" style="display:none; width:100%;"></canvas>
+    <div class="suchliste" id="wimmel-list"></div>
+
+    <div id="wimmel-stage">
+      <img id="wimmel-bg" src="kapitaenskajuete_wimmelbild.png" alt="Wimmelbild Szene" onerror="fallbackScene()">
     </div>
-    <div class="item-dock" id="wimmelDock"></div>
+    <div id="wimmel-toast" class="toast"></div>
   </div>
 
-  <!-- ================= 2. 10 UNTERSCHIEDE FINDEN ================= -->
-  <div id="tab-diff" class="section">
-    <div class="hud-bar">
+  <!-- TAB 2: 10 UNTERSCHIEDE -->
+  <div id="tab-diff" class="game-section">
+    <div class="controls-row">
       <div>
-        <strong>Level <span id="diffLevel">1</span> / 100</strong> •
-        Unterschiede: <span id="diffFound">0</span> / 10 •
-        ❌ Fehlklicks: <span id="diffMistakes">0</span>
+        <strong>Level <span id="diff-lvl">1</span> / 100</strong> — Unterschiede: <span id="diff-found">0</span> / 10 | Fehlklicks: <span id="diff-miss">0</span>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="useDiffHint()">💡 Unterschied zeigen</button>
-        <button class="btn" onclick="initDiffLevel()">🔄 Neues Suchbild</button>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-accent" onclick="useDiffHint()">💡 Unterschied zeigen</button>
+        <button class="btn btn-success" onclick="initDiff()">🔄 Nächstes Bild-Rätsel</button>
       </div>
     </div>
-    <p style="color:var(--muted); margin-top:0; font-size:0.9rem;">
-      Vergleiche beide Bilder genau und tippe auf die <strong>10 versteckten Abweichungen</strong> (im rechten Bild oder links):
-    </p>
+    <p style="text-align:center; color:var(--muted); margin:6px 0 12px;">Tippe im <strong>rechten Bild (Fälschung)</strong> auf die 10 versteckten Abweichungen!</p>
     <div class="diff-grid">
-      <div class="diff-box">
-        <span class="diff-label">Original-Szene</span>
-        <canvas id="diffCanvasLeft" width="480" height="360"></canvas>
+      <div class="diff-box" id="diff-left-box">
+        <span class="diff-label">Original</span>
+        <svg id="svg-orig" class="diff-svg" viewBox="0 0 400 300"></svg>
       </div>
-      <div class="diff-box">
-        <span class="diff-label" style="color:#f59e0b;">Fälschung (10 Unterschiede)</span>
-        <canvas id="diffCanvasRight" width="480" height="360"></canvas>
+      <div class="diff-box" id="diff-right-box">
+        <span class="diff-label" style="color:#fbbf24;">Fälschung (hier tippen!)</span>
+        <svg id="svg-fake" class="diff-svg" viewBox="0 0 400 300" onclick="handleDiffClick(event)"></svg>
       </div>
     </div>
+    <div id="diff-toast" class="toast"></div>
   </div>
 
-  <!-- ================= 3. BREAKOUT PRO ================= -->
-  <div id="tab-breakout" class="section">
-    <div class="hud-bar">
+  <!-- TAB 3: BREAKOUT PRO -->
+  <div id="tab-breakout" class="game-section">
+    <div class="controls-row">
       <div>
-        <strong>Level <span id="brkLevel">1</span> / 100</strong> •
-        ❤️ Leben: <span id="brkLives">3</span> •
-        ⭐ Punkte: <span id="brkScore">0</span>
+        <strong>Level <span id="bo-lvl">1</span> / 100</strong> | Leben: <strong id="bo-lives">3</strong> | Punkte: <strong id="bo-score">0</strong>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-success" onclick="startBreakout()">▶️ Start / Weiter</button>
-        <button class="btn btn-primary" onclick="activateShieldBooster()">🛡️ Breites Pad Booster</button>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-accent" onclick="useLifeBooster()">❤️ +1 Leben (Shop)</button>
+        <button class="btn btn-success" onclick="startBreakoutLevel()">▶️ Ball starten / Neustart</button>
       </div>
     </div>
-    <canvas id="breakoutCanvas" width="800" height="480"></canvas>
-    <p style="text-align:center; color:var(--muted); font-size:0.85rem; margin-bottom:0;">
-      Steuerung: Finger auf dem Display ziehen, Maus bewegen oder Pfeiltasten ⬅️ ➡️ nutzen.
-    </p>
+    <div id="breakout-wrap">
+      <canvas id="breakoutCanvas" width="760" height="460"></canvas>
+      <p style="color:var(--muted); font-size:13px; margin-top:8px;">Steuerung: Finger auf dem Feld ziehen, Maus bewegen oder Pfeiltasten ⬅ / ➡ nutzen. Sammle <strong>3X</strong> (Multiball) & <strong>W</strong> (Breit-Pad)!</p>
+    </div>
+    <div id="bo-toast" class="toast"></div>
   </div>
 </div>
 
 <script>
-// ================= GLOBAL STATE & URL PARAMS =================
+// --- 1. SYNCHRONISATION MIT INDEX.HTML ---
 const params = new URLSearchParams(window.location.search);
-let currentStage = params.get("stufe") || localStorage.getItem("fm_stage") || "jugend";
-localStorage.setItem("fm_stage", currentStage);
+let playerName = params.get("player") || localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player_v2") || localStorage.getItem("msw_player") || "Gast";
+let stufe = params.get("stufe") || localStorage.getItem("msw_active_level") || localStorage.getItem("msw_stufe") || "jugend";
 
-let activePlayer = localStorage.getItem("fm_active_player") || "Gast";
-let levels = JSON.parse(localStorage.getItem("fm_levels") || "{}");
-let boosters = JSON.parse(localStorage.getItem("fm_boosters") || '{"tips":2,"lives":0,"widePad":false}');
-
-function getLevel(key) { return Math.min(100, Math.max(1, levels[key] || 1)); }
-function setLevel(key, val) {
-  levels[key] = Math.min(100, Math.max(1, val));
-  localStorage.setItem("fm_levels", JSON.stringify(levels));
-  updateTopBadges();
+if (playerName && playerName !== "Gast") {
+  localStorage.setItem("msw_active_user", playerName);
 }
+localStorage.setItem("msw_active_level", stufe);
 
-function addPlayerPoints(pts) {
-  let board = JSON.parse(localStorage.getItem("fm_leaderboard") || "[]");
-  let entry = board.find(p => p.name.toLowerCase() === activePlayer.toLowerCase());
-  if (!entry) {
-    entry = { name: activePlayer, score: 0, emojis: { clap: 0, fire: 0, wow: 0, sad: 0 } };
-    board.push(entry);
+const stufeLabels = { kind: "Kindesalter", jugend: "Jugendalter", erwachsen: "Erwachsenenalter" };
+document.getElementById("ui-player").textContent = playerName;
+document.getElementById("ui-stufe").textContent = stufeLabels[stufe] || "Jugendalter";
+
+// Hintergrund-Theme & lokales Foto von Startseite übernehmen
+function applySyncedBackground() {
+  const theme = localStorage.getItem("msw_theme") || "nacht";
+  const themes = {
+    nacht: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
+    karibik: "linear-gradient(135deg, #0c4a6e 0%, #0d9488 100%)",
+    wald: "linear-gradient(135deg, #064e3b 0%, #1e293b 100%)",
+    gold: "linear-gradient(135deg, #451a03 0%, #1e1b4b 100%)"
+  };
+  const customBg = localStorage.getItem("msw_bg_photo");
+  if (customBg) {
+    document.body.style.backgroundImage = `url('${customBg}')`;
+  } else {
+    document.body.style.background = themes[theme] || themes.nacht;
   }
-  entry.score += pts;
-  localStorage.setItem("fm_leaderboard", JSON.stringify(board));
-  let wallet = parseInt(localStorage.getItem("fm_wallet") || "0", 10);
-  localStorage.setItem("fm_wallet", wallet + pts);
+}
+applySyncedBackground();
+
+function getTipps() { return parseInt(localStorage.getItem("msw_shop_tipps") || "0", 10); }
+function setTipps(val) {
+  localStorage.setItem("msw_shop_tipps", Math.max(0, val));
+  document.getElementById("ui-tipps").textContent = getTipps();
+}
+function hasPadBoost() { return localStorage.getItem("msw_shop_pad") === "1"; }
+function getExtraLives() { return parseInt(localStorage.getItem("msw_shop_lives") || "0", 10); }
+
+function updateShopUI() {
+  document.getElementById("ui-tipps").textContent = getTipps();
+  document.getElementById("ui-pad-boost").textContent = hasPadBoost() ? "Aktiv ✅" : "Nein";
+}
+updateShopUI();
+
+function awardPoints(pts, toastId, msg) {
+  const stars = parseInt(localStorage.getItem("msw_stars") || "0", 10);
+  localStorage.setItem("msw_stars", stars + pts);
+
+  if (playerName && playerName !== "Gast") {
+    let board = JSON.parse(localStorage.getItem("msw_leaderboard") || "{}");
+    if (!board[playerName]) {
+      board[playerName] = { score: 0, emojis: { clap: 0, fire: 0, wow: 0, sad: 0 } };
+    }
+    board[playerName].score += pts;
+    localStorage.setItem("msw_leaderboard", JSON.stringify(board));
+  }
+  const el = document.getElementById(toastId);
+  el.textContent = msg + (playerName !== "Gast" ? ` (+${pts} Punkte für ${playerName}!)` : ` (+${pts} Sterne im Gast-Modus)`);
+  el.style.display = "block";
 }
 
-function updateTopBadges() {
-  const names = { kind: "Kindesalter", jugend: "Jugendalter", erwachsen: "Erwachsenenalter" };
-  document.getElementById("playerBadge").textContent = "👤 Spieler: " + activePlayer;
-  document.getElementById("stageBadge").textContent = "🎚️ Stufe: " + (names[currentStage] || "Jugendalter");
-  document.getElementById("boosterBadge").textContent = `💡 Tipps: ${boosters.tips} | 🛡️ Breites Pad: ${boosters.widePad ? "Aktiv" : "Nein"}`;
-  document.getElementById("wimLevel").textContent = getLevel("wimmel");
-  document.getElementById("diffLevel").textContent = getLevel("diff");
-  document.getElementById("brkLevel").textContent = getLevel("breakout");
+function getGameLevel(key) {
+  return Math.min(100, Math.max(1, parseInt(localStorage.getItem(key) || "1", 10)));
+}
+function incGameLevel(key) {
+  const next = Math.min(100, getGameLevel(key) + 1);
+  localStorage.setItem(key, next);
+  return next;
 }
 
-function switchTab(name, btn) {
-  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+function switchTab(name) {
+  document.querySelectorAll(".tab-btn").forEach((b, i) => {
+    b.classList.toggle("active", ["wimmel", "diff", "breakout"][i] === name);
+  });
+  document.querySelectorAll(".game-section").forEach(s => s.classList.remove("active"));
   document.getElementById("tab-" + name).classList.add("active");
-  btn.classList.add("active");
-  if (name === "diff") initDiffLevel();
+  if (name === "diff") initDiff();
   if (name === "breakout") drawBreakoutStatic();
 }
 
-// ================= INDEXEDDB PRIVATER FOTO-TRESOR =================
+// --- 2. KARIBIK-WIMMELBILD + INDEXEDDB FOTO-TRESOR ---
+const TREASURE_POOL = [
+  { id: "kompass", name: "Goldkompass", svg: `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#d97706" stroke="#fef08a" stroke-width="4"/><circle cx="30" cy="30" r="17" fill="#fef3c7"/><polygon points="30,14 35,30 30,46 25,30" fill="#dc2626"/><circle cx="30" cy="30" r="3" fill="#1e293b"/></svg>` },
+  { id: "schluessel", name: "Skelettschlüssel", svg: `<svg viewBox="0 0 60 60"><circle cx="18" cy="30" r="10" fill="none" stroke="#facc15" stroke-width="5"/><rect x="27" y="27" width="26" height="6" rx="2" fill="#facc15"/><rect x="42" y="33" width="4" height="8" fill="#facc15"/><rect x="49" y="33" width="4" height="10" fill="#facc15"/></svg>` },
+  { id: "fernrohr", name: "Messing-Fernrohr", svg: `<svg viewBox="0 0 60 60"><polygon points="8,36 52,20 55,28 11,42" fill="#b45309" stroke="#fde047" stroke-width="2"/><rect x="24" y="28" width="5" height="10" transform="rotate(-20 24 28)" fill="#fef08a"/></svg>` },
+  { id: "rubin", name: "Blutrubin", svg: `<svg viewBox="0 0 60 60"><polygon points="30,8 48,22 42,48 18,48 12,22" fill="#e11d48" stroke="#fda4af" stroke-width="3"/><polygon points="30,14 40,24 30,42 20,24" fill="#fb7185" opacity="0.7"/></svg>` },
+  { id: "karte", name: "Schatzkarte", svg: `<svg viewBox="0 0 60 60"><rect x="10" y="14" width="40" height="32" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="3"/><path d="M18,36 Q28,22 42,26" stroke="#b91c1c" stroke-width="3" fill="none" stroke-dasharray="4"/><text x="38" y="28" fill="#b91c1c" font-weight="bold" font-size="14">X</text></svg>` },
+  { id: "kelch", name: "Goldkelch", svg: `<svg viewBox="0 0 60 60"><path d="M18,14 H42 L38,32 C36,38 24,38 22,32 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><rect x="27" y="36" width="6" height="12" fill="#d97706"/><rect x="18" y="47" width="24" height="5" rx="2" fill="#f59e0b"/></svg>` },
+  { id: "krone", name: "Kapitänskrone", svg: `<svg viewBox="0 0 60 60"><polygon points="10,44 14,18 25,30 30,14 35,30 46,18 50,44" fill="#eab308" stroke="#fef08a" stroke-width="2"/><circle cx="30" cy="36" r="3" fill="#ef4444"/></svg>` },
+  { id: "flasche", name: "Flaschenpost", svg: `<svg viewBox="0 0 60 60"><rect x="22" y="22" width="16" height="28" rx="5" fill="#38bdf8" opacity="0.85" stroke="#e0f2fe" stroke-width="2"/><rect x="26" y="12" width="8" height="10" fill="#38bdf8"/><rect x="27" y="8" width="6" height="5" fill="#92400e"/><rect x="26" y="28" width="8" height="16" fill="#fef3c7"/></svg>` },
+  { id: "sanduhr", name: "Sanduhr", svg: `<svg viewBox="0 0 60 60"><rect x="16" y="10" width="28" height="5" fill="#78350f"/><rect x="16" y="45" width="28" height="5" fill="#78350f"/><polygon points="20,15 40,15 30,30 40,45 20,45 30,30" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/><polygon points="23,44 37,44 30,34" fill="#f59e0b"/></svg>` },
+  { id: "anker", name: "Silberanker", svg: `<svg viewBox="0 0 60 60"><circle cx="30" cy="14" r="5" fill="none" stroke="#cbd5e1" stroke-width="4"/><line x1="30" y1="19" x2="30" y2="48" stroke="#cbd5e1" stroke-width="5"/><line x1="18" y1="26" x2="42" y2="26" stroke="#cbd5e1" stroke-width="4"/><path d="M14,38 Q30,56 46,38" fill="none" stroke="#cbd5e1" stroke-width="5"/></svg>` },
+  { id: "beutel", name: "Dublonen-Beutel", svg: `<svg viewBox="0 0 60 60"><path d="M22,20 C12,30 14,50 30,50 C46,50 48,30 38,20 L42,12 H18 Z" fill="#92400e" stroke="#fbbf24" stroke-width="2"/><text x="24" y="40" fill="#fde047" font-weight="bold" font-size="16">$</text></svg>` },
+  { id: "muschel", name: "Perlenmuschel", svg: `<svg viewBox="0 0 60 60"><path d="M12,36 C12,16 48,16 48,36 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="2"/><path d="M12,38 C16,48 44,48 48,38 Z" fill="#ec4899"/><circle cx="30" cy="36" r="6" fill="#fff"/></svg>` }
+];
+
+const HIDING_SPOTS = [
+  { x: 14, y: 74 }, { x: 24, y: 66 }, { x: 11, y: 48 }, { x: 32, y: 82 },
+  { x: 45, y: 58 }, { x: 52, y: 46 }, { x: 63, y: 63 }, { x: 74, y: 56 },
+  { x: 84, y: 76 }, { x: 91, y: 65 }, { x: 88, y: 38 }, { x: 78, y: 28 },
+  { x: 61, y: 32 }, { x: 48, y: 24 }, { x: 28, y: 36 }, { x: 19, y: 86 },
+  { x: 68, y: 84 }, { x: 39, y: 71 }
+];
+
+let activeWimmelTargets = [];
+
+function fallbackScene() {
+  // Fallback SVG-Hintergrund falls kapitaenskajuete_wimmelbild.png noch nicht im Ordner liegt
+  const svgFallback = `data:image/svg+xml;utf8,` + encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+      <defs>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="100%" stop-color="#1c0a00"/></linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient>
+      </defs>
+      <rect width="800" height="500" fill="url(#wood)"/>
+      <rect x="260" y="50" width="280" height="230" rx="140" fill="url(#sea)" stroke="#78350f" stroke-width="14"/>
+      <polygon points="350,180 450,180 430,210 370,210" fill="#451a03"/>
+      <polygon points="400,100 400,175 445,165" fill="#fef3c7"/>
+      <rect x="0" y="340" width="800" height="160" fill="#291002"/>
+      <rect x="40" y="290" width="220" height="120" rx="8" fill="#5c2406" stroke="#92400e" stroke-width="4"/>
+      <rect x="530" y="270" width="230" height="130" rx="8" fill="#5c2406" stroke="#92400e" stroke-width="4"/>
+      <circle cx="140" cy="230" r="45" fill="#78350f" stroke="#d97706" stroke-width="4"/>
+    </svg>
+  `);
+  document.getElementById("wimmel-bg").src = svgFallback;
+}
+
+// IndexedDB für lokales privates Handy-Foto
 function openPhotoDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open("FamilienFotoTresor", 1);
-    req.onupgradeneeded = e => e.target.result.createObjectStore("fotos");
+    const req = indexedDB.open("MSW_PhotoVault", 1);
+    req.onupgradeneeded = e => e.target.result.createObjectStore("photos");
     req.onsuccess = e => resolve(e.target.result);
     req.onerror = e => reject(e);
   });
 }
 
-async function savePrivatePhoto(event) {
+async function saveLocalPhoto(event) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = async function(ev) {
+  reader.onload = async function(e) {
+    const dataUrl = e.target.result;
+    document.getElementById("wimmel-bg").src = dataUrl;
     const db = await openPhotoDB();
-    const tx = db.transaction("fotos", "readwrite");
-    tx.objectStore("fotos").put(ev.target.result, "mein_hintergrund");
-    document.getElementById("wimSceneSelect").value = "vault";
-    applySavedVaultPhoto();
-    alert("✅ Foto wurde dauerhaft NUR lokal auf diesem Gerät gespeichert (nicht im Internet)!");
+    const tx = db.transaction("photos", "readwrite");
+    tx.objectStore("photos").put(dataUrl, "wimmel_custom");
   };
   reader.readAsDataURL(file);
 }
 
-async function applySavedVaultPhoto() {
-  const db = await openPhotoDB();
-  const tx = db.transaction("fotos", "readonly");
-  const req = tx.objectStore("fotos").get("mein_hintergrund");
-  req.onsuccess = () => {
-    if (req.result) {
-      const img = document.getElementById("wimmelImg");
-      img.style.display = "block";
-      document.getElementById("wimmelFallbackCanvas").style.display = "none";
-      img.src = req.result;
-    } else {
-      alert("Noch kein privates Foto im Tresor gespeichert. Wähle über den blauen Button ein Bild von deinem Gerät aus.");
-      document.getElementById("wimSceneSelect").value = "cabin";
-    }
-  };
+async function loadSavedLocalPhoto() {
+  try {
+    const db = await openPhotoDB();
+    const tx = db.transaction("photos", "readonly");
+    const req = tx.objectStore("photos").get("wimmel_custom");
+    req.onsuccess = () => {
+      if (req.result) document.getElementById("wimmel-bg").src = req.result;
+    };
+  } catch (e) {}
 }
 
-function changeWimmelScene() {
-  const val = document.getElementById("wimSceneSelect").value;
-  if (val === "vault") {
-    applySavedVaultPhoto();
-  } else {
-    const img = document.getElementById("wimmelImg");
-    img.style.display = "block";
-    document.getElementById("wimmelFallbackCanvas").style.display = "none";
-    img.src = "kapitaenskajuete_wimmelbild.png";
-  }
-  initWimmelLevel();
+async function resetLocalPhoto() {
+  document.getElementById("wimmel-bg").src = "kapitaenskajuete_wimmelbild.png";
+  try {
+    const db = await openPhotoDB();
+    const tx = db.transaction("photos", "readwrite");
+    tx.objectStore("photos").delete("wimmel_custom");
+  } catch (e) {}
 }
 
-function fallbackSceneCanvas() {
-  const img = document.getElementById("wimmelImg");
-  const cvs = document.getElementById("wimmelFallbackCanvas");
-  img.style.display = "none";
-  cvs.style.display = "block";
-  const c = cvs.getContext("2d");
-  const grad = c.createLinearGradient(0, 0, 920, 520);
-  grad.addColorStop(0, "#1e1b4b"); grad.addColorStop(0.5, "#312e81"); grad.addColorStop(1, "#0f172a");
-  c.fillStyle = grad; c.fillRect(0, 0, 920, 520);
-  c.fillStyle = "#451a03"; c.fillRect(0, 390, 920, 130);
-  c.strokeStyle = "#78350f"; c.lineWidth = 3;
-  for (let y = 410; y < 520; y += 26) { c.beginPath(); c.moveTo(0, y); c.lineTo(920, y); c.stroke(); }
-  // Deko-Regale & Fenster
-  c.fillStyle = "#0ea5e9"; c.fillRect(340, 60, 240, 200);
-  c.fillStyle = "#fef08a"; c.beginPath(); c.arc(510, 110, 26, 0, Math.PI*2); c.fill();
-  c.fillStyle = "#713f12"; c.fillRect(70, 90, 180, 280);
-  c.fillRect(670, 90, 180, 280);
-}
+function initWimmel() {
+  document.getElementById("wimmel-toast").style.display = "none";
+  const lvl = getGameLevel("msw_lvl_wimmel");
+  document.getElementById("wimmel-lvl").textContent = lvl;
 
-// ================= KARIBIK WIMMELBILD LOGIK =================
-const TREASURE_POOL = [
-  { id: "compass", name: "Goldkompass", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#d97706" stroke="#fef08a" stroke-width="4"/><circle cx="32" cy="32" r="19" fill="#1e293b"/><polygon points="32,14 38,32 32,50 26,32" fill="#ef4444"/><polygon points="14,32 32,26 50,32 32,38" fill="#f8fafc"/></svg>` },
-  { id: "key", name: "Skelettschlüssel", svg: `<svg viewBox="0 0 64 64"><circle cx="18" cy="32" r="11" fill="none" stroke="#facc15" stroke-width="5"/><rect x="28" y="29" width="28" height="6" rx="2" fill="#facc15"/><rect x="44" y="35" width="5" height="9" fill="#facc15"/><rect x="52" y="35" width="4" height="7" fill="#facc15"/></svg>` },
-  { id: "spyglass", name: "Messing-Fernrohr", svg: `<svg viewBox="0 0 64 64"><polygon points="10,36 52,22 55,32 13,44" fill="#b45309" stroke="#fde047" stroke-width="2"/><rect x="48" y="21" width="7" height="12" transform="rotate(-18 48 21)" fill="#38bdf8"/></svg>` },
-  { id: "ruby", name: "Blutrubin", svg: `<svg viewBox="0 0 64 64"><polygon points="32,8 54,26 32,56 10,26" fill="#dc2626" stroke="#fca5a5" stroke-width="3"/><polygon points="32,8 42,26 32,56 22,26" fill="#f87171" opacity="0.6"/></svg>` },
-  { id: "scroll", name: "Schatzkarte", svg: `<svg viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="3"/><path d="M22,24 Q32,36 42,26" fill="none" stroke="#b91c1c" stroke-width="3" stroke-dasharray="4 3"/><text x="37" y="42" fill="#b91c1c" font-weight="bold" font-size="16">X</text></svg>` },
-  { id: "goblet", name: "Goldkelch", svg: `<svg viewBox="0 0 64 64"><path d="M18,12 H46 L40,34 Q32,42 24,34 Z" fill="#eab308" stroke="#fef9c3" stroke-width="2"/><rect x="29" y="36" width="6" height="14" fill="#ca8a04"/><rect x="20" y="50" width="24" height="5" rx="2" fill="#eab308"/></svg>` },
-  { id: "crown", name: "Kapitänskrone", svg: `<svg viewBox="0 0 64 64"><polygon points="10,46 14,20 26,34 32,14 38,34 50,20 54,46" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><circle cx="32" cy="38" r="4" fill="#38bdf8"/></svg>` },
-  { id: "bottle", name: "Flaschenpost", svg: `<svg viewBox="0 0 64 64"><rect x="22" y="24" width="20" height="30" rx="6" fill="#0284c7" opacity="0.85" stroke="#bae6fd" stroke-width="2"/><rect x="28" y="12" width="8" height="12" fill="#0284c7"/><rect x="27" y="9" width="10" height="4" fill="#92400e"/><rect x="27" y="32" width="10" height="14" fill="#fef3c7"/></svg>` },
-  { id: "hourglass", name: "Sanduhr", svg: `<svg viewBox="0 0 64 64"><polygon points="18,12 46,12 32,32" fill="#bae6fd" stroke="#d97706" stroke-width="3"/><polygon points="32,32 46,52 18,52" fill="#fde047" stroke="#d97706" stroke-width="3"/></svg>` },
-  { id: "anchor", name: "Silberanker", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="14" r="5" fill="none" stroke="#cbd5e1" stroke-width="4"/><line x1="32" y1="19" x2="32" y2="50" stroke="#cbd5e1" stroke-width="5"/><line x1="20" y1="26" x2="44" y2="26" stroke="#cbd5e1" stroke-width="4"/><path d="M16,40 Q32,58 48,40" fill="none" stroke="#cbd5e1" stroke-width="5"/></svg>` },
-  { id: "coinbag", name: "Dublonen-Beutel", svg: `<svg viewBox="0 0 64 64"><path d="M22,22 Q12,48 22,54 H42 Q52,48 42,22 Z" fill="#92400e" stroke="#f59e0b" stroke-width="2"/><text x="26" y="44" fill="#facc15" font-weight="bold" font-size="18">$</text></svg>` },
-  { id: "shell", name: "Perlenmuschel", svg: `<svg viewBox="0 0 64 64"><path d="M12,42 Q32,12 52,42 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="2"/><circle cx="32" cy="38" r="6" fill="#ffffff"/></svg>` }
-];
+  const count = stufe === "kind" ? 6 : (stufe === "erwachsen" ? 11 : 8);
+  const iconSize = stufe === "kind" ? 46 : (stufe === "erwachsen" ? 30 : 37);
 
-const HIDING_SPOTS = [
-  [12, 82], [24, 68], [38, 76], [54, 84], [69, 72], [85, 80],
-  [16, 46], [29, 53], [48, 49], [63, 55], [78, 44], [91, 52],
-  [14, 24], [35, 29], [58, 25], [74, 31], [88, 22], [44, 63]
-];
-
-let wimActiveItems = [];
-let wimInterval = null;
-let wimSeconds = 0;
-
-function initWimmelLevel() {
-  clearInterval(wimInterval);
-  wimSeconds = 0;
-  document.getElementById("wimTimer").textContent = "0";
-  wimInterval = setInterval(() => {
-    wimSeconds++;
-    document.getElementById("wimTimer").textContent = wimSeconds;
-  }, 1000);
-
-  const wrap = document.getElementById("wimmelWrap");
-  wrap.querySelectorAll(".hidden-obj, .pulse-hint").forEach(el => el.remove());
-
-  const count = currentStage === "kind" ? 6 : (currentStage === "jugend" ? 8 : 11);
-  const sizePx = currentStage === "kind" ? 46 : (currentStage === "jugend" ? 36 : 28);
+  const stage = document.getElementById("wimmel-stage");
+  stage.querySelectorAll(".treasure-item, .sparkle").forEach(el => el.remove());
 
   const shuffledItems = [...TREASURE_POOL].sort(() => Math.random() - 0.5).slice(0, count);
-  const shuffledSpots = [...HIDING_SPOTS].sort(() => Math.random() - 0.5);
+  const shuffledSpots = [...HIDING_SPOTS].sort(() => Math.random() - 0.5).slice(0, count);
 
-  wimActiveItems = shuffledItems.map((item, idx) => {
-    const [x, y] = shuffledSpots[idx];
-    const div = document.createElement("div");
-    div.className = "hidden-obj";
-    div.style.left = x + "%";
-    div.style.top = y + "%";
-    div.style.width = sizePx + "px";
-    div.style.height = sizePx + "px";
-    div.style.opacity = currentStage === "erwachsen" ? "0.86" : "0.96";
-    div.innerHTML = item.svg;
-    div.dataset.id = item.id;
-    div.onclick = () => collectWimmelItem(item.id, div);
-    wrap.appendChild(div);
-    return { ...item, x, y, found: false, el: div };
+  activeWimmelTargets = shuffledItems.map((item, idx) => ({
+    ...item,
+    spot: shuffledSpots[idx],
+    found: false
+  }));
+
+  document.getElementById("wimmel-found").textContent = "0";
+  document.getElementById("wimmel-total").textContent = count;
+
+  const listEl = document.getElementById("wimmel-list");
+  listEl.innerHTML = "";
+
+  activeWimmelTargets.forEach(t => {
+    const pill = document.createElement("div");
+    pill.className = "such-pill";
+    pill.id = "pill-" + t.id;
+    pill.textContent = t.name;
+    listEl.appendChild(pill);
+
+    const el = document.createElement("div");
+    el.className = "treasure-item";
+    el.id = "item-" + t.id;
+    el.style.left = t.spot.x + "%";
+    el.style.top = t.spot.y + "%";
+    el.style.width = iconSize + "px";
+    el.style.height = iconSize + "px";
+    el.innerHTML = t.svg;
+    el.onclick = () => collectTreasure(t.id);
+    stage.appendChild(el);
   });
-
-  renderWimmelDock();
 }
 
-function renderWimmelDock() {
-  const dock = document.getElementById("wimmelDock");
-  dock.innerHTML = "";
-  let foundCount = 0;
-  wimActiveItems.forEach(it => {
-    if (it.found) foundCount++;
-    const chip = document.createElement("div");
-    chip.className = "dock-chip" + (it.found ? " done" : "");
-    chip.innerHTML = `<span style="width:20px;height:20px;display:inline-block;">${it.svg}</span> ${it.name}`;
-    dock.appendChild(chip);
-  });
-  document.getElementById("wimFound").textContent = foundCount;
-  document.getElementById("wimTotal").textContent = wimActiveItems.length;
-}
+function collectTreasure(id) {
+  const t = activeWimmelTargets.find(x => x.id === id);
+  if (!t || t.found) return;
+  t.found = true;
 
-function collectWimmelItem(id, el) {
-  const item = wimActiveItems.find(i => i.id === id);
-  if (!item || item.found) return;
-  item.found = true;
-  el.classList.add("found");
-  renderWimmelDock();
+  const el = document.getElementById("item-" + id);
+  el.classList.remove("hint-pulse");
+  el.classList.add("collected");
 
-  if (wimActiveItems.every(i => i.found)) {
-    clearInterval(wimInterval);
-    const lvl = getLevel("wimmel");
-    const bonus = Math.max(50, 200 - wimSeconds);
-    addPlayerPoints(bonus);
-    setLevel("wimmel", lvl + 1);
-    setTimeout(() => {
-      alert(`🎉 Level ${lvl} geschafft! +${bonus} Punkte für ${activePlayer}! Weiter zu Level ${getLevel("wimmel")}!`);
-      initWimmelLevel();
-    }, 400);
+  const sparkle = document.createElement("div");
+  sparkle.className = "sparkle";
+  sparkle.textContent = "✨";
+  sparkle.style.left = t.spot.x + "%";
+  sparkle.style.top = t.spot.y + "%";
+  document.getElementById("wimmel-stage").appendChild(sparkle);
+
+  document.getElementById("pill-" + id).classList.add("found");
+
+  const foundCount = activeWimmelTargets.filter(x => x.found).length;
+  document.getElementById("wimmel-found").textContent = foundCount;
+
+  if (foundCount === activeWimmelTargets.length) {
+    const nextLvl = incGameLevel("msw_lvl_wimmel");
+    const pts = stufe === "erwachsen" ? 60 : (stufe === "jugend" ? 45 : 30);
+    awardPoints(pts, "wimmel-toast", `🎉 Alle Schätze geborgen! Aufstieg zu Level ${nextLvl}!`);
   }
 }
 
 function useWimmelHint() {
-  const next = wimActiveItems.find(i => !i.found);
-  if (!next) return;
-  if (boosters.tips <= 0) {
-    alert("Keine Tipp-Lupen mehr! Du kannst im Hauptmenü (Hub) im Punkte-Shop neue Tipps kaufen.");
+  const unfound = activeWimmelTargets.find(x => !x.found);
+  if (!unfound) return;
+  if (getTipps() <= 0) {
+    alert("Keine Shop-Tipps übrig! Hol dir neue Tipps im Punkte-Shop auf der Startseite.");
     return;
   }
-  boosters.tips--;
-  localStorage.setItem("fm_boosters", JSON.stringify(boosters));
-  updateTopBadges();
-
-  const hint = document.createElement("div");
-  hint.className = "pulse-hint";
-  hint.style.left = next.x + "%";
-  hint.style.top = next.y + "%";
-  document.getElementById("wimmelWrap").appendChild(hint);
-  setTimeout(() => hint.remove(), 3500);
+  setTipps(getTipps() - 1);
+  const el = document.getElementById("item-" + unfound.id);
+  el.classList.add("hint-pulse");
 }
 
-// ================= 10 UNTERSCHIEDE FINDEN LOGIK =================
-let diffPoints = [];
-let diffMistakes = 0;
+// --- 3. 10 UNTERSCHIEDE FINDEN ---
+let diffSpots = [];
+let diffFoundCount = 0;
+let diffMissCount = 0;
 
-function initDiffLevel() {
-  diffMistakes = 0;
-  document.getElementById("diffFound").textContent = "0";
-  document.getElementById("diffMistakes").textContent = "0";
-  document.querySelectorAll("#tab-diff .pulse-hint").forEach(e => e.remove());
+function initDiff() {
+  document.getElementById("diff-toast").style.display = "none";
+  document.getElementById("diff-lvl").textContent = getGameLevel("msw_lvl_diff");
+  document.getElementById("diff-right-box").querySelectorAll(".diff-marker").forEach(m => m.remove());
 
-  const cL = document.getElementById("diffCanvasLeft").getContext("2d");
-  const cR = document.getElementById("diffCanvasRight").getContext("2d");
+  diffFoundCount = 0;
+  diffMissCount = 0;
+  document.getElementById("diff-found").textContent = "0";
+  document.getElementById("diff-miss").textContent = "0";
 
-  // Erzeuge 10 zufällige aber wohlplatzierte Unterschiede
-  diffPoints = [];
-  const zones = [
-    [65, 65], [165, 55], [290, 70], [410, 60],
-    [80, 180], [210, 165], [350, 175],
-    [95, 295], [245, 285], [395, 290]
+  // Generiere deterministische aber pro Level variierende Karibik-Insel-Szene mit 10 echten Unterschieden
+  const seed = getGameLevel("msw_lvl_diff") + Math.floor(Math.random() * 50);
+  const skyColor = seed % 2 === 0 ? "#0284c7" : "#1d4ed8";
+
+  // 10 gezielte Unterschiede (x, y im 400x300 viewBox)
+  diffSpots = [
+    { id: 1, x: 55, y: 48, found: false, orig: `<circle cx="55" cy="48" r="22" fill="#fde047"/>`, fake: `<circle cx="55" cy="48" r="22" fill="#fb923c"/>` }, // 1. Sonnenfarbe
+    { id: 2, x: 145, y: 55, found: false, orig: `<ellipse cx="145" cy="55" rx="28" ry="12" fill="#fff"/>`, fake: `` }, // 2. Fehlende Wolke
+    { id: 3, x: 270, y: 42, found: false, orig: `<path d="M260,42 Q265,34 270,42 Q275,34 280,42" stroke="#1e293b" stroke-width="2" fill="none"/>`, fake: `<path d="M260,42 Q265,34 270,42 Q275,34 280,42" stroke="#1e293b" stroke-width="2" fill="none"/><path d="M275,52 Q280,44 285,52 Q290,44 295,52" stroke="#1e293b" stroke-width="2" fill="none"/>` }, // 3. Zweite Möwe
+    { id: 4, x: 335, y: 125, found: false, orig: `<polygon points="335,95 335,140 365,130" fill="#f8fafc"/>`, fake: `<polygon points="335,95 335,140 365,130" fill="#ef4444"/>` }, // 4. Segelfarbe Schiff
+    { id: 5, x: 85, y: 155, found: false, orig: `<circle cx="85" cy="155" r="7" fill="#78350f"/>`, fake: `` }, // 5. Kokosnuss fehlt
+    { id: 6, x: 165, y: 215, found: false, orig: `<rect x="145" y="200" width="40" height="28" rx="4" fill="#92400e" stroke="#facc15" stroke-width="2"/>`, fake: `<rect x="145" y="200" width="40" height="28" rx="4" fill="#92400e" stroke="#38bdf8" stroke-width="2"/>` }, // 6. Truhenbeschlag Farbe
+    { id: 7, x: 235, y: 235, found: false, orig: ``, fake: `<polygon points="235,222 245,235 235,248 225,235" fill="#10b981"/>` }, // 7. Zusätzlicher Smaragd
+    { id: 8, x: 310, y: 245, found: false, orig: `<circle cx="310" cy="245" r="10" fill="#f43f5e"/>`, fake: `<polygon points="310,235 320,253 300,253" fill="#f43f5e"/>` }, // 8. Seestern vs Dreieck
+    { id: 9, x: 65, y: 255, found: false, orig: `<rect x="52" y="248" width="26" height="12" rx="3" fill="#b45309"/>`, fake: `<rect x="52" y="248" width="26" height="12" rx="3" fill="#475569"/>` }, // 9. Fass-Farbe
+    { id: 10, x: 365, y: 215, found: false, orig: `<line x1="365" y1="195" x2="365" y2="230" stroke="#fef08a" stroke-width="3"/><polygon points="365,195 382,202 365,209" fill="#ef4444"/>`, fake: `<line x1="365" y1="195" x2="365" y2="230" stroke="#fef08a" stroke-width="3"/>` } // 10. Fehlende Flagge
   ];
-  zones.forEach((z, idx) => {
-    diffPoints.push({
-      id: idx,
-      x: z[0] + (Math.random() * 24 - 12),
-      y: z[1] + (Math.random() * 20 - 10),
-      type: idx % 4,
-      found: false
-    });
-  });
 
-  drawDiffScenes(cL, cR);
+  const baseScene = `
+    <rect width="400" height="165" fill="${skyColor}"/>
+    <rect y="165" width="400" height="45" fill="#06b6d4"/>
+    <path d="M0,200 Q180,180 400,205 L400,300 L0,300 Z" fill="#fde047"/>
+    <path d="M75,205 Q80,155 95,130" stroke="#78350f" stroke-width="8" fill="none"/>
+    <path d="M95,130 Q65,125 55,145 M95,130 Q120,120 130,142 M95,130 Q90,105 110,102" stroke="#16a34a" stroke-width="6" fill="none"/>
+    <polygon points="315,142 365,142 355,158 325,158" fill="#451a03"/>
+  `;
+
+  document.getElementById("svg-orig").innerHTML = baseScene + diffSpots.map(s => s.orig).join("");
+  document.getElementById("svg-fake").innerHTML = baseScene + diffSpots.map(s => s.fake).join("");
 }
 
-function drawDiffScenes(cL, cR) {
-  [cL, cR].forEach((c, isRight) => {
-    // Himmel & Meer Hintergrund
-    const sky = c.createLinearGradient(0, 0, 0, 210);
-    sky.addColorStop(0, "#0284c7"); sky.addColorStop(1, "#bae6fd");
-    c.fillStyle = sky; c.fillRect(0, 0, 480, 210);
+function handleDiffClick(event) {
+  const svg = document.getElementById("svg-fake");
+  const rect = svg.getBoundingClientRect();
+  const clickX = ((event.clientX - rect.left) / rect.width) * 400;
+  const clickY = ((event.clientY - rect.top) / rect.height) * 300;
 
-    c.fillStyle = "#0369a1"; c.fillRect(0, 210, 480, 70);
-    c.fillStyle = "#fde047"; c.fillRect(0, 280, 480, 80); // Strand
-
-    // Insel & Palme links
-    c.fillStyle = "#16a34a"; c.beginPath(); c.arc(70, 220, 45, Math.PI, 0); c.fill();
-    c.strokeStyle = "#78350f"; c.lineWidth = 6;
-    c.beginPath(); c.moveTo(65, 215); c.quadraticCurveTo(55, 160, 75, 130); c.stroke();
-
-    // Piratenschiff in der Mitte
-    c.fillStyle = "#451a03";
-    c.beginPath(); c.moveTo(190, 215); c.lineTo(290, 215); c.lineTo(270, 240); c.lineTo(205, 240); c.closePath(); c.fill();
-    c.fillStyle = "#f8fafc";
-    c.fillRect(225, 150, 32, 55);
-
-    // Schatztruhe am Strand
-    c.fillStyle = "#92400e"; c.fillRect(360, 295, 65, 42);
-    c.strokeStyle = "#facc15"; c.lineWidth = 3; c.strokeRect(360, 295, 65, 42);
-
-    // Zeichne die 10 Detail-Objekte (Links = Original, Rechts = Abgewandelt)
-    diffPoints.forEach(p => {
-      c.save();
-      c.translate(p.x, p.y);
-      if (p.type === 0) {
-        // Fehlendes Objekt im rechten Bild (z.B. Möwe / Seestern)
-        if (!isRight) {
-          c.fillStyle = "#ef4444";
-          c.beginPath(); c.arc(0, 0, 11, 0, Math.PI * 2); c.fill();
-          c.fillStyle = "#fef08a"; c.beginPath(); c.arc(0, 0, 4, 0, Math.PI * 2); c.fill();
-        }
-      } else if (p.type === 1) {
-        // Farbwechsel (Gold vs. Türkis)
-        c.fillStyle = isRight ? "#2dd4bf" : "#f59e0b";
-        c.fillRect(-11, -11, 22, 22);
-        c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(-11, -11, 22, 22);
-      } else if (p.type === 2) {
-        // Größen- oder Formwechsel (Kreis vs. Dreieck)
-        c.fillStyle = "#a855f7";
-        if (!isRight) {
-          c.beginPath(); c.arc(0, 0, 12, 0, Math.PI * 2); c.fill();
-        } else {
-          c.beginPath(); c.moveTo(0, -13); c.lineTo(13, 11); c.lineTo(-13, 11); c.closePath(); c.fill();
-        }
-      } else {
-        // Zusätzlicher Edelstein nur rechts
-        if (isRight) {
-          c.fillStyle = "#22c55e";
-          c.beginPath(); c.moveTo(0, -13); c.lineTo(11, 0); c.lineTo(0, 13); c.lineTo(-11, 0); c.closePath(); c.fill();
-        }
-      }
-
-      // Markiere gefundene Unterschiede auf beiden Seiten mit grünem Ring
-      if (p.found) {
-        c.strokeStyle = "#22c55e"; c.lineWidth = 4;
-        c.beginPath(); c.arc(0, 0, 20, 0, Math.PI * 2); c.stroke();
-      }
-      c.restore();
-    });
-  });
-}
-
-function handleDiffClick(e) {
-  const cvs = e.target;
-  const rect = cvs.getBoundingClientRect();
-  const scaleX = cvs.width / rect.width;
-  const scaleY = cvs.height / rect.height;
-  const clickX = (e.clientX - rect.left) * scaleX;
-  const clickY = (e.clientY - rect.top) * scaleY;
-
-  const hitRadius = currentStage === "kind" ? 34 : (currentStage === "jugend" ? 26 : 21);
-  let hit = diffPoints.find(p => !p.found && Math.hypot(p.x - clickX, p.y - clickY) <= hitRadius);
+  const hitRadius = stufe === "kind" ? 30 : (stufe === "erwachsen" ? 19 : 24);
+  const hit = diffSpots.find(s => !s.found && Math.hypot(s.x - clickX, s.y - clickY) <= hitRadius);
 
   if (hit) {
     hit.found = true;
-    const foundTotal = diffPoints.filter(p => p.found).length;
-    document.getElementById("diffFound").textContent = foundTotal;
-    drawDiffScenes(document.getElementById("diffCanvasLeft").getContext("2d"), document.getElementById("diffCanvasRight").getContext("2d"));
+    diffFoundCount++;
+    document.getElementById("diff-found").textContent = diffFoundCount;
+    placeDiffMarker(hit.x, hit.y);
 
-    if (foundTotal === 10) {
-      const lvl = getLevel("diff");
-      const pts = Math.max(60, 180 - diffMistakes * 10);
-      addPlayerPoints(pts);
-      setLevel("diff", lvl + 1);
-      setTimeout(() => {
-        alert(`🎉 Alle 10 Unterschiede in Level ${lvl} entdeckt! +${pts} Punkte!`);
-        initDiffLevel();
-      }, 300);
+    if (diffFoundCount === 10) {
+      const nextLvl = incGameLevel("msw_lvl_diff");
+      const pts = Math.max(20, 65 - diffMissCount * 3);
+      awardPoints(pts, "diff-toast", `🔎 Alle 10 Unterschiede entdeckt! Level ${nextLvl} freigeschaltet!`);
     }
   } else {
-    diffMistakes++;
-    document.getElementById("diffMistakes").textContent = diffMistakes;
+    diffMissCount++;
+    document.getElementById("diff-miss").textContent = diffMissCount;
   }
 }
 
-document.getElementById("diffCanvasLeft").addEventListener("click", handleDiffClick);
-document.getElementById("diffCanvasRight").addEventListener("click", handleDiffClick);
+function placeDiffMarker(x, y) {
+  const marker = document.createElement("div");
+  marker.className = "diff-marker";
+  marker.style.left = (x / 400 * 100) + "%";
+  marker.style.top = (y / 300 * 100) + "%";
+  document.getElementById("diff-right-box").appendChild(marker);
+}
 
 function useDiffHint() {
-  const next = diffPoints.find(p => !p.found);
+  const next = diffSpots.find(s => !s.found);
   if (!next) return;
-  if (boosters.tips <= 0) {
-    alert("Keine Tipps mehr übrig! Hol dir neue im Hauptmenü (Hub) im Punkte-Shop.");
+  if (getTipps() <= 0) {
+    alert("Keine Shop-Tipps verfügbar! Hol dir Nachschub im Punkte-Shop auf der Startseite.");
     return;
   }
-  boosters.tips--;
-  localStorage.setItem("fm_boosters", JSON.stringify(boosters));
-  updateTopBadges();
-
-  const box = document.getElementById("diffCanvasRight").parentElement;
-  const hint = document.createElement("div");
-  hint.className = "pulse-hint";
-  hint.style.left = (next.x / 480 * 100) + "%";
-  hint.style.top = (next.y / 360 * 100) + "%";
-  box.appendChild(hint);
-  setTimeout(() => hint.remove(), 3000);
+  setTipps(getTipps() - 1);
+  next.found = true;
+  diffFoundCount++;
+  document.getElementById("diff-found").textContent = diffFoundCount;
+  placeDiffMarker(next.x, next.y);
+  if (diffFoundCount === 10) {
+    const nextLvl = incGameLevel("msw_lvl_diff");
+    awardPoints(40, "diff-toast", `🔎 Geschafft! Aufstieg zu Level ${nextLvl}!`);
+  }
 }
 
-// ================= BREAKOUT PRO (LEVEL 1 - 100) =================
-const brkCanvas = document.getElementById("breakoutCanvas");
-const bCtx = brkCanvas.getContext("2d");
-let brkRunning = false;
-let brkAnimId = null;
-let paddle = { x: 340, w: 120, h: 14 };
+// --- 4. BREAKOUT PRO (100 LEVEL, POWER-UPS, GEPANZERTE STEINE) ---
+const canvas = document.getElementById("breakoutCanvas");
+const ctx = canvas.getContext("2d");
+
+let boAnimId = null;
+let boRunning = false;
+let boScore = 0;
+let boLives = 3;
+let paddle = { x: 320, w: 120, h: 14 };
 let balls = [];
 let bricks = [];
 let powerups = [];
-let brkScore = 0;
-let brkLives = 3;
 
-function setupBreakoutLevel() {
-  const lvl = getLevel("breakout");
-  const baseW = currentStage === "kind" ? 155 : (currentStage === "jugend" ? 120 : 95);
-  paddle.w = boosters.widePad ? baseW + 45 : baseW;
-  paddle.x = (brkCanvas.width - paddle.w) / 2;
+function getBasePaddleWidth() {
+  let base = stufe === "kind" ? 145 : (stufe === "erwachsen" ? 95 : 120);
+  if (hasPadBoost()) base += 35;
+  return base;
+}
 
-  const baseSpeed = (currentStage === "kind" ? 3.6 : (currentStage === "jugend" ? 4.6 : 5.6)) + Math.min(3.5, lvl * 0.05);
-  balls = [{ x: brkCanvas.width / 2, y: 410, dx: baseSpeed * 0.75, dy: -baseSpeed, r: 8 }];
-  powerups = [];
+function getBaseSpeed() {
+  const lvl = getGameLevel("msw_lvl_breakout");
+  const stufeBonus = stufe === "kind" ? 3.6 : (stufe === "erwachsen" ? 5.2 : 4.4);
+  return Math.min(8.5, stufeBonus + (lvl - 1) * 0.12);
+}
+
+function buildBricksForLevel(lvl) {
   bricks = [];
-
-  const rows = Math.min(8, 4 + Math.floor(lvl / 3));
+  const rows = Math.min(8, 4 + Math.floor((lvl - 1) / 2));
   const cols = 10;
-  const pad = 6;
-  const bw = (brkCanvas.width - 60 - (cols - 1) * pad) / cols;
+  const pad = 8;
+  const bw = (canvas.width - (cols + 1) * pad) / cols;
   const bh = 22;
+  const colors = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#8b5cf6", "#ec4899", "#f43f5e"];
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      // Abwechslungsreiche Formationen je nach Level
-      if (lvl % 3 === 2 && (r + c) % 2 === 1 && r > 1) continue;
-      if (lvl % 3 === 0 && (c === 4 || c === 5) && r < rows - 1) continue;
-      const armor = (lvl >= 2 && r === 0) || (lvl >= 5 && r === 1) ? 2 : 1;
+      // Formationsmuster nach Level variieren
+      if (lvl % 3 === 2 && (c === 0 || c === cols - 1) && r % 2 === 0) continue;
+      if (lvl % 3 === 0 && Math.abs(c - 4.5) > r + 1) continue;
+
+      const hp = (lvl >= 2 && r === 0) ? 2 : 1;
       bricks.push({
-        x: 30 + c * (bw + pad),
+        x: pad + c * (bw + pad),
         y: 45 + r * (bh + pad),
-        w: bw, h: bh,
-        hp: armor,
-        color: armor > 1 ? "#ef4444" : `hsl(${(r * 38 + lvl * 20) % 360}, 80%, 55%)`
+        w: bw,
+        h: bh,
+        hp: hp,
+        color: colors[r % colors.length]
       });
     }
   }
-  document.getElementById("brkLives").textContent = brkLives;
-  document.getElementById("brkScore").textContent = brkScore;
 }
 
 function drawBreakoutStatic() {
-  setupBreakoutLevel();
-  renderBreakoutFrame();
+  const lvl = getGameLevel("msw_lvl_breakout");
+  document.getElementById("bo-lvl").textContent = lvl;
+  if (!boRunning) {
+    paddle.w = getBasePaddleWidth();
+    paddle.x = (canvas.width - paddle.w) / 2;
+    buildBricksForLevel(lvl);
+    renderBreakoutFrame();
+  }
 }
 
-function startBreakout() {
-  if (brkRunning) return;
-  if (bricks.length === 0 || brkLives <= 0) {
-    brkLives = 3 + (boosters.lives || 0);
-    brkScore = 0;
-    setupBreakoutLevel();
-  }
-  brkRunning = true;
+function startBreakoutLevel() {
+  document.getElementById("bo-toast").style.display = "none";
+  if (boAnimId) cancelAnimationFrame(boAnimId);
+
+  const lvl = getGameLevel("msw_lvl_breakout");
+  document.getElementById("bo-lvl").textContent = lvl;
+  boLives = 3;
+  document.getElementById("bo-lives").textContent = boLives;
+
+  paddle.w = getBasePaddleWidth();
+  paddle.x = (canvas.width - paddle.w) / 2;
+  powerups = [];
+  buildBricksForLevel(lvl);
+
+  const spd = getBaseSpeed();
+  balls = [{ x: canvas.width / 2, y: canvas.height - 45, dx: spd * 0.75, dy: -spd * 0.75, r: 8 }];
+  boRunning = true;
   loopBreakout();
 }
 
-function activateShieldBooster() {
-  if (boosters.widePad) {
-    paddle.w += 45;
-    alert("🛡️ Breites Pad ist bereits aktiv!");
-  } else {
-    alert("Du hast noch kein Breites Pad im Shop gekauft. Hol es dir auf der Startseite (Hub) für deine Punkte!");
+function useLifeBooster() {
+  const extra = getExtraLives();
+  if (extra <= 0) {
+    alert("Keine Extra-Leben im Inventar! Kauf dir welche im Punkte-Shop auf der Startseite.");
+    return;
   }
+  localStorage.setItem("msw_shop_lives", extra - 1);
+  boLives++;
+  document.getElementById("bo-lives").textContent = boLives;
 }
 
 function renderBreakoutFrame() {
-  bCtx.fillStyle = "#050811";
-  bCtx.fillRect(0, 0, brkCanvas.width, brkCanvas.height);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   // Steine
   bricks.forEach(b => {
     if (b.hp <= 0) return;
-    bCtx.fillStyle = b.hp > 1 ? "#ef4444" : b.color;
-    bCtx.beginPath();
-    bCtx.roundRect(b.x, b.y, b.w, b.h, 5);
-    bCtx.fill();
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.roundRect(b.x, b.y, b.w, b.h, 5);
+    ctx.fill();
     if (b.hp > 1) {
-      bCtx.strokeStyle = "#fef08a";
-      bCtx.lineWidth = 2;
-      bCtx.stroke();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
     }
   });
 
-  // Power-Ups
+  // Powerups
   powerups.forEach(p => {
-    bCtx.fillStyle = p.type === "multi" ? "#38bdf8" : "#22c55e";
-    bCtx.beginPath(); bCtx.arc(p.x, p.y, 11, 0, Math.PI * 2); bCtx.fill();
-    bCtx.fillStyle = "#000"; bCtx.font = "bold 11px sans-serif"; bCtx.textAlign = "center";
-    bCtx.fillText(p.type === "multi" ? "3X" : "W", p.x, p.y + 4);
+    ctx.fillStyle = p.type === "multi" ? "#38bdf8" : "#22c55e";
+    ctx.beginPath();
+    ctx.roundRect(p.x - 14, p.y - 10, 28, 20, 6);
+    ctx.fill();
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(p.type === "multi" ? "3X" : "W", p.x, p.y + 4);
   });
 
   // Pad
-  const pGrad = bCtx.createLinearGradient(paddle.x, 0, paddle.x + paddle.w, 0);
-  pGrad.addColorStop(0, "#38bdf8"); pGrad.addColorStop(1, "#f59e0b");
-  bCtx.fillStyle = pGrad;
-  bCtx.beginPath(); bCtx.roundRect(paddle.x, brkCanvas.height - 26, paddle.w, paddle.h, 7); bCtx.fill();
+  ctx.fillStyle = "#f59e0b";
+  ctx.beginPath();
+  ctx.roundRect(paddle.x, canvas.height - 24, paddle.w, paddle.h, 7);
+  ctx.fill();
 
   // Bälle
   balls.forEach(ball => {
-    bCtx.fillStyle = "#ffffff";
-    bCtx.beginPath(); bCtx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); bCtx.fill();
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+    ctx.fill();
   });
 }
 
 function loopBreakout() {
-  if (!brkRunning) return;
+  if (!boRunning) return;
 
   // Powerups bewegen
-  for (let i = powerups.length - 1; i >= 0; i--) {
-    let p = powerups[i];
-    p.y += 2.8;
-    if (p.y >= brkCanvas.height - 26 && p.x >= paddle.x && p.x <= paddle.x + paddle.w) {
-      if (p.type === "wide") paddle.w = Math.min(240, paddle.w + 35);
-      if (p.type === "multi" && balls.length > 0) {
-        let base = balls[0];
-        balls.push({ x: base.x, y: base.y, dx: -base.dx, dy: base.dy, r: 8 });
-        balls.push({ x: base.x, y: base.y, dx: base.dx * 0.6, dy: -Math.abs(base.dy), r: 8 });
+  powerups.forEach(p => {
+    p.y += 2.6;
+    if (p.y >= canvas.height - 28 && p.x >= paddle.x && p.x <= paddle.x + paddle.w) {
+      p.collected = true;
+      if (p.type === "wide") {
+        paddle.w = Math.min(240, paddle.w + 35);
+      } else if (p.type === "multi" && balls.length > 0) {
+        const ref = balls[0];
+        balls.push({ x: ref.x, y: ref.y, dx: -ref.dx, dy: ref.dy, r: 8 });
+        balls.push({ x: ref.x, y: ref.y, dx: ref.dx * 0.5, dy: -Math.abs(ref.dy), r: 8 });
       }
-      powerups.splice(i, 1);
-    } else if (p.y > brkCanvas.height) {
-      powerups.splice(i, 1);
     }
-  }
+  });
+  powerups = powerups.filter(p => !p.collected && p.y < canvas.height + 20);
 
   // Bälle bewegen
   for (let i = balls.length - 1; i >= 0; i--) {
-    let b = balls[i];
+    const b = balls[i];
     b.x += b.dx;
     b.y += b.dy;
 
-    if (b.x - b.r < 0 || b.x + b.r > brkCanvas.width) b.dx *= -1;
-    if (b.y - b.r < 0) b.dy *= -1;
+    if (b.x - b.r < 0) { b.x = b.r; b.dx = -b.dx; }
+    if (b.x + b.r > canvas.width) { b.x = canvas.width - b.r; b.dx = -b.dx; }
+    if (b.y - b.r < 0) { b.y = b.r; b.dy = -b.dy; }
 
     // Pad Kollision
-    if (b.y + b.r >= brkCanvas.height - 26 && b.y - b.r <= brkCanvas.height - 12 &&
-        b.x >= paddle.x && b.x <= paddle.x + paddle.w && b.dy > 0) {
-      let hitPos = (b.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
-      let speed = Math.hypot(b.dx, b.dy);
-      b.dx = hitPos * speed * 0.85;
+    if (b.dy > 0 && b.y + b.r >= canvas.height - 24 && b.y - b.r <= canvas.height - 10 && b.x >= paddle.x && b.x <= paddle.x + paddle.w) {
+      const hitOffset = (b.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+      const speed = Math.hypot(b.dx, b.dy);
+      b.dx = speed * hitOffset * 0.85;
       b.dy = -Math.sqrt(Math.max(4, speed * speed - b.dx * b.dx));
     }
 
     // Stein Kollision
-    for (let br of bricks) {
+    for (const br of bricks) {
       if (br.hp <= 0) continue;
       if (b.x + b.r > br.x && b.x - b.r < br.x + br.w && b.y + b.r > br.y && b.y - b.r < br.y + br.h) {
         br.hp--;
-        b.dy *= -1;
-        brkScore += 15;
-        document.getElementById("brkScore").textContent = brkScore;
+        b.dy = -b.dy;
+        boScore += 10;
+        document.getElementById("bo-score").textContent = boScore;
         if (br.hp === 0 && Math.random() < 0.22) {
-          powerups.push({ x: br.x + br.w / 2, y: br.y, type: Math.random() < 0.5 ? "wide" : "multi" });
+          powerups.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, type: Math.random() < 0.5 ? "wide" : "multi" });
         }
         break;
       }
     }
 
-    if (b.y - b.r > brkCanvas.height) {
+    if (b.y - b.r > canvas.height) {
       balls.splice(i, 1);
     }
   }
 
+  // Prüfen ob alle Bälle weg
   if (balls.length === 0) {
-    brkLives--;
-    document.getElementById("brkLives").textContent = brkLives;
-    if (brkLives <= 0) {
-      brkRunning = false;
-      addPlayerPoints(Math.floor(brkScore / 2));
-      alert(`💥 Game Over! Du hast ${Math.floor(brkScore / 2)} Punkte für ${activePlayer} gesichert!`);
+    boLives--;
+    document.getElementById("bo-lives").textContent = boLives;
+    if (boLives <= 0) {
+      boRunning = false;
       renderBreakoutFrame();
+      const el = document.getElementById("bo-toast");
+      el.textContent = "💥 Game Over! Klicke auf 'Ball starten / Neustart' für einen neuen Versuch.";
+      el.style.display = "block";
       return;
     } else {
-      balls = [{ x: paddle.x + paddle.w / 2, y: 400, dx: 3.5, dy: -4.2, r: 8 }];
+      const spd = getBaseSpeed();
+      balls = [{ x: paddle.x + paddle.w / 2, y: canvas.height - 45, dx: spd * 0.75, dy: -spd * 0.75, r: 8 }];
     }
   }
 
+  // Prüfen ob Level geräumt
   if (bricks.every(br => br.hp <= 0)) {
-    brkRunning = false;
-    const lvl = getLevel("breakout");
-    addPlayerPoints(120);
-    setLevel("breakout", lvl + 1);
-    alert(`🏆 Breakout Level ${lvl} geräumt! +120 Punkte! Weiter zu Level ${getLevel("breakout")}!`);
-    setupBreakoutLevel();
+    boRunning = false;
     renderBreakoutFrame();
+    const nextLvl = incGameLevel("msw_lvl_breakout");
+    document.getElementById("bo-lvl").textContent = nextLvl;
+    awardPoints(50, "bo-toast", `🏆 Breakout-Level geschafft! Aufstieg zu Level ${nextLvl}!`);
     return;
   }
 
   renderBreakoutFrame();
-  brkAnimId = requestAnimationFrame(loopBreakout);
+  boAnimId = requestAnimationFrame(loopBreakout);
 }
 
 // Steuerung Maus, Touch & Tastatur
-function movePaddleClient(clientX) {
-  const rect = brkCanvas.getBoundingClientRect();
-  const scaleX = brkCanvas.width / rect.width;
-  const targetX = (clientX - rect.left) * scaleX - paddle.w / 2;
-  paddle.x = Math.max(0, Math.min(brkCanvas.width - paddle.w, targetX));
+function movePaddleClientX(clientX) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const relX = (clientX - rect.left) * scaleX;
+  paddle.x = Math.max(0, Math.min(canvas.width - paddle.w, relX - paddle.w / 2));
+  if (!boRunning) renderBreakoutFrame();
 }
-brkCanvas.addEventListener("mousemove", e => movePaddleClient(e.clientX));
-brkCanvas.addEventListener("touchmove", e => {
+
+canvas.addEventListener("mousemove", e => movePaddleClientX(e.clientX));
+canvas.addEventListener("touchmove", e => {
   e.preventDefault();
-  if (e.touches[0]) movePaddleClient(e.touches[0].clientX);
+  if (e.touches.length > 0) movePaddleClientX(e.touches[0].clientX);
 }, { passive: false });
 
 window.addEventListener("keydown", e => {
-  if (e.key === "ArrowLeft") paddle.x = Math.max(0, paddle.x - 36);
-  if (e.key === "ArrowRight") paddle.x = Math.min(brkCanvas.width - paddle.w, paddle.x + 36);
+  if (e.key === "ArrowLeft") paddle.x = Math.max(0, paddle.x - 35);
+  if (e.key === "ArrowRight") paddle.x = Math.min(canvas.width - paddle.w, paddle.x + 35);
+  if (!boRunning) renderBreakoutFrame();
 });
 
-// Init beim Laden
-updateTopBadges();
-initWimmelLevel();
+// Start-Initialisierung
+loadSavedLocalPhoto();
+initWimmel();
+drawBreakoutStatic();
 </script>
 </body>
 </html>
