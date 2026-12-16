@@ -3,446 +3,394 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Müllers Familien-Spielewelt</title>
+<title>Müllers Spielewelt — Familien-Hub</title>
 <style>
   :root {
-    --bg1: #0f172a;
-    --bg2: #1e293b;
-    --card: #1e293b;
+    --bg: #0f172a;
+    --card: rgba(30, 41, 59, 0.92);
+    --border: rgba(148, 163, 184, 0.25);
     --accent: #38bdf8;
-    --gold: #fbbf24;
+    --gold: #facc15;
     --green: #22c55e;
-    --red: #ef4444;
     --text: #f8fafc;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
   body {
-    margin: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #0f172a, #1e1b4b, #0f172a);
-    color: var(--text);
+    margin: 0; padding: 16px; color: var(--text);
+    background: var(--bg); background-size: cover; background-position: center; background-attachment: fixed;
     min-height: 100vh;
-    padding: 16px;
   }
-  .container { max-width: 960px; margin: 0 auto; }
-  h1 { text-align: center; font-size: 2rem; margin: 8px 0 4px; color: var(--gold); text-shadow: 0 2px 10px rgba(251,191,36,0.3); }
-  .subtitle { text-align: center; color: #94a3b8; margin-bottom: 20px; }
-
-  /* PIN Overlay */
-  #pinOverlay {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.96);
-    display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+  .overlay {
+    max-width: 960px; margin: 0 auto;
+    background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(8px);
+    border-radius: 20px; padding: 20px; border: 1px solid var(--border);
   }
-  .pin-box {
-    background: #1e293b; border: 2px solid var(--accent); border-radius: 16px;
-    padding: 28px; max-width: 380px; width: 100%; text-align: center;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  h1, h2, h3 { margin-top: 0; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin-bottom: 16px;
   }
-  .pin-box input {
-    width: 100%; padding: 12px; font-size: 1.4rem; text-align: center; letter-spacing: 6px;
-    border-radius: 10px; border: 2px solid #475569; background: #0f172a; color: #fff; margin: 14px 0;
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  input[type="text"], input[type="password"] {
+    padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: #0f172a; color: #fff; font-size: 16px; flex: 1; min-width: 180px;
   }
-
-  /* Panels */
-  .panel {
-    background: rgba(30, 41, 59, 0.9); border: 1px solid #334155;
-    border-radius: 16px; padding: 18px; margin-bottom: 18px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  button {
+    padding: 10px 16px; border-radius: 10px; border: none; cursor: pointer;
+    font-weight: 600; font-size: 15px; transition: transform 0.1s, opacity 0.2s;
   }
-  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-
-  /* Player Setup */
-  .name-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1; }
-  input[type="text"] {
-    padding: 10px 14px; border-radius: 10px; border: 2px solid #475569;
-    background: #0f172a; color: #fff; font-size: 1rem; min-width: 180px;
-  }
-  .btn {
-    padding: 10px 16px; border: none; border-radius: 10px; font-weight: bold;
-    cursor: pointer; font-size: 0.95rem; transition: transform 0.1s, opacity 0.2s;
-  }
-  .btn:active { transform: scale(0.96); }
+  button:active { transform: scale(0.97); }
   .btn-primary { background: var(--accent); color: #0f172a; }
   .btn-green { background: var(--green); color: #052e16; }
-  .btn-gold { background: var(--gold); color: #451a03; }
-  .btn-red { background: var(--red); color: #fff; }
+  .btn-gold { background: var(--gold); color: #1e1b4b; }
   .btn-dark { background: #334155; color: #f8fafc; }
-
-  /* Difficulty Switcher */
-  .diff-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-  .diff-btn {
-    flex: 1; min-width: 140px; padding: 12px; border-radius: 12px;
-    border: 2px solid #475569; background: #0f172a; color: #cbd5e1;
-    font-weight: bold; cursor: pointer; font-size: 1rem; text-align: center;
-  }
-  .diff-btn.active {
-    border-color: var(--gold); background: rgba(251, 191, 36, 0.18); color: var(--gold);
-    box-shadow: 0 0 15px rgba(251, 191, 36, 0.25);
-  }
-
-  /* Wallet & Shop */
-  .wallet-bar {
-    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
-    background: #0f172a; padding: 12px 16px; border-radius: 12px; border: 1px solid #334155;
-  }
-  .badge { background: #334155; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; }
-  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
-  .shop-item {
-    background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
-  }
-
-  /* Game Cards */
-  .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .btn-active { outline: 3px solid var(--gold); background: #0284c7; color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
   .game-card {
-    background: linear-gradient(160deg, #1e293b, #0f172a);
-    border: 2px solid #334155; border-radius: 16px; padding: 20px;
+    background: linear-gradient(145deg, rgba(30,41,59,0.95), rgba(15,23,42,0.95));
+    border: 1px solid var(--border); border-radius: 16px; padding: 18px;
     display: flex; flex-direction: column; justify-content: space-between;
-    transition: border-color 0.2s, transform 0.2s;
   }
-  .game-card:hover { border-color: var(--accent); transform: translateY(-3px); }
-  .game-card h3 { margin: 0 0 8px; font-size: 1.3rem; color: var(--accent); }
-  .game-card p { color: #cbd5e1; font-size: 0.95rem; line-height: 1.4; margin: 0 0 14px; }
-  .lvl-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-  .lvl-tag { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: bold; }
-
-  /* Leaderboard */
-  .lb-row {
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 700; background: rgba(56,189,248,0.2); color: var(--accent);
+  }
+  .rank-row {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    background: #0f172a; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; gap: 10px;
+    padding: 10px 12px; border-bottom: 1px solid var(--border); gap: 8px;
   }
-  .emoji-bar { display: flex; gap: 6px; flex-wrap: wrap; }
-  .emoji-btn {
-    background: #1e293b; border: 1px solid #475569; color: #fff; border-radius: 8px;
-    padding: 4px 8px; cursor: pointer; font-size: 0.85rem;
+  .emoji-btn { padding: 5px 9px; font-size: 14px; background: #1e293b; color: #fff; border: 1px solid var(--border); }
+  #pinScreen {
+    position: fixed; inset: 0; background: #090d16; z-index: 999;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
   }
-  .emoji-btn:hover { border-color: var(--gold); }
-  .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    background: var(--green); color: #052e16; font-weight: bold; padding: 10px 20px;
-    border-radius: 20px; display: none; z-index: 2000; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-  }
+  .pin-box { max-width: 400px; width: 100%; text-align: center; }
+  .hidden { display: none !important; }
+  .status-msg { font-size: 14px; color: #a5f3fc; margin-top: 8px; }
 </style>
 </head>
 <body>
 
-<div id="pinOverlay">
-  <div class="pin-box">
-    <h2>🔒 Familien-Zugang</h2>
-    <p style="color:#94a3b8;">Bitte Familien-PIN eingeben<br><small>(Standard: 2468)</small></p>
-    <input type="password" id="pinInput" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') checkPin()">
-    <button class="btn btn-primary" style="width:100%;" onclick="checkPin()">Entsperren</button>
-    <p id="pinError" style="color:#ef4444; font-size:0.9rem; margin-top:10px;"></p>
+<div id="pinScreen">
+  <div class="card pin-box">
+    <h2 id="pinTitle">🔒 Geräte-PIN</h2>
+    <p id="pinDesc">Lege deine persönliche Geräte-PIN fest (wird lokal verschlüsselt gespeichert, nicht öffentlich sichtbar).</p>
+    <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="PIN eingeben..." style="width:100%; margin-bottom:12px; text-align:center; font-size:20px;">
+    <button class="btn-primary" style="width:100%;" onclick="handlePinSubmit()" id="pinBtn">PIN festlegen & starten</button>
+    <p id="pinError" style="color:#f87171; font-size:14px; margin-top:10px;"></p>
   </div>
 </div>
 
-<div class="container">
-  <h1>🎮 Müllers Familien-Spielewelt</h1>
-  <div class="subtitle">Wähle deinen Spielernamen, deine Altersstufe & dein Abenteuer</div>
-
-  <!-- Spieler & Schwierigkeitsgrad -->
-  <div class="panel">
+<div class="overlay hidden" id="mainApp">
+  <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+    <h1>🎮 Müllers Spielewelt</h1>
     <div class="row">
-      <div class="name-group">
-        <label for="playerNameInput"><strong>👤 Spielername:</strong></label>
-        <input type="text" id="playerNameInput" placeholder="Name eingeben...">
-        <button class="btn btn-green" onclick="confirmPlayerName()">✅ Name bestätigen</button>
-      </div>
-      <div id="activePlayerDisplay" class="badge" style="color:var(--gold);">Aktiv: Gast</div>
-    </div>
-
-    <div style="margin-top:16px;">
-      <strong>🎚️ Schwierigkeitsgrad (gilt sofort für alle Spiele):</strong>
-      <div class="diff-buttons">
-        <button class="diff-btn" id="btn-kind" onclick="setDifficulty('kind')">🧒 Kindesalter</button>
-        <button class="diff-btn" id="btn-jugend" onclick="setDifficulty('jugend')">🧑 Jugendalter</button>
-        <button class="diff-btn" id="btn-erwachsen" onclick="setDifficulty('erwachsen')">🧠 Erwachsenenalter</button>
-      </div>
+      <button class="btn-dark" onclick="resetPinPrompt()">🔑 PIN ändern</button>
+      <button class="btn-dark" onclick="lockApp()">🔒 Sperren</button>
     </div>
   </div>
 
-  <!-- Punkte-Guthaben & Booster-Shop -->
-  <div class="panel">
-    <div class="row">
-      <div>
-        <strong style="font-size:1.1rem; color:var(--gold);">🛒 Punkte-Shop & Booster</strong>
-        <div style="font-size:0.85rem; color:#94a3b8;">Tausche gesammelte Punkte gegen Hilfen ein (dein Rang in der Bestenliste bleibt erhalten!)</div>
-      </div>
-      <div class="wallet-bar">
-        <span class="badge" style="color:var(--gold);">🪙 Guthaben: <span id="shopCoins">0</span> Pkt.</span>
-        <span class="badge">🔍 Tipps: <span id="invTipps">0</span></span>
-        <span class="badge">❤️ Extra-Leben: <span id="invLeben">0</span></span>
-        <span class="badge">⚡ Mega-Pad: <span id="invPad">0</span></span>
-      </div>
-    </div>
-    <div class="shop-grid">
-      <div class="shop-item">
-        <div><strong>🔍 3× Rätsel- & Such-Tipps</strong><br><small style="color:#94a3b8;">Deckt Buchstaben, Schätze oder Unterschiede sofort auf.</small></div>
-        <button class="btn btn-gold" onclick="buyBooster('tipps', 3, 150)">Kaufen (150 Pkt.)</button>
-      </div>
-      <div class="shop-item">
-        <div><strong>❤️ +2 Extra-Leben</strong><br><small style="color:#94a3b8;">Für Breakout Pro & Wichtel-Raten.</small></div>
-        <button class="btn btn-gold" onclick="buyBooster('leben', 2, 200)">Kaufen (200 Pkt.)</button>
-      </div>
-      <div class="shop-item">
-        <div><strong>⚡ Dauerhaft Breites Pad</strong><br><small style="color:#94a3b8;">Startet Breakout direkt mit vergrößertem Schläger.</small></div>
-        <button class="btn btn-gold" onclick="buyBooster('pad', 1, 250)">Kaufen (250 Pkt.)</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Spiele-Auswahl -->
-  <div class="games-grid">
-    <div class="game-card">
-      <div>
-        <h3>📖 Wort- & Rätsel-Arena</h3>
-        <p>Schwedenrätsel mit goldenem Lösungswort, Wichtel-Raten & das große 12×12 Tier-Suchsel.</p>
-        <div class="lvl-tags">
-          <span class="lvl-tag" id="lvl-kreuzwort">Kreuzwort: Lvl 1/100</span>
-          <span class="lvl-tag" id="lvl-wichtel">Wichtel: Lvl 1/100</span>
-          <span class="lvl-tag" id="lvl-suchsel">Suchsel: Lvl 1/100</span>
-        </div>
-      </div>
-      <button class="btn btn-primary" onclick="openGame('wort_arena.html')">Starten →</button>
-    </div>
-
-    <div class="game-card">
-      <div>
-        <h3>⚓ Taktik- & Brett-Duell</h3>
-        <p>Überarbeitetes Schiffe versenken, Familien-Kniffel, Sudoku Pro & das klassische Vier Gewinnt.</p>
-        <div class="lvl-tags">
-          <span class="lvl-tag" id="lvl-schiffe">Schiffe: Lvl 1/100</span>
-          <span class="lvl-tag" id="lvl-kniffel">Kniffel: Lvl 1/100</span>
-          <span class="lvl-tag" id="lvl-sudoku">Sudoku: Lvl 1/100</span>
-          <span class="lvl-tag" id="lvl-vier">Vier Gewinnt: Lvl 1/100</span>
-        </div>
-      </div>
-      <button class="btn btn-primary" onclick="openGame('taktik_duell.html')">Starten →</button>
-    </div>
-
-    <div class="game-card">
-      <div>
-        <h3>🏴‍☠️ Arcade, Wimmelbild & Fehlerjagd</h3>
-        <p>Breakout Pro (100 Level), Karibik-Wimmelbild mit lokalem Foto-Tresor & „10 Unterschiede finden“.</p>
-        <div class="lvl-tags">
-          <span class="lvl-tag" id="lvl-breakout">Breakout: Lvl 1/100</span>
-          <span class="lvl-tag" id="lvl-wimmel">Wimmelbild: Lvl 1/100</span>
-          <span class="lvl-tag" id="lvl-fehler">10 Unterschiede: Lvl 1/100</span>
-        </div>
-      </div>
-      <button class="btn btn-primary" onclick="openGame('arcade_abenteuer.html')">Starten →</button>
-    </div>
-  </div>
-
-  <!-- Rangliste -->
-  <div class="panel">
+  <div class="card">
+    <h3>👤 Spieler & Schwierigkeitsgrad</h3>
     <div class="row" style="margin-bottom:12px;">
-      <strong style="font-size:1.15rem; color:var(--gold);">🏆 Familien-Rangliste & Emoji-Reaktionen</strong>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-dark" onclick="changePin()">🔑 PIN ändern</button>
-        <button class="btn btn-red" onclick="lockPage()">🔒 Sperren</button>
-      </div>
+      <input type="text" id="playerNameInput" placeholder="Dein Name (z. B. Max, Lisa)...">
+      <button class="btn-green" onclick="confirmPlayerName()">✅ Name bestätigen</button>
     </div>
+    <div id="activePlayerBanner" class="status-msg">Aktiver Spieler: <b>Gast</b></div>
+
+    <p style="margin:14px 0 8px;">🎚️ Altersstufe wählen (gilt für alle Spiele):</p>
+    <div class="row" id="diffButtons">
+      <button class="btn-dark" data-stufe="kind" onclick="setDifficulty('kind')">🧒 Kindesalter</button>
+      <button class="btn-dark" data-stufe="jugend" onclick="setDifficulty('jugend')">🧑 Jugendalter</button>
+      <button class="btn-dark" data-stufe="erwachsen" onclick="setDifficulty('erwachsen')">🧠 Erwachsenenalter</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="game-card">
+      <div>
+        <span class="badge" id="lvlWort">Level 1 / 100</span>
+        <h3 style="margin-top:8px;">📖 Wort- & Rätsel-Arena</h3>
+        <p style="font-size:14px; color:#cbd5e1;">Schwedenrätsel mit Lösungswort, Wichtel-Rätsel mit Shop-Tipps & 12×12 Tier-Suchsel.</p>
+      </div>
+      <button class="btn-primary" onclick="openGame('wort_arena.html')">Starten →</button>
+    </div>
+
+    <div class="game-card">
+      <div>
+        <span class="badge" id="lvlTaktik">Level 1 / 100</span>
+        <h3 style="margin-top:8px;">⚓ Taktik- & Würfel-Duell</h3>
+        <p style="font-size:14px; color:#cbd5e1;">10×10 Schiffe versenken, Vier Gewinnt, Familien-Kniffel & Sudoku Pro.</p>
+      </div>
+      <button class="btn-primary" onclick="openGame('taktik_duell.html')">Starten →</button>
+    </div>
+
+    <div class="game-card">
+      <div>
+        <span class="badge" id="lvlArcade">Level 1 / 100</span>
+        <h3 style="margin-top:8px;">🏴‍☠️ Arcade & Karibik-Schatz</h3>
+        <p style="font-size:14px; color:#cbd5e1;">Karibik-Wimmelbild mit Foto-Tresor, 10 Unterschiede finden & 100-Level Breakout.</p>
+      </div>
+      <button class="btn-primary" onclick="openGame('arcade_abenteuer.html')">Starten →</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div class="row" style="justify-content:space-between;">
+      <h3>🛒 Punkte-Shop (Tipps & Booster)</h3>
+      <span class="badge" id="walletDisplay">Guthaben: 0 Sterne | Tipps: 0</span>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button class="btn-gold" onclick="buyBooster('tipp', 50)">💡 +3 Spiel-Tipps (50 Pkt.)</button>
+      <button class="btn-gold" onclick="buyBooster('leben', 80)">❤️ +2 Extra-Leben (80 Pkt.)</button>
+      <button class="btn-gold" onclick="buyBooster('pad', 120)">🛡️ Breites Breakout-Pad (120 Pkt.)</button>
+    </div>
+    <div id="shopMsg" class="status-msg"></div>
+  </div>
+
+  <div class="card">
+    <h3>🎨 Hintergrund & Design synchronisieren</h3>
+    <div class="row" style="margin-bottom:10px;">
+      <button class="btn-dark" onclick="setTheme('linear-gradient(135deg,#0f172a,#1e293b)')">🌌 Nachtblau</button>
+      <button class="btn-dark" onclick="setTheme('linear-gradient(135deg,#0c4a6e,#0f766e)')">🏝️ Karibik-Ozean</button>
+      <button class="btn-dark" onclick="setTheme('linear-gradient(135deg,#14532d,#064e3b)')">🌲 Smaragd-Wald</button>
+      <button class="btn-dark" onclick="setTheme('linear-gradient(135deg,#451a03,#78350f)')">🏴‍☠️ Piraten-Gold</button>
+    </div>
+    <div class="row">
+      <label class="btn-primary" style="cursor:pointer;">
+        🖼️ Eigenes Foto als Hintergrund (bleibt lokal!)
+        <input type="file" accept="image/*" style="display:none;" onchange="saveCustomBg(event)">
+      </label>
+      <button class="btn-dark" onclick="clearCustomBg()">Foto entfernen</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🏆 Familien-Rangliste & Emoji-Reaktionen</h3>
+    <p style="font-size:13px; color:#94a3b8;">Verteile Emojis an deine Mitspieler (kein Chat – nur Anerkennung):</p>
     <div id="leaderboardList"></div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
-
 <script>
-  const STORAGE_KEY = "mueller_spielewelt_v2";
+  const PIN_HASH_KEY = "msw_pin_hash_v3";
 
-  function loadState() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      try { return JSON.parse(raw); } catch(e) {}
-    }
-    return {
-      pin: "2468",
-      unlocked: false,
-      activePlayer: "Gast",
-      difficulty: "jugend",
-      players: {},
-      levels: {
-        kreuzwort: 1, wichtel: 1, suchsel: 1,
-        schiffe: 1, kniffel: 1, sudoku: 1, vier: 1,
-        breakout: 1, wimmel: 1, fehler: 1
-      }
-    };
+  async function sha256(text) {
+    const data = new TextEncoder().encode(text);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
 
-  function saveState(state) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }
-
-  function ensurePlayer(state, name) {
-    const clean = (name || "Gast").trim() || "Gast";
-    if (!state.players[clean]) {
-      state.players[clean] = {
-        totalPoints: 0,
-        coins: 0,
-        boosters: { tipps: 1, leben: 0, pad: 0 },
-        emojis: { "👏": 0, "🔥": 0, "😮": 0, "😢": 0 }
-      };
-    }
-    return clean;
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.display = "block";
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2500);
-  }
-
-  function checkPin() {
-    const state = loadState();
-    const val = document.getElementById("pinInput").value.trim();
-    if (val === state.pin) {
-      state.unlocked = true;
-      saveState(state);
-      document.getElementById("pinOverlay").style.display = "none";
-      renderAll();
+  function initPinScreen() {
+    const savedHash = localStorage.getItem(PIN_HASH_KEY);
+    if (!savedHash) {
+      document.getElementById("pinTitle").textContent = "🔐 Neue Geräte-PIN festlegen";
+      document.getElementById("pinDesc").textContent = "Vergib deine eigene PIN für dieses Gerät. Es gibt kein sichtbares Standard-Passwort mehr.";
+      document.getElementById("pinBtn").textContent = "PIN speichern & öffnen";
     } else {
-      document.getElementById("pinError").textContent = "Falsche PIN! Bitte erneut versuchen.";
+      document.getElementById("pinTitle").textContent = "🔒 Familien-Zugang";
+      document.getElementById("pinDesc").textContent = "Bitte gib deine persönliche Geräte-PIN ein:";
+      document.getElementById("pinBtn").textContent = "Entsperren";
     }
   }
 
-  function lockPage() {
-    const state = loadState();
-    state.unlocked = false;
-    saveState(state);
+  async function handlePinSubmit() {
+    const val = document.getElementById("pinInput").value.trim();
+    const err = document.getElementById("pinError");
+    if (val.length < 4) { err.textContent = "Bitte mindestens 4 Zeichen eingeben."; return; }
+    const hashed = await sha256(val);
+    const savedHash = localStorage.getItem(PIN_HASH_KEY);
+    if (!savedHash) {
+      localStorage.setItem(PIN_HASH_KEY, hashed);
+      unlockApp();
+    } else if (hashed === savedHash) {
+      unlockApp();
+    } else {
+      err.textContent = "Falsche PIN!";
+    }
+  }
+
+  function unlockApp() {
+    document.getElementById("pinScreen").classList.add("hidden");
+    document.getElementById("mainApp").classList.remove("hidden");
+    loadAppState();
+  }
+
+  function lockApp() {
     document.getElementById("pinInput").value = "";
-    document.getElementById("pinOverlay").style.display = "flex";
+    document.getElementById("pinError").textContent = "";
+    document.getElementById("mainApp").classList.add("hidden");
+    document.getElementById("pinScreen").classList.remove("hidden");
+    initPinScreen();
   }
 
-  function changePin() {
-    const state = loadState();
-    const neu = prompt("Neue Familien-PIN eingeben (4-8 Ziffern):", state.pin);
-    if (neu && neu.trim().length >= 4) {
-      state.pin = neu.trim();
-      saveState(state);
-      showToast("Neue Familien-PIN gespeichert!");
+  function resetPinPrompt() {
+    if (confirm("Möchtest du deine persönliche Geräte-PIN zurücksetzen und neu festlegen?")) {
+      localStorage.removeItem(PIN_HASH_KEY);
+      lockApp();
     }
+  }
+
+  function getScores() {
+    try { return JSON.parse(localStorage.getItem("msw_scores") || "{}"); } catch { return {}; }
+  }
+
+  function saveScores(obj) {
+    localStorage.setItem("msw_scores", JSON.stringify(obj));
   }
 
   function confirmPlayerName() {
-    const state = loadState();
-    const inputVal = document.getElementById("playerNameInput").value.trim();
-    if (!inputVal) {
-      showToast("Bitte zuerst einen Namen eintippen!");
-      return;
+    const raw = document.getElementById("playerNameInput").value.trim();
+    if (!raw) return;
+    localStorage.setItem("msw_player", raw);
+    localStorage.setItem("msw_player_v2", raw);
+    const scores = getScores();
+    if (!scores[raw]) {
+      scores[raw] = { points: 0, spent: 0, emojis: { clap: 0, fire: 0, wow: 0, sad: 0 } };
+      saveScores(scores);
     }
-    const clean = ensurePlayer(state, inputVal);
-    state.activePlayer = clean;
-    saveState(state);
-    renderAll();
-    showToast("Spieler „" + clean + "“ aktiviert!");
+    updatePlayerUI();
+    renderLeaderboard();
   }
 
-  function setDifficulty(diff) {
-    const state = loadState();
-    state.difficulty = diff;
-    saveState(state);
-    renderAll();
-    const labels = { kind: "Kindesalter", jugend: "Jugendalter", erwachsen: "Erwachsenenalter" };
-    showToast("Schwierigkeitsgrad: " + labels[diff]);
+  function updatePlayerUI() {
+    const name = localStorage.getItem("msw_player_v2") || localStorage.getItem("msw_player") || "Gast";
+    document.getElementById("playerNameInput").value = name === "Gast" ? "" : name;
+    document.getElementById("activePlayerBanner").innerHTML = `Aktiver Spieler: <b>${name}</b>`;
+    const scores = getScores();
+    const pData = scores[name] || { points: 0, spent: 0 };
+    const available = Math.max(0, (pData.points || 0) - (pData.spent || 0));
+    const tipps = parseInt(localStorage.getItem("msw_booster_tipp") || "0", 10);
+    document.getElementById("walletDisplay").textContent = `Verfügbar: ${available} Pkt. | Tipps: ${tipps}`;
   }
 
-  function buyBooster(type, amount, cost) {
-    const state = loadState();
-    const pName = ensurePlayer(state, state.activePlayer);
-    const player = state.players[pName];
-    if (player.coins < cost) {
-      showToast("Nicht genug Punkte-Guthaben!");
-      return;
-    }
-    player.coins -= cost;
-    player.boosters[type] = (player.boosters[type] || 0) + amount;
-    saveState(state);
-    renderAll();
-    showToast("Booster gekauft!");
+  function setDifficulty(stufe) {
+    localStorage.setItem("msw_stufe", stufe);
+    localStorage.setItem("msw_difficulty", stufe);
+    document.querySelectorAll("#diffButtons button").forEach(btn => {
+      btn.classList.toggle("btn-active", btn.dataset.stufe === stufe);
+    });
   }
 
-  function addEmoji(targetPlayer, emoji) {
-    const state = loadState();
-    if (state.players[targetPlayer]) {
-      state.players[targetPlayer].emojis[emoji] = (state.players[targetPlayer].emojis[emoji] || 0) + 1;
-      saveState(state);
-      renderLeaderboard(state);
+  function buyBooster(type, cost) {
+    const name = localStorage.getItem("msw_player_v2") || localStorage.getItem("msw_player") || "Gast";
+    const msg = document.getElementById("shopMsg");
+    if (name === "Gast") { msg.textContent = "Bitte zuerst deinen Namen bestätigen!"; return; }
+    const scores = getScores();
+    if (!scores[name]) scores[name] = { points: 0, spent: 0, emojis: { clap: 0, fire: 0, wow: 0, sad: 0 } };
+    const avail = (scores[name].points || 0) - (scores[name].spent || 0);
+    if (avail < cost) { msg.textContent = `Nicht genug Punkte (benötigt: ${cost} Pkt.).`; return; }
+    scores[name].spent = (scores[name].spent || 0) + cost;
+    saveScores(scores);
+
+    if (type === "tipp") {
+      const cur = parseInt(localStorage.getItem("msw_booster_tipp") || "0", 10);
+      localStorage.setItem("msw_booster_tipp", String(cur + 3));
+      msg.textContent = "✅ +3 Spiel-Tipps freigeschaltet!";
+    } else if (type === "leben") {
+      const cur = parseInt(localStorage.getItem("msw_booster_leben") || "0", 10);
+      localStorage.setItem("msw_booster_leben", String(cur + 2));
+      msg.textContent = "✅ +2 Extra-Leben freigeschaltet!";
+    } else if (type === "pad") {
+      localStorage.setItem("msw_booster_pad", "1");
+      msg.textContent = "✅ Breites Breakout-Pad aktiviert!";
     }
+    updatePlayerUI();
   }
 
   function openGame(file) {
-    const state = loadState();
-    const inputVal = document.getElementById("playerNameInput").value.trim();
-    if (inputVal && inputVal !== state.activePlayer) {
-      state.activePlayer = ensurePlayer(state, inputVal);
-      saveState(state);
-    }
-    const url = file + "?stufe=" + encodeURIComponent(state.difficulty) + "&spieler=" + encodeURIComponent(state.activePlayer);
-    window.location.href = url;
+    const name = localStorage.getItem("msw_player_v2") || localStorage.getItem("msw_player") || "Gast";
+    const stufe = localStorage.getItem("msw_stufe") || "jugend";
+    window.location.href = `${file}?player=${encodeURIComponent(name)}&stufe=${encodeURIComponent(stufe)}`;
   }
 
-  function renderLeaderboard(state) {
+  function setTheme(cssBg) {
+    localStorage.removeItem("msw_custom_bg");
+    localStorage.setItem("msw_theme_bg", cssBg);
+    applyBackground();
+  }
+
+  function saveCustomBg(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const maxW = 1280;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL("image/jpeg", 0.78);
+        localStorage.setItem("msw_custom_bg", compressed);
+        applyBackground();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearCustomBg() {
+    localStorage.removeItem("msw_custom_bg");
+    applyBackground();
+  }
+
+  function applyBackground() {
+    const custom = localStorage.getItem("msw_custom_bg");
+    const theme = localStorage.getItem("msw_theme_bg") || "linear-gradient(135deg,#0f172a,#1e293b)";
+    if (custom) {
+      document.body.style.backgroundImage = `url('${custom}')`;
+    } else {
+      document.body.style.backgroundImage = theme;
+    }
+  }
+
+  function reactEmoji(player, key) {
+    const scores = getScores();
+    if (!scores[player]) return;
+    if (!scores[player].emojis) scores[player].emojis = { clap: 0, fire: 0, wow: 0, sad: 0 };
+    scores[player].emojis[key] = (scores[player].emojis[key] || 0) + 1;
+    saveScores(scores);
+    renderLeaderboard();
+  }
+
+  function renderLeaderboard() {
     const list = document.getElementById("leaderboardList");
-    const entries = Object.entries(state.players).sort((a, b) => b[1].totalPoints - a[1].totalPoints);
+    const scores = getScores();
+    const entries = Object.entries(scores).sort((a, b) => (b[1].points || 0) - (a[1].points || 0));
     if (entries.length === 0) {
-      list.innerHTML = "<div style='color:#94a3b8;'>Noch keine Punkte eingetragen. Bestätige oben deinen Namen und starte ein Spiel!</div>";
+      list.innerHTML = "<p style='color:#94a3b8;'>Noch keine bestätigten Spieler eingetragen.</p>";
       return;
     }
     list.innerHTML = entries.map(([name, data], idx) => {
-      const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : (idx + 1) + ".";
-      const emojis = ["👏", "🔥", "😮", "😢"].map(em =>
-        `<button class="emoji-btn" onclick="addEmoji('${name.replace(/'/g, "\'")}', '${em}')">${em} ${data.emojis[em] || 0}</button>`
-      ).join("");
+      const e = data.emojis || { clap: 0, fire: 0, wow: 0, sad: 0 };
       return `
-        <div class="lb-row">
-          <div><strong>${medal} ${name}</strong> — <span style="color:var(--gold); font-weight:bold;">${data.totalPoints} Pkt.</span></div>
-          <div class="emoji-bar">${emojis}</div>
-        </div>
-      `;
+        <div class="rank-row">
+          <div><b>#${idx + 1} ${name}</b> — <span style="color:var(--gold);">${data.points || 0} Pkt.</span></div>
+          <div class="row">
+            <button class="emoji-btn" onclick="reactEmoji('${name}','clap')">👏 ${e.clap || 0}</button>
+            <button class="emoji-btn" onclick="reactEmoji('${name}','fire')">🔥 ${e.fire || 0}</button>
+            <button class="emoji-btn" onclick="reactEmoji('${name}','wow')">😮 ${e.wow || 0}</button>
+            <button class="emoji-btn" onclick="reactEmoji('${name}','sad')">😢 ${e.sad || 0}</button>
+          </div>
+        </div>`;
     }).join("");
   }
 
-  function renderAll() {
-    const state = loadState();
-    if (state.unlocked) {
-      document.getElementById("pinOverlay").style.display = "none";
-    }
-    const pName = ensurePlayer(state, state.activePlayer);
-    const player = state.players[pName];
-    saveState(state);
-
-    document.getElementById("playerNameInput").value = pName === "Gast" ? "" : pName;
-    document.getElementById("activePlayerDisplay").textContent = "Aktiv: " + pName;
-
-    ["kind", "jugend", "erwachsen"].forEach(d => {
-      document.getElementById("btn-" + d).classList.toggle("active", state.difficulty === d);
-    });
-
-    document.getElementById("shopCoins").textContent = player.coins;
-    document.getElementById("invTipps").textContent = player.boosters.tipps || 0;
-    document.getElementById("invLeben").textContent = player.boosters.leben || 0;
-    document.getElementById("invPad").textContent = player.boosters.pad || 0;
-
-    const lv = state.levels;
-    document.getElementById("lvl-kreuzwort").textContent = `Kreuzwort: Lvl ${lv.kreuzwort}/100`;
-    document.getElementById("lvl-wichtel").textContent = `Wichtel: Lvl ${lv.wichtel}/100`;
-    document.getElementById("lvl-suchsel").textContent = `Suchsel: Lvl ${lv.suchsel}/100`;
-    document.getElementById("lvl-schiffe").textContent = `Schiffe: Lvl ${lv.schiffe}/100`;
-    document.getElementById("lvl-kniffel").textContent = `Kniffel: Lvl ${lv.kniffel}/100`;
-    document.getElementById("lvl-sudoku").textContent = `Sudoku: Lvl ${lv.sudoku}/100`;
-    document.getElementById("lvl-vier").textContent = `Vier Gewinnt: Lvl ${lv.vier}/100`;
-    document.getElementById("lvl-breakout").textContent = `Breakout: Lvl ${lv.breakout}/100`;
-    document.getElementById("lvl-wimmel").textContent = `Wimmelbild: Lvl ${lv.wimmel}/100`;
-    document.getElementById("lvl-fehler").textContent = `10 Unterschiede: Lvl ${lv.fehler}/100`;
-
-    renderLeaderboard(state);
+  function loadAppState() {
+    applyBackground();
+    const stufe = localStorage.getItem("msw_stufe") || "jugend";
+    setDifficulty(stufe);
+    updatePlayerUI();
+    renderLeaderboard();
+    document.getElementById("lvlWort").textContent = `Level ${localStorage.getItem("msw_lvl_wort") || 1} / 100`;
+    document.getElementById("lvlTaktik").textContent = `Level ${localStorage.getItem("msw_lvl_taktik") || 1} / 100`;
+    document.getElementById("lvlArcade").textContent = `Level ${localStorage.getItem("msw_lvl_arcade") || 1} / 100`;
   }
 
-  renderAll();
+  initPinScreen();
 </script>
 </body>
 </html>
