@@ -6,712 +6,772 @@
 <title>Taktik- & Würfel-Duell — Müllers Spielewelt</title>
 <style>
   :root {
-    --bg: linear-gradient(135deg, #0f172a, #1e293b);
-    --card: rgba(30, 41, 59, 0.92);
-    --accent: #38bdf8;
-    --gold: #fbbf24;
-    --green: #22c55e;
-    --red: #ef4444;
+    --bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    --card: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.16);
     --text: #f8fafc;
+    --muted: #cbd5e1;
+    --accent: #38bdf8;
+    --gold: #facc15;
+    --green: #4ade80;
+    --red: #f87171;
   }
-  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
   body {
-    margin: 0; min-height: 100vh; color: var(--text);
+    margin: 0; padding: 14px; min-height: 100vh;
     background: var(--bg); background-size: cover; background-position: center; background-attachment: fixed;
-    padding: 12px;
+    color: var(--text); text-align: center;
   }
-  .overlay {
-    max-width: 960px; margin: 0 auto; background: rgba(15, 23, 42, 0.86);
-    backdrop-filter: blur(8px); border-radius: 18px; padding: 16px; border: 1px solid rgba(255,255,255,0.12);
+  .container { max-width: 920px; margin: 0 auto; }
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px);
+    padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px;
   }
-  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
   .btn {
-    background: #334155; color: #fff; border: 1px solid rgba(255,255,255,0.18);
-    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer;
+    background: #334155; color: #fff; font-size: 14px; transition: transform 0.1s, background 0.15s;
   }
   .btn:hover { background: #475569; }
-  .btn-primary { background: #0284c7; border-color: #38bdf8; }
-  .btn-gold { background: #b45309; border-color: #fbbf24; }
-  .btn-green { background: #15803d; border-color: #22c55e; }
-  .badge { background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 999px; font-size: 13px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .tab { flex: 1; min-width: 130px; padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(30,41,59,0.8); color: #cbd5e1; cursor: pointer; font-weight: 700; text-align: center; }
-  .tab.active { background: #0284c7; color: #fff; border-color: #7dd3fc; }
-  .panel { display: none; background: var(--card); border-radius: 14px; padding: 16px; border: 1px solid rgba(255,255,255,0.1); }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: #0284c7; }
+  .btn-primary:hover { background: #0369a1; }
+  .btn-gold { background: #ca8a04; color: #fff; }
+  .btn-green { background: #16a34a; }
+  .stats-bar {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    background: rgba(15, 23, 42, 0.85); padding: 10px 14px; border-radius: 12px;
+    border: 1px solid var(--border); margin-bottom: 14px; font-size: 14px;
+  }
+  .badge { background: rgba(255,255,255,0.1); padding: 5px 11px; border-radius: 20px; font-weight: 600; }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 14px; }
+  .tab {
+    padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.75); color: var(--text); font-weight: 700; cursor: pointer;
+  }
+  .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .panel {
+    display: none; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+  }
   .panel.active { display: block; }
-  .status-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: rgba(15,23,42,0.7); padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; }
 
   /* Schiffe versenken */
-  .bs-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-  .bs-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; max-width: 340px; margin: 8px auto; }
+  .bs-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 12px; }
+  .bs-board-box { background: rgba(255,255,255,0.04); padding: 10px; border-radius: 12px; }
+  .bs-grid { display: grid; grid-template-columns: repeat(10, 28px); gap: 2px; margin: 8px auto; }
+  @media (max-width: 420px) { .bs-grid { grid-template-columns: repeat(10, 25px); } }
   .bs-cell {
-    aspect-ratio: 1; background: #0369a1; border-radius: 4px; display: flex; align-items: center; justify-content: center;
-    font-size: 14px; cursor: pointer; user-select: none; border: 1px solid rgba(255,255,255,0.15);
+    width: 100%; aspect-ratio: 1; background: #0c4a6e; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+    cursor: pointer; user-select: none; border: 1px solid rgba(56,189,248,0.25);
   }
   .bs-cell.ship { background: #475569; }
   .bs-cell.hit { background: #dc2626; }
+  .bs-cell.sunk { background: #7f1d1d; }
   .bs-cell.miss { background: #1e293b; color: #94a3b8; }
-  .bs-cell.sunk { background: #7f1d1d; border-color: #fbbf24; }
-  .fleet-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; font-size: 12px; }
-  .fleet-tag { background: #1e293b; padding: 4px 8px; border-radius: 6px; }
-  .fleet-tag.dead { text-decoration: line-through; opacity: 0.5; color: #fca5a5; }
+  .fleet-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 12px; margin-top: 6px; }
+  .fleet-tag { background: #1e293b; padding: 3px 8px; border-radius: 6px; }
+  .fleet-tag.dead { text-decoration: line-through; color: #f87171; opacity: 0.7; }
 
   /* Vier Gewinnt */
-  .c4-board { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 400px; margin: 12px auto; background: #1d4ed8; padding: 10px; border-radius: 14px; }
-  .c4-cell { aspect-ratio: 1; background: #0f172a; border-radius: 50%; cursor: pointer; transition: transform 0.15s; border: 2px solid #1e40af; }
-  .c4-cell.p1 { background: radial-gradient(circle at 30% 30%, #fde047, #eab308); }
-  .c4-cell.p2 { background: radial-gradient(circle at 30% 30%, #f87171, #dc2626); }
-  .c4-cell.win { box-shadow: 0 0 12px #fff, inset 0 0 8px #fff; }
+  .c4-grid {
+    display: inline-grid; grid-template-columns: repeat(7, 42px); gap: 6px;
+    background: #1d4ed8; padding: 10px; border-radius: 14px; margin: 12px auto;
+  }
+  @media (max-width: 400px) { .c4-grid { grid-template-columns: repeat(7, 36px); gap: 4px; } }
+  .c4-cell {
+    width: 100%; aspect-ratio: 1; border-radius: 50%; background: #0f172a;
+    cursor: pointer; transition: background 0.15s; border: 2px solid #1e40af;
+  }
+  .c4-cell.p1 { background: #ef4444; box-shadow: inset 0 -3px 6px rgba(0,0,0,0.4); }
+  .c4-cell.p2 { background: #facc15; box-shadow: inset 0 -3px 6px rgba(0,0,0,0.4); }
 
   /* Kniffel */
   .dice-row { display: flex; justify-content: center; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
   .die {
-    width: 56px; height: 56px; border-radius: 12px; background: #f8fafc; color: #0f172a; font-size: 26px; font-weight: 800;
-    display: flex; align-items: center; justify-content: center; cursor: pointer; border: 3px solid transparent; user-select: none;
+    width: 56px; height: 56px; border-radius: 12px; background: #f8fafc; color: #0f172a;
+    font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: 3px solid transparent; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
   }
-  .die.held { border-color: #fbbf24; background: #fef3c7; transform: translateY(-4px); }
-  .kniffel-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
-  .kniffel-table td, .kniffel-table th { border-bottom: 1px solid rgba(255,255,255,0.12); padding: 7px 8px; text-align: left; }
+  .die.held { border-color: #facc15; background: #fef08a; transform: translateY(-4px); }
+  .kniffel-table { width: 100%; max-width: 460px; margin: 10px auto; border-collapse: collapse; font-size: 14px; }
+  .kniffel-table td, .kniffel-table th { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
   .kniffel-row { cursor: pointer; }
-  .kniffel-row:hover:not(.used) { background: rgba(56, 189, 248, 0.15); }
-  .kniffel-row.used { opacity: 0.65; cursor: default; }
+  .kniffel-row:hover { background: rgba(56, 189, 248, 0.15); }
+  .kniffel-row.used { cursor: default; opacity: 0.7; }
 
   /* Sudoku */
-  .sdk-grid { display: grid; grid-template-columns: repeat(9, 1fr); max-width: 380px; margin: 12px auto; border: 2px solid #38bdf8; background: #0f172a; }
-  .sdk-cell {
-    aspect-ratio: 1; border: 1px solid #334155; text-align: center; font-size: 18px; font-weight: 700;
-    background: transparent; color: #38bdf8; width: 100%; padding: 0;
+  .sudoku-grid {
+    display: inline-grid; grid-template-columns: repeat(9, 34px);
+    border: 2px solid #f8fafc; margin: 12px auto; background: #1e293b;
   }
-  .sdk-cell.fixed { background: rgba(255,255,255,0.08); color: #f8fafc; }
-  .sdk-cell.b-right { border-right: 2px solid #38bdf8; }
-  .sdk-cell.b-bottom { border-bottom: 2px solid #38bdf8; }
-  .sdk-cell.err { background: rgba(239, 68, 68, 0.35); color: #fecaca; }
+  @media (max-width: 380px) { .sudoku-grid { grid-template-columns: repeat(9, 30px); } }
+  .su-cell {
+    width: 100%; aspect-ratio: 1; text-align: center; font-size: 16px; font-weight: 700;
+    border: 1px solid #475569; background: #0f172a; color: #38bdf8; outline: none; padding: 0;
+  }
+  .su-cell.fixed { background: #1e293b; color: #f8fafc; }
+  .su-cell.b-right { border-right: 2px solid #f8fafc; }
+  .su-cell.b-bottom { border-bottom: 2px solid #f8fafc; }
+  .su-cell.wrong { background: #7f1d1d; color: #fca5a5; }
 </style>
 </head>
 <body>
-<div class="overlay">
+<div class="container">
   <div class="topbar">
-    <a href="index.html" class="btn">⬅ Zurück zum Hub</a>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;">
-      <span class="badge" id="uiUser">👤 Gast</span>
-      <span class="badge" id="uiStufe">🎚 Jugendalter</span>
-      <span class="badge" id="uiStars">⭐ 0 | 💡 0 Tipps</span>
-    </div>
+    <button class="btn" onclick="goHome()">← Startseite</button>
+    <strong>⚓ Taktik- & Würfel-Duell</strong>
+    <span class="badge" id="uiUser">👤 Gast</span>
   </div>
 
-  <h2 style="margin:0 0 12px 0;">⚓ Taktik- & Würfel-Duell</h2>
+  <div class="stats-bar">
+    <span class="badge" id="uiStage">🎚 Jugendalter</span>
+    <span class="badge" id="uiLevel">🏆 Level 1 / 100</span>
+    <span class="badge" id="uiAreaScore">⚓ Taktik: 0 Pkt.</span>
+    <span class="badge" id="uiGlobalScore">🌍 Gesamt: 0 Pkt. (Rang -)</span>
+    <span class="badge" id="uiTips">💡 Tipps: 0</span>
+  </div>
 
   <div class="tabs">
-    <div class="tab active" onclick="switchTab('bs', this)">⚓ Schiffe versenken</div>
-    <div class="tab" onclick="switchTab('c4', this)">🔴 Vier Gewinnt</div>
-    <div class="tab" onclick="switchTab('kn', this)">🎲 Kniffel</div>
-    <div class="tab" onclick="switchTab('sdk', this)">🔢 Sudoku Pro</div>
+    <button class="tab active" onclick="switchTab('bs', this)">⚓ Schiffe versenken</button>
+    <button class="tab" onclick="switchTab('c4', this)">🔴 Vier Gewinnt</button>
+    <button class="tab" onclick="switchTab('kn', this)">🎲 Kniffel</button>
+    <button class="tab" onclick="switchTab('su', this)">🔢 Sudoku Pro</button>
   </div>
 
   <!-- 1. SCHIFFE VERSENKEN -->
-  <div id="panel-bs" class="panel active">
-    <div class="status-bar">
-      <div><strong id="bsLevelLabel">Level 1 / 100</strong> — <span id="bsMsg">Feuere auf das gegnerische Meer rechts!</span></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn btn-gold" onclick="bsUseTip()">💡 Radar-Tipp</button>
-        <button class="btn btn-primary" onclick="bsInit()">🔄 Neue Schlacht</button>
-      </div>
+  <div id="tab-bs" class="panel active">
+    <h3>⚓ 10×10 Schiffe versenken</h3>
+    <div style="margin-bottom:8px;">
+      <button class="btn btn-primary" onclick="initBattleship()">🔄 Neue Seeschlacht</button>
+      <button class="btn btn-gold" onclick="useBattleshipTip()">💡 Radar-Tipp (-1 Tipp)</button>
     </div>
+    <div id="bsStatus" style="font-weight:700; color:var(--gold); min-height:22px;">Feuere auf das gegnerische Meer rechts!</div>
     <div class="bs-wrap">
-      <div>
-        <div style="text-align:center;font-weight:700;">🛡️ Deine Flotte</div>
-        <div class="bs-grid" id="bsPlayerGrid"></div>
-        <div class="fleet-list" id="bsPlayerFleet"></div>
+      <div class="bs-board-box">
+        <div><strong>🛡️ Deine Flotte</strong></div>
+        <div id="bsPlayerGrid" class="bs-grid"></div>
+        <div id="bsPlayerFleet" class="fleet-list"></div>
       </div>
-      <div>
-        <div style="text-align:center;font-weight:700;">🎯 Gegnerisches Meer</div>
-        <div class="bs-grid" id="bsEnemyGrid"></div>
-        <div class="fleet-list" id="bsEnemyFleet"></div>
+      <div class="bs-board-box">
+        <div><strong>🎯 Gegnerisches Meer</strong></div>
+        <div id="bsEnemyGrid" class="bs-grid"></div>
+        <div id="bsEnemyFleet" class="fleet-list"></div>
       </div>
     </div>
   </div>
 
   <!-- 2. VIER GEWINNT -->
-  <div id="panel-c4" class="panel">
-    <div class="status-bar">
-      <div><strong id="c4LevelLabel">Level 1 / 100</strong> — <span id="c4Msg">Du bist Gelb! Wähle eine Spalte.</span></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn" id="c4ModeBtn" onclick="c4ToggleMode()">Modus: Solo vs. KI</button>
-        <button class="btn btn-primary" onclick="c4Init()">🔄 Neues Brett</button>
-      </div>
+  <div id="tab-c4" class="panel">
+    <h3>🔴🟡 Vier Gewinnt</h3>
+    <div style="margin-bottom:8px;">
+      <button class="btn btn-primary" onclick="initC4(false)">🤖 Solo vs. KI</button>
+      <button class="btn" onclick="initC4(true)">👥 2-Spieler-Duell</button>
     </div>
-    <div class="c4-board" id="c4Board"></div>
+    <div id="c4Status" style="font-weight:700; color:var(--gold); min-height:22px;">Du bist Rot — tippe auf eine Spalte!</div>
+    <div><div id="c4Grid" class="c4-grid"></div></div>
   </div>
 
   <!-- 3. KNIFFEL -->
-  <div id="panel-kn" class="panel">
-    <div class="status-bar">
-      <div><strong id="knLevelLabel">Level 1 / 100</strong> — <span id="knMsg">Würfle bis zu 3x pro Runde!</span></div>
-      <div style="display:flex;gap:6px;">
-        <button class="btn btn-green" id="knRollBtn" onclick="knRoll()">🎲 Würfeln (3 übrig)</button>
-        <button class="btn btn-primary" onclick="knInit()">🔄 Neu starten</button>
-      </div>
+  <div id="tab-kn" class="panel">
+    <h3>🎲 Familien-Kniffel</h3>
+    <div style="margin-bottom:8px;">
+      <button class="btn btn-primary" id="btnRoll" onclick="rollDice()">🎲 Würfeln (3 übrig)</button>
+      <button class="btn" onclick="initKniffel()">🔄 Neues Blatt</button>
     </div>
-    <div class="dice-row" id="knDice"></div>
-    <table class="kniffel-table" id="knTable"></table>
+    <div style="font-size:13px; color:var(--muted);">Tippe auf Würfel, um sie für den nächsten Wurf festzuhalten.</div>
+    <div id="diceRow" class="dice-row"></div>
+    <table class="kniffel-table" id="kniffelTable"></table>
   </div>
 
   <!-- 4. SUDOKU PRO -->
-  <div id="panel-sdk" class="panel">
-    <div class="status-bar">
-      <div><strong id="sdkLevelLabel">Level 1 / 100</strong> — <span id="sdkMsg">Fülle alle Zahlen von 1 bis 9 aus.</span></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn btn-gold" onclick="sdkUseTip()">💡 Zahl aufdecken</button>
-        <button class="btn btn-green" onclick="sdkCheck()">✅ Prüfen</button>
-        <button class="btn btn-primary" onclick="sdkInit()">🔄 Neues Sudoku</button>
-      </div>
+  <div id="tab-su" class="panel">
+    <h3>🔢 Sudoku Pro</h3>
+    <div style="margin-bottom:8px;">
+      <button class="btn btn-primary" onclick="initSudoku()">🔄 Neues Sudoku</button>
+      <button class="btn btn-green" onclick="checkSudoku()">✅ Prüfen</button>
+      <button class="btn btn-gold" onclick="useSudokuTip()">💡 Feld lösen (-1 Tipp)</button>
     </div>
-    <div class="sdk-grid" id="sdkGrid"></div>
+    <div id="suStatus" style="font-weight:700; color:var(--gold); min-height:22px;">Fülle alle Reihen, Spalten und 3×3-Blöcke mit 1–9!</div>
+    <div><div id="sudokuGrid" class="sudoku-grid"></div></div>
   </div>
 </div>
 
 <script>
-  // --- GEMEINSAMER SPIELER-, STUFEN-, DESIGN- & RANGLISTEN-SYNC ---
   const params = new URLSearchParams(window.location.search);
-  const urlPlayer = params.get('player');
-  const urlStufe = params.get('stufe');
-  if (urlPlayer) localStorage.setItem('msw_active_user', urlPlayer);
-  if (urlStufe) localStorage.setItem('msw_active_level', urlStufe);
+  const player = params.get("player") || localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player_v2") || "Gast";
+  const stage = params.get("stufe") || localStorage.getItem("msw_active_level") || "jugend";
+  localStorage.setItem("msw_active_user", player);
+  localStorage.setItem("msw_active_level", stage);
 
-  let currentUser = localStorage.getItem('msw_active_user') || localStorage.getItem('msw_player_v2') || localStorage.getItem('msw_player') || 'Gast';
-  let currentStufe = localStorage.getItem('msw_active_level') || localStorage.getItem('msw_stufe') || 'jugend';
-  const isLoggedIn = currentUser && currentUser !== 'Gast' && localStorage.getItem('msw_unlocked_until') && Number(localStorage.getItem('msw_unlocked_until')) > Date.now();
-  if (!isLoggedIn) currentUser = 'Gast';
-
-  const stufeLabels = { kind: '🧒 Kindesalter', jugend: '🧑 Jugendalter', erwachsen: '🧠 Erwachsenenalter' };
+  const stageNames = { kind: "🧒 Kindesalter", jugend: "🧑 Jugendalter", erwachsen: "🧠 Erwachsenenalter" };
 
   function applyTheme() {
-    const photo = localStorage.getItem('msw_bg_photo');
-    if (photo) {
-      document.body.style.backgroundImage = `url(${photo})`;
+    const customBg = localStorage.getItem("msw_bg_photo");
+    const theme = localStorage.getItem("msw_theme") || "night";
+    const themes = {
+      night: "linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)",
+      ocean: "linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)",
+      forest: "linear-gradient(135deg, #132a13 0%, #31572c 50%, #4f772d 100%)",
+      gold: "linear-gradient(135deg, #2b1d0e 0%, #5c3a18 50%, #8c5822 100%)"
+    };
+    if (customBg) {
+      document.body.style.backgroundImage = `linear-gradient(rgba(10,15,28,0.68), rgba(10,15,28,0.78)), url('${customBg}')`;
+    } else {
+      document.body.style.background = themes[theme] || themes.night;
+    }
+  }
+
+  function getGlobalData() {
+    let g = {};
+    try { g = JSON.parse(localStorage.getItem("msw_global_scores") || "{}"); } catch(e) {}
+    return g;
+  }
+
+  function getWallet() {
+    let w = { stars: 0, tips: 0, lives: 0, widePad: false };
+    try { w = Object.assign(w, JSON.parse(localStorage.getItem("msw_wallet") || "{}")); } catch(e) {}
+    return w;
+  }
+
+  function saveWallet(w) {
+    localStorage.setItem("msw_wallet", JSON.stringify(w));
+  }
+
+  function updateHeader() {
+    document.getElementById("uiUser").textContent = player === "Gast" ? "👤 Gast (ohne Rangliste)" : "👤 " + player;
+    document.getElementById("uiStage").textContent = stageNames[stage] || stageNames.jugend;
+    const lvl = parseInt(localStorage.getItem("msw_lvl_taktik") || "1", 10);
+    document.getElementById("uiLevel").textContent = `🏆 Level ${lvl} / 100`;
+
+    const g = getGlobalData();
+    const userObj = g[player] || { total: 0, wort: 0, taktik: 0, arcade: 0, emojis: {} };
+    const sorted = Object.entries(g).sort((a, b) => (b[1].total || 0) - (a[1].total || 0));
+    const rankIdx = sorted.findIndex(e => e[0] === player);
+    const rankTxt = (player !== "Gast" && rankIdx !== -1) ? `Rang #${rankIdx + 1}` : "Gast";
+
+    document.getElementById("uiAreaScore").textContent = `⚓ Taktik: ${userObj.taktik || 0} Pkt.`;
+    document.getElementById("uiGlobalScore").textContent = `🌍 Gesamt: ${userObj.total || 0} Pkt. (${rankTxt})`;
+    document.getElementById("uiTips").textContent = `💡 Tipps: ${getWallet().tips}`;
+  }
+
+  function awardPoints(pts, advanceLevel = true) {
+    if (advanceLevel) {
+      let lvl = parseInt(localStorage.getItem("msw_lvl_taktik") || "1", 10);
+      if (lvl < 100) localStorage.setItem("msw_lvl_taktik", String(lvl + 1));
+    }
+    if (player === "Gast") {
+      updateHeader();
       return;
     }
-    const theme = localStorage.getItem('msw_theme') || 'night';
-    const themes = {
-      night: 'linear-gradient(135deg, #0f172a, #1e293b)',
-      ocean: 'linear-gradient(135deg, #0c4a6e, #0284c7)',
-      forest: 'linear-gradient(135deg, #064e3b, #059669)',
-      gold: 'linear-gradient(135deg, #451a03, #b45309)'
-    };
-    document.body.style.background = themes[theme] || themes.night;
+    const g = getGlobalData();
+    if (!g[player]) g[player] = { total: 0, wort: 0, taktik: 0, arcade: 0, emojis: { clap: 0, fire: 0, wow: 0, sad: 0 } };
+    g[player].taktik = (g[player].taktik || 0) + pts;
+    g[player].total = (g[player].total || 0) + pts;
+    localStorage.setItem("msw_global_scores", JSON.stringify(g));
+
+    const w = getWallet();
+    w.stars = (w.stars || 0) + pts;
+    saveWallet(w);
+    updateHeader();
   }
 
-  function updateHeaderUI() {
-    const stars = Number(localStorage.getItem('msw_stars') || 0);
-    const tips = Number(localStorage.getItem('msw_shop_tips') || 0);
-    document.getElementById('uiUser').textContent = (currentUser === 'Gast') ? '👤 Gast (ohne Rangliste)' : `👤 ${currentUser}`;
-    document.getElementById('uiStufe').textContent = stufeLabels[currentStufe] || '🧑 Jugendalter';
-    document.getElementById('uiStars').textContent = `⭐ ${stars} | 💡 ${tips} Tipps`;
+  function goHome() {
+    window.location.href = `index.html?player=${encodeURIComponent(player)}&stufe=${encodeURIComponent(stage)}`;
   }
 
-  function getGameLevel(key) {
-    return Math.min(100, Math.max(1, Number(localStorage.getItem(key) || 1)));
+  function switchTab(id, btn) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + id).classList.add("active");
   }
 
-  function winGame(levelKey, basePoints) {
-    const mult = currentStufe === 'erwachsen' ? 1.5 : (currentStufe === 'kind' ? 0.8 : 1.0);
-    const pts = Math.round(basePoints * mult);
-    const nextLvl = Math.min(100, getGameLevel(levelKey) + 1);
-    localStorage.setItem(levelKey, nextLvl);
-    localStorage.setItem('msw_lvl_taktik', nextLvl);
-
-    const stars = Number(localStorage.getItem('msw_stars') || 0) + pts;
-    localStorage.setItem('msw_stars', stars);
-
-    if (currentUser !== 'Gast') {
-      const board = JSON.parse(localStorage.getItem('msw_leaderboard') || '{}');
-      if (!board[currentUser]) board[currentUser] = { points: 0, emojis: { clap: 0, fire: 0, wow: 0, sad: 0 } };
-      board[currentUser].points += pts;
-      localStorage.setItem('msw_leaderboard', JSON.stringify(board));
-    }
-    updateHeaderUI();
-    return pts;
-  }
-
-  function consumeTip() {
-    const tips = Number(localStorage.getItem('msw_shop_tips') || 0);
-    if (tips <= 0) {
-      alert('Keine Shop-Tipps übrig! Hol dir neue im Punkte-Shop auf der Startseite.');
-      return false;
-    }
-    localStorage.setItem('msw_shop_tips', tips - 1);
-    updateHeaderUI();
-    return true;
-  }
-
-  function switchTab(id, el) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    el.classList.add('active');
-    document.getElementById('panel-' + id).classList.add('active');
-  }
-
-  // ==========================================
-  // 1. SCHIFFE VERSENKEN
-  // ==========================================
-  const FLEET_DEF = [
-    { name: 'Flaggschiff (4)', size: 4 },
-    { name: 'Kreuzer A (3)', size: 3 },
-    { name: 'Kreuzer B (3)', size: 3 },
-    { name: 'Zerstörer A (2)', size: 2 },
-    { name: 'Zerstörer B (2)', size: 2 }
+  /* ==================== 1. SCHIFFE VERSENKEN ==================== */
+  const SHIP_DEFS = [
+    { name: "Flaggschiff", size: 4 },
+    { name: "Fregatte A", size: 3 },
+    { name: "Fregatte B", size: 3 },
+    { name: "Schoner A", size: 2 },
+    { name: "Schoner B", size: 2 }
   ];
-  let bsPlayer = [], bsEnemy = [], bsPlayerShips = [], bsEnemyShips = [], bsOver = false, aiTargets = [];
+  let pBoard, eBoard, pShips, eShips, bsOver, aiTargets;
 
-  function placeFleet() {
-    const grid = Array(100).fill(0);
+  function createEmptyBoard() {
+    return Array.from({ length: 10 }, () => Array(10).fill(null));
+  }
+
+  function placeFleetRandom(board) {
     const ships = [];
-    for (const def of FLEET_DEF) {
+    for (const def of SHIP_DEFS) {
       let placed = false;
       while (!placed) {
         const horiz = Math.random() < 0.5;
-        const r = Math.floor(Math.random() * (horiz ? 10 : 11 - def.size));
-        const c = Math.floor(Math.random() * (horiz ? 11 - def.size : 10));
-        const cells = [];
+        const r = Math.floor(Math.random() * (horiz ? 10 : 10 - def.size + 1));
+        const c = Math.floor(Math.random() * (horiz ? 10 - def.size + 1 : 10));
         let ok = true;
+        const cells = [];
         for (let i = 0; i < def.size; i++) {
-          const idx = (r + (horiz ? 0 : i)) * 10 + (c + (horiz ? i : 0));
-          if (grid[idx] !== 0) { ok = false; break; }
-          cells.push(idx);
+          const nr = horiz ? r : r + i;
+          const nc = horiz ? c + i : c;
+          if (board[nr][nc] !== null) { ok = false; break; }
+          cells.push([nr, nc]);
         }
         if (ok) {
-          cells.forEach(idx => grid[idx] = 1);
-          ships.push({ name: def.name, cells, hits: 0 });
+          const idx = ships.length;
+          cells.forEach(([nr, nc]) => board[nr][nc] = { shipIdx: idx, hit: false });
+          ships.push({ name: def.name, size: def.size, cells, sunk: false });
           placed = true;
         }
       }
     }
-    return { grid, ships };
+    return ships;
   }
 
-  function bsInit() {
-    bsOver = false; aiTargets = [];
-    const p = placeFleet(); bsPlayer = p.grid; bsPlayerShips = p.ships;
-    const e = placeFleet(); bsEnemy = e.grid; bsEnemyShips = e.ships;
-    document.getElementById('bsLevelLabel').textContent = `Level ${getGameLevel('msw_lvl_bs')} / 100`;
-    document.getElementById('bsMsg').textContent = 'Feuere auf das gegnerische Meer rechts!';
-    bsRender();
+  function initBattleship() {
+    pBoard = createEmptyBoard();
+    eBoard = createEmptyBoard();
+    pShips = placeFleetRandom(pBoard);
+    eShips = placeFleetRandom(eBoard);
+    bsOver = false;
+    aiTargets = [];
+    document.getElementById("bsStatus").textContent = "Feuere auf das gegnerische Meer rechts!";
+    renderBattleship();
   }
 
-  function bsRender() {
-    const pg = document.getElementById('bsPlayerGrid');
-    const eg = document.getElementById('bsEnemyGrid');
-    pg.innerHTML = ''; eg.innerHTML = '';
+  function renderBattleship() {
+    const pg = document.getElementById("bsPlayerGrid");
+    const eg = document.getElementById("bsEnemyGrid");
+    pg.innerHTML = ""; eg.innerHTML = "";
 
-    for (let i = 0; i < 100; i++) {
-      const pc = document.createElement('div');
-      pc.className = 'bs-cell';
-      if (bsPlayer[i] === 1) pc.classList.add('ship');
-      if (bsPlayer[i] === 2) { pc.classList.add('hit'); pc.textContent = '💥'; }
-      if (bsPlayer[i] === 3) { pc.classList.add('miss'); pc.textContent = '•'; }
-      pg.appendChild(pc);
+    for (let r = 0; r < 10; r++) {
+      for (let c = 0; c < 10; c++) {
+        // Player cell
+        const pc = document.createElement("div");
+        pc.className = "bs-cell";
+        const pVal = pBoard[r][c];
+        if (pVal === "miss") { pc.classList.add("miss"); pc.textContent = "•"; }
+        else if (pVal && typeof pVal === "object") {
+          const s = pShips[pVal.shipIdx];
+          pc.classList.add(s.sunk ? "sunk" : (pVal.hit ? "hit" : "ship"));
+          pc.textContent = pVal.hit ? (s.sunk ? "☠️" : "💥") : "⛵";
+        }
+        pg.appendChild(pc);
 
-      const ec = document.createElement('div');
-      ec.className = 'bs-cell';
-      if (bsEnemy[i] === 2) { ec.classList.add('hit'); ec.textContent = '💥'; }
-      if (bsEnemy[i] === 3) { ec.classList.add('miss'); ec.textContent = '•'; }
-      const sunkShip = bsEnemyShips.find(s => s.hits === s.cells.length && s.cells.includes(i));
-      if (sunkShip) { ec.classList.add('sunk'); ec.textContent = '☠️'; }
-      ec.onclick = () => bsFire(i);
-      eg.appendChild(ec);
+        // Enemy cell
+        const ec = document.createElement("div");
+        ec.className = "bs-cell";
+        const eVal = eBoard[r][c];
+        if (eVal === "miss") { ec.classList.add("miss"); ec.textContent = "•"; }
+        else if (eVal && typeof eVal === "object" && eVal.hit) {
+          const s = eShips[eVal.shipIdx];
+          ec.classList.add(s.sunk ? "sunk" : "hit");
+          ec.textContent = s.sunk ? "☠️" : "💥";
+        }
+        ec.onclick = () => fireAtEnemy(r, c);
+        eg.appendChild(ec);
+      }
     }
 
-    document.getElementById('bsPlayerFleet').innerHTML = bsPlayerShips.map(s =>
-      `<span class="fleet-tag ${s.hits === s.cells.length ? 'dead' : ''}">${s.name}</span>`).join('');
-    document.getElementById('bsEnemyFleet').innerHTML = bsEnemyShips.map(s =>
-      `<span class="fleet-tag ${s.hits === s.cells.length ? 'dead' : ''}">${s.name}</span>`).join('');
+    document.getElementById("bsPlayerFleet").innerHTML = pShips.map(s =>
+      `<span class="fleet-tag ${s.sunk ? 'dead' : ''}">${s.name} (${s.size})</span>`).join("");
+    document.getElementById("bsEnemyFleet").innerHTML = eShips.map(s =>
+      `<span class="fleet-tag ${s.sunk ? 'dead' : ''}">${s.name} (${s.size})</span>`).join("");
   }
 
-  function bsFire(idx) {
-    if (bsOver || bsEnemy[idx] === 2 || bsEnemy[idx] === 3) return;
-    if (bsEnemy[idx] === 1) {
-      bsEnemy[idx] = 2;
-      const ship = bsEnemyShips.find(s => s.cells.includes(idx));
-      if (ship) ship.hits++;
-      document.getElementById('bsMsg').textContent = ship && ship.hits === ship.cells.length
-        ? `🔥 ${ship.name} versenkt! Du bist noch einmal dran!`
-        : '💥 Treffer! Du darfst noch einmal feuern!';
-      bsRender();
-      if (bsEnemyShips.every(s => s.hits === s.cells.length)) {
+  function fireAtEnemy(r, c) {
+    if (bsOver) return;
+    const cell = eBoard[r][c];
+    if (cell === "miss" || (cell && cell.hit)) return;
+
+    if (cell && typeof cell === "object") {
+      cell.hit = true;
+      const ship = eShips[cell.shipIdx];
+      if (ship.cells.every(([sr, sc]) => eBoard[sr][sc].hit)) {
+        ship.sunk = true;
+        document.getElementById("bsStatus").textContent = `🔥 Treffer & versenkt: ${ship.name}! Du darfst noch mal!`;
+      } else {
+        document.getElementById("bsStatus").textContent = "💥 Treffer! Du bist noch einmal dran!";
+      }
+      renderBattleship();
+      if (eShips.every(s => s.sunk)) {
         bsOver = true;
-        const pts = winGame('msw_lvl_bs', 60);
-        document.getElementById('bsLevelLabel').textContent = `Level ${getGameLevel('msw_lvl_bs')} / 100`;
-        document.getElementById('bsMsg').textContent = `🏆 Sieg! Gegnerische Flotte versenkt (+${pts} Pkt.)!`;
+        const pts = stage === "erwachsen" ? 120 : (stage === "jugend" ? 90 : 60);
+        document.getElementById("bsStatus").textContent = `🎉 Sieg auf hoher See! +${pts} Punkte!`;
+        awardPoints(pts, true);
       }
       return;
-    } else {
-      bsEnemy[idx] = 3;
-      document.getElementById('bsMsg').textContent = '🌊 Wasser! Gegner feuert zurück...';
-      bsRender();
-      setTimeout(bsAiTurn, 350);
     }
+
+    eBoard[r][c] = "miss";
+    document.getElementById("bsStatus").textContent = "🌊 Daneben! Der Gegner feuert zurück...";
+    renderBattleship();
+    setTimeout(aiFire, 350);
   }
 
-  function bsAiTurn() {
+  function aiFire() {
     if (bsOver) return;
-    let target = -1;
+    let r, c;
     while (aiTargets.length > 0) {
-      const cand = aiTargets.shift();
-      if (cand >= 0 && cand < 100 && (bsPlayer[cand] === 0 || bsPlayer[cand] === 1)) {
-        target = cand; break;
-      }
+      const [tr, tc] = aiTargets.shift();
+      const v = pBoard[tr][tc];
+      if (v !== "miss" && !(v && v.hit)) { r = tr; c = tc; break; }
     }
-    if (target === -1) {
-      const open = [];
-      for (let i = 0; i < 100; i++) if (bsPlayer[i] === 0 || bsPlayer[i] === 1) open.push(i);
-      if (open.length === 0) return;
-      target = open[Math.floor(Math.random() * open.length)];
+    if (r === undefined) {
+      do {
+        r = Math.floor(Math.random() * 10);
+        c = Math.floor(Math.random() * 10);
+      } while (pBoard[r][c] === "miss" || (pBoard[r][c] && pBoard[r][c].hit));
     }
 
-    if (bsPlayer[target] === 1) {
-      bsPlayer[target] = 2;
-      const ship = bsPlayerShips.find(s => s.cells.includes(target));
-      if (ship) ship.hits++;
-      if (currentStufe !== 'kind') {
-        const r = Math.floor(target / 10), c = target % 10;
-        if (r > 0) aiTargets.push(target - 10);
-        if (r < 9) aiTargets.push(target + 10);
-        if (c > 0) aiTargets.push(target - 1);
-        if (c < 9) aiTargets.push(target + 1);
+    const cell = pBoard[r][c];
+    if (cell && typeof cell === "object") {
+      cell.hit = true;
+      const ship = pShips[cell.shipIdx];
+      if (ship.cells.every(([sr, sc]) => pBoard[sr][sc].hit)) {
+        ship.sunk = true;
+      } else if (stage !== "kind") {
+        [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr, nc]) => {
+          if (nr >= 0 && nr < 10 && nc >= 0 && nc < 10) aiTargets.push([nr, nc]);
+        });
       }
-      bsRender();
-      if (bsPlayerShips.every(s => s.hits === s.cells.length)) {
+      renderBattleship();
+      if (pShips.every(s => s.sunk)) {
         bsOver = true;
-        document.getElementById('bsMsg').textContent = '💀 Deine Flotte wurde versenkt! Starte eine neue Schlacht.';
+        document.getElementById("bsStatus").textContent = "💀 Deine Flotte wurde versenkt! Starte eine neue Seeschlacht.";
         return;
       }
-      setTimeout(bsAiTurn, 400);
+      setTimeout(aiFire, 400);
     } else {
-      bsPlayer[target] = 3;
-      document.getElementById('bsMsg').textContent = '🎯 Dein Zug! Wähle ein Feld rechts.';
-      bsRender();
+      pBoard[r][c] = "miss";
+      document.getElementById("bsStatus").textContent = "🌊 Gegner schießt daneben — du bist dran!";
+      renderBattleship();
     }
   }
 
-  function bsUseTip() {
-    if (bsOver || !consumeTip()) return;
-    const hidden = [];
-    for (let i = 0; i < 100; i++) if (bsEnemy[i] === 1) hidden.push(i);
-    if (hidden.length > 0) bsFire(hidden[Math.floor(Math.random() * hidden.length)]);
-  }
-
-  // ==========================================
-  // 2. VIER GEWINNT
-  // ==========================================
-  let c4Grid = [], c4Turn = 1, c4TwoPlayer = false, c4Over = false, c4WinCells = [];
-
-  function c4ToggleMode() {
-    c4TwoPlayer = !c4TwoPlayer;
-    document.getElementById('c4ModeBtn').textContent = c4TwoPlayer ? 'Modus: 2 Spieler (Lokal)' : 'Modus: Solo vs. KI';
-    c4Init();
-  }
-
-  function c4Init() {
-    c4Grid = Array.from({ length: 6 }, () => Array(7).fill(0));
-    c4Turn = 1; c4Over = false; c4WinCells = [];
-    document.getElementById('c4LevelLabel').textContent = `Level ${getGameLevel('msw_lvl_c4')} / 100`;
-    document.getElementById('c4Msg').textContent = c4TwoPlayer ? 'Spieler 1 (Gelb) beginnt!' : 'Du bist Gelb! Wähle eine Spalte.';
-    c4Render();
-  }
-
-  function c4Render() {
-    const board = document.getElementById('c4Board');
-    board.innerHTML = '';
-    for (let r = 0; r < 6; r++) {
-      for (let c = 0; c < 7; c++) {
-        const cell = document.createElement('div');
-        cell.className = 'c4-cell';
-        if (c4Grid[r][c] === 1) cell.classList.add('p1');
-        if (c4Grid[r][c] === 2) cell.classList.add('p2');
-        if (c4WinCells.some(([wr, wc]) => wr === r && wc === c)) cell.classList.add('win');
-        cell.onclick = () => c4Drop(c);
-        board.appendChild(cell);
-      }
+  function useBattleshipTip() {
+    if (bsOver) return;
+    const w = getWallet();
+    if ((w.tips || 0) <= 0) {
+      alert("Keine Shop-Tipps übrig! Hol dir neue Tipps im Punkte-Shop auf der Startseite.");
+      return;
     }
-  }
-
-  function c4CheckWin(player) {
-    const dirs = [[0,1],[1,0],[1,1],[1,-1]];
-    for (let r = 0; r < 6; r++) {
-      for (let c = 0; c < 7; c++) {
-        if (c4Grid[r][c] !== player) continue;
-        for (const [dr, dc] of dirs) {
-          const line = [[r, c]];
-          for (let k = 1; k < 4; k++) {
-            const nr = r + dr * k, nc = c + dc * k;
-            if (nr >= 0 && nr < 6 && nc >= 0 && nc < 7 && c4Grid[nr][nc] === player) line.push([nr, nc]);
-            else break;
-          }
-          if (line.length === 4) return line;
+    for (const s of eShips) {
+      if (!s.sunk) {
+        const unhit = s.cells.find(([r, c]) => !eBoard[r][c].hit);
+        if (unhit) {
+          w.tips--;
+          saveWallet(w);
+          updateHeader();
+          fireAtEnemy(unhit[0], unhit[1]);
+          return;
         }
       }
     }
-    return null;
   }
 
-  function c4Drop(col) {
-    if (c4Over || (!c4TwoPlayer && c4Turn === 2)) return;
+  /* ==================== 2. VIER GEWINNT ==================== */
+  let c4Board, c4Turn, c4TwoPlayer, c4Over;
+
+  function initC4(twoP) {
+    c4TwoPlayer = twoP;
+    c4Board = Array.from({ length: 6 }, () => Array(7).fill(0));
+    c4Turn = 1;
+    c4Over = false;
+    document.getElementById("c4Status").textContent = twoP ? "Spieler 1 (Rot) beginnt!" : "Du bist Rot — tippe auf eine Spalte!";
+    renderC4();
+  }
+
+  function renderC4() {
+    const g = document.getElementById("c4Grid");
+    g.innerHTML = "";
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 7; c++) {
+        const cell = document.createElement("div");
+        cell.className = "c4-cell" + (c4Board[r][c] === 1 ? " p1" : (c4Board[r][c] === 2 ? " p2" : ""));
+        cell.onclick = () => dropC4(c);
+        g.appendChild(cell);
+      }
+    }
+  }
+
+  function dropC4(col) {
+    if (c4Over) return;
+    if (!c4TwoPlayer && c4Turn !== 1) return;
     let row = -1;
-    for (let r = 5; r >= 0; r--) if (c4Grid[r][col] === 0) { row = r; break; }
+    for (let r = 5; r >= 0; r--) {
+      if (c4Board[r][col] === 0) { row = r; break; }
+    }
     if (row === -1) return;
 
-    c4Grid[row][col] = c4Turn;
-    const win = c4CheckWin(c4Turn);
-    if (win) {
-      c4WinCells = win; c4Over = true; c4Render();
-      if (c4Turn === 1) {
-        const pts = winGame('msw_lvl_c4', 45);
-        document.getElementById('c4LevelLabel').textContent = `Level ${getGameLevel('msw_lvl_c4')} / 100`;
-        document.getElementById('c4Msg').textContent = `🏆 ${c4TwoPlayer ? 'Spieler 1 (Gelb)' : 'Du'} gewinnst (+${pts} Pkt.)!`;
+    c4Board[row][col] = c4Turn;
+    renderC4();
+
+    if (checkC4Win(c4Turn)) {
+      c4Over = true;
+      const pts = stage === "erwachsen" ? 80 : (stage === "jugend" ? 60 : 40);
+      if (c4TwoPlayer) {
+        document.getElementById("c4Status").textContent = `🎉 Spieler ${c4Turn} (${c4Turn === 1 ? 'Rot' : 'Gelb'}) gewinnt! +${pts} Pkt.`;
       } else {
-        document.getElementById('c4Msg').textContent = '🏆 Spieler 2 (Rot) gewinnt!';
+        document.getElementById("c4Status").textContent = `🎉 Vier Gewinnt! Du hast besiegt! +${pts} Punkte!`;
       }
+      awardPoints(pts, true);
       return;
     }
-    if (c4Grid[0].every(v => v !== 0)) {
-      c4Over = true; c4Render();
-      document.getElementById('c4Msg').textContent = '🤝 Unentschieden!';
+
+    if (c4Board[0].every(v => v !== 0)) {
+      c4Over = true;
+      document.getElementById("c4Status").textContent = "🤝 Unentschieden! Brett ist voll.";
       return;
     }
 
     c4Turn = c4Turn === 1 ? 2 : 1;
-    c4Render();
     if (c4TwoPlayer) {
-      document.getElementById('c4Msg').textContent = c4Turn === 1 ? 'Spieler 1 (Gelb) ist dran.' : 'Spieler 2 (Rot) ist dran.';
+      document.getElementById("c4Status").textContent = `Spieler ${c4Turn} (${c4Turn === 1 ? 'Rot' : 'Gelb'}) ist am Zug!`;
     } else {
-      document.getElementById('c4Msg').textContent = 'KI überlegt...';
-      setTimeout(c4AiMove, 300);
+      document.getElementById("c4Status").textContent = "KI überlegt...";
+      setTimeout(aiC4, 300);
     }
   }
 
-  function c4AiMove() {
+  function aiC4() {
     if (c4Over) return;
-    const validCols = [];
-    for (let c = 0; c < 7; c++) if (c4Grid[0][c] === 0) validCols.push(c);
-    if (validCols.length === 0) return;
-
+    const validCols = [0,1,2,3,4,5,6].filter(c => c4Board[0][c] === 0);
     let chosen = validCols[Math.floor(Math.random() * validCols.length)];
-    if (currentStufe !== 'kind') {
-      // Prüfe eigenen Sieg oder Block gegen Spieler 1
-      for (const p of [2, 1]) {
+
+    if (stage !== "kind") {
+      // Check win or block
+      for (const who of [2, 1]) {
         for (const c of validCols) {
-          let r = 5; while (c4Grid[r][c] !== 0) r--;
-          c4Grid[r][c] = p;
-          const w = c4CheckWin(p);
-          c4Grid[r][c] = 0;
-          if (w) { chosen = c; break; }
+          let r = 5; while (c4Board[r][c] !== 0) r--;
+          c4Board[r][c] = who;
+          const wins = checkC4Win(who);
+          c4Board[r][c] = 0;
+          if (wins) { chosen = c; break; }
+        }
+        if (chosen !== undefined && who === 2) {
+          let r = 5; while (c4Board[r][chosen] !== 0) r--;
+          c4Board[r][chosen] = 2;
+          if (checkC4Win(2)) { c4Board[r][chosen] = 0; break; }
+          c4Board[r][chosen] = 0;
         }
       }
     }
 
-    let row = 5; while (c4Grid[row][chosen] !== 0) row--;
-    c4Grid[row][chosen] = 2;
-    const win = c4CheckWin(2);
-    if (win) {
-      c4WinCells = win; c4Over = true; c4Render();
-      document.getElementById('c4Msg').textContent = '🤖 Die KI hat 4 in einer Reihe!';
+    let row = 5; while (c4Board[row][chosen] !== 0) row--;
+    c4Board[row][chosen] = 2;
+    renderC4();
+
+    if (checkC4Win(2)) {
+      c4Over = true;
+      document.getElementById("c4Status").textContent = "🤖 Die KI hat Vier Gewinnt! Versuch's noch mal!";
       return;
     }
     c4Turn = 1;
-    document.getElementById('c4Msg').textContent = 'Du bist dran (Gelb)!';
-    c4Render();
+    document.getElementById("c4Status").textContent = "Du bist dran (Rot)!";
   }
 
-  // ==========================================
-  // 3. KNIFFEL
-  // ==========================================
-  const KN_CATS = [
-    { id: '1', name: 'Einser (nur 1er zählen)' },
-    { id: '2', name: 'Zweier (nur 2er zählen)' },
-    { id: '3', name: 'Dreier (nur 3er zählen)' },
-    { id: '4', name: 'Vierer (nur 4er zählen)' },
-    { id: '5', name: 'Fünfer (nur 5er zählen)' },
-    { id: '6', name: 'Sechser (nur 6er zählen)' },
-    { id: '3p', name: 'Dreierpasch (alle Augen)' },
-    { id: '4p', name: 'Viererpasch (alle Augen)' },
-    { id: 'fh', name: 'Full House (25 Pkt.)' },
-    { id: 'ks', name: 'Kleine Straße (30 Pkt.)' },
-    { id: 'gs', name: 'Große Straße (40 Pkt.)' },
-    { id: 'kn', name: 'Kniffel (50 Pkt.)' },
-    { id: 'ch', name: 'Chance (alle Augen)' }
-  ];
-  let knDice = [1,2,3,4,5], knHeld = [false,false,false,false,false], knRollsLeft = 3, knScores = {};
-
-  function knInit() {
-    knScores = {};
-    document.getElementById('knLevelLabel').textContent = `Level ${getGameLevel('msw_lvl_kn')} / 100`;
-    knNewTurn();
-  }
-
-  function knNewTurn() {
-    knHeld = [false,false,false,false,false];
-    knRollsLeft = 3;
-    knRoll(true);
-  }
-
-  function knRoll(first = false) {
-    if (!first && knRollsLeft <= 0) return;
-    for (let i = 0; i < 5; i++) {
-      if (!knHeld[i]) knDice[i] = Math.floor(Math.random() * 6) + 1;
+  function checkC4Win(p) {
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 7; c++) {
+        if (c + 3 < 7 && c4Board[r][c]===p && c4Board[r][c+1]===p && c4Board[r][c+2]===p && c4Board[r][c+3]===p) return true;
+        if (r + 3 < 6 && c4Board[r][c]===p && c4Board[r+1][c]===p && c4Board[r+2][c]===p && c4Board[r+3][c]===p) return true;
+        if (r + 3 < 6 && c + 3 < 7 && c4Board[r][c]===p && c4Board[r+1][c+1]===p && c4Board[r+2][c+2]===p && c4Board[r+3][c+3]===p) return true;
+        if (r - 3 >= 0 && c + 3 < 7 && c4Board[r][c]===p && c4Board[r-1][c+1]===p && c4Board[r-2][c+2]===p && c4Board[r-3][c+3]===p) return true;
+      }
     }
-    knRollsLeft--;
-    document.getElementById('knRollBtn').textContent = `🎲 Würfeln (${knRollsLeft} übrig)`;
-    document.getElementById('knMsg').textContent = knRollsLeft > 0 ? 'Tippe Würfel zum Halten an oder trage Punkte ein.' : 'Wähle jetzt eine Kategorie in der Tabelle!';
-    knRender();
+    return false;
   }
 
-  function knCalc(id) {
-    const counts = {1:0,2:0,3:0,4:0,5:0,6:0};
-    knDice.forEach(d => counts[d]++);
-    const vals = Object.values(counts);
-    const sum = knDice.reduce((a,b) => a+b, 0);
-    const uniq = [...new Set(knDice)].sort((a,b) => a-b).join('');
-    if (['1','2','3','4','5','6'].includes(id)) return counts[Number(id)] * Number(id);
-    if (id === '3p') return vals.some(v => v >= 3) ? sum : 0;
-    if (id === '4p') return vals.some(v => v >= 4) ? sum : 0;
-    if (id === 'fh') return (vals.includes(3) && vals.includes(2)) ? 25 : 0;
-    if (id === 'ks') return /1234|2345|3456/.test(uniq) ? 30 : 0;
-    if (id === 'gs') return /12345|23456/.test(uniq) ? 40 : 0;
-    if (id === 'kn') return vals.includes(5) ? 50 : 0;
-    if (id === 'ch') return sum;
-    return 0;
+  /* ==================== 3. KNIFFEL ==================== */
+  const KN_CATS = [
+    { id: "c1", label: "Einser" }, { id: "c2", label: "Zweier" }, { id: "c3", label: "Dreier" },
+    { id: "c4", label: "Vierer" }, { id: "c5", label: "Fünfer" }, { id: "c6", label: "Sechser" },
+    { id: "3p", label: "Dreierpasch" }, { id: "4p", label: "Viererpasch" }, { id: "fh", label: "Full House (25)" },
+    { id: "ks", label: "Kleine Straße (30)" }, { id: "gs", label: "Große Straße (40)" },
+    { id: "kn", label: "Kniffel (50)" }, { id: "ch", label: "Chance" }
+  ];
+  let dice = [1,2,3,4,5], held = [false,false,false,false,false], rollsLeft = 3, knScores = {};
+
+  function initKniffel() {
+    knScores = {};
+    rollsLeft = 3;
+    held = [false,false,false,false,false];
+    rollDice(true);
   }
 
-  function knRender() {
-    const dRow = document.getElementById('knDice');
-    dRow.innerHTML = '';
-    knDice.forEach((val, idx) => {
-      const d = document.createElement('div');
-      d.className = 'die' + (knHeld[idx] ? ' held' : '');
-      d.textContent = val;
-      d.onclick = () => { knHeld[idx] = !knHeld[idx]; knRender(); };
-      dRow.appendChild(d);
+  function rollDice(fresh = false) {
+    if (!fresh && rollsLeft <= 0) return;
+    if (fresh) {
+      dice = dice.map(() => Math.floor(Math.random() * 6) + 1);
+      rollsLeft = 2;
+    } else {
+      dice = dice.map((v, i) => held[i] ? v : Math.floor(Math.random() * 6) + 1);
+      rollsLeft--;
+    }
+    document.getElementById("btnRoll").textContent = `🎲 Würfeln (${rollsLeft} übrig)`;
+    renderKniffel();
+  }
+
+  function calcKniffelPreview() {
+    const cnt = {1:0,2:0,3:0,4:0,5:0,6:0};
+    dice.forEach(d => cnt[d]++);
+    const vals = Object.values(cnt);
+    const sum = dice.reduce((a, b) => a + b, 0);
+    const uniq = [...new Set(dice)].sort((a,b) => a - b).join("");
+    return {
+      c1: cnt[1]*1, c2: cnt[2]*2, c3: cnt[3]*3, c4: cnt[4]*4, c5: cnt[5]*5, c6: cnt[6]*6,
+      "3p": vals.some(n => n >= 3) ? sum : 0,
+      "4p": vals.some(n => n >= 4) ? sum : 0,
+      fh: (vals.includes(3) && vals.includes(2)) ? 25 : 0,
+      ks: /1234|2345|3456/.test(uniq) ? 30 : 0,
+      gs: /12345|23456/.test(uniq) ? 40 : 0,
+      kn: vals.includes(5) ? 50 : 0,
+      ch: sum
+    };
+  }
+
+  function renderKniffel() {
+    const dr = document.getElementById("diceRow");
+    dr.innerHTML = "";
+    dice.forEach((v, i) => {
+      const d = document.createElement("div");
+      d.className = "die" + (held[i] ? " held" : "");
+      d.textContent = v;
+      d.onclick = () => { held[i] = !held[i]; renderKniffel(); };
+      dr.appendChild(d);
     });
 
-    const tbl = document.getElementById('knTable');
-    let upperSum = 0;
-    ['1','2','3','4','5','6'].forEach(k => { if (knScores[k] !== undefined) upperSum += knScores[k]; });
-    const bonus = upperSum >= 63 ? 35 : 0;
-    const total = Object.values(knScores).reduce((a,b) => a+b, 0) + bonus;
+    const prev = calcKniffelPreview();
+    const tbl = document.getElementById("kniffelTable");
+    let upperSum = ["c1","c2","c3","c4","c5","c6"].reduce((a, k) => a + (knScores[k] || 0), 0);
+    let bonus = upperSum >= 63 ? 35 : 0;
+    let total = Object.values(knScores).reduce((a, b) => a + b, 0) + bonus;
 
-    tbl.innerHTML = '<tr><th>Kategorie</th><th>Punkte</th></tr>' +
-      KN_CATS.map(c => {
-        const used = knScores[c.id] !== undefined;
-        const preview = used ? knScores[c.id] : `+${knCalc(c.id)} (Vorschau)`;
-        return `<tr class="kniffel-row ${used ? 'used' : ''}" onclick="knPick('${c.id}')"><td>${c.name}</td><td><strong>${preview}</strong></td></tr>`;
-      }).join('') +
-      `<tr><td>Oberer Bonus (ab 63 Pkt.: aktuell ${upperSum}/63)</td><td><strong>${bonus}</strong></td></tr>
-       <tr><td><strong>GESAMTPUNKTE</strong></td><td><strong style="color:#fbbf24;font-size:16px;">${total}</strong></td></tr>`;
+    let html = `<tr><th>Kategorie</th><th>Punkte</th></tr>`;
+    KN_CATS.forEach(cat => {
+      const used = knScores[cat.id] !== undefined;
+      html += `<tr class="kniffel-row ${used ? 'used' : ''}" onclick="pickKniffel('${cat.id}')">
+        <td>${cat.label}</td>
+        <td><strong>${used ? knScores[cat.id] : '+' + prev[cat.id]}</strong></td>
+      </tr>`;
+    });
+    html += `<tr><td>Bonus ab 63 (${upperSum}/63)</td><td><strong>${bonus}</strong></td></tr>`;
+    html += `<tr style="background:rgba(56,189,248,0.2)"><td><strong>Gesamt</strong></td><td><strong>${total} Pkt.</strong></td></tr>`;
+    tbl.innerHTML = html;
   }
 
-  function knPick(id) {
+  function pickKniffel(id) {
     if (knScores[id] !== undefined) return;
-    knScores[id] = knCalc(id);
+    const prev = calcKniffelPreview();
+    knScores[id] = prev[id];
     if (Object.keys(knScores).length === KN_CATS.length) {
-      let upperSum = 0;
-      ['1','2','3','4','5','6'].forEach(k => upperSum += knScores[k]);
-      const total = Object.values(knScores).reduce((a,b) => a+b, 0) + (upperSum >= 63 ? 35 : 0);
-      const pts = winGame('msw_lvl_kn', Math.max(30, Math.round(total / 3)));
-      document.getElementById('knLevelLabel').textContent = `Level ${getGameLevel('msw_lvl_kn')} / 100`;
-      document.getElementById('knMsg').textContent = `🎉 Kniffel-Block voll (${total} Pkt.)! Du erhältst +${pts} Ranglisten-Punkte!`;
-      knRender();
+      let upperSum = ["c1","c2","c3","c4","c5","c6"].reduce((a, k) => a + (knScores[k] || 0), 0);
+      let total = Object.values(knScores).reduce((a, b) => a + b, 0) + (upperSum >= 63 ? 35 : 0);
+      alert(`🎉 Kniffel-Blatt beendet! Du hast ${total} Punkte geholt!`);
+      awardPoints(total, true);
+      initKniffel();
       return;
     }
-    knNewTurn();
+    held = [false,false,false,false,false];
+    rollDice(true);
   }
 
-  // ==========================================
-  // 4. SUDOKU PRO
-  // ==========================================
-  let sdkSolution = [], sdkPuzzle = [];
+  /* ==================== 4. SUDOKU PRO ==================== */
+  let suSol = [], suCur = [];
 
-  function sdkInit() {
-    document.getElementById('sdkLevelLabel').textContent = `Level ${getGameLevel('msw_lvl_sdk')} / 100`;
-    document.getElementById('sdkMsg').textContent = 'Fülle alle Zahlen von 1 bis 9 aus.';
+  function initSudoku() {
     const base = [
-      [1,2,3,4,5,6,7,8,9],[4,5,6,7,8,9,1,2,3],[7,8,9,1,2,3,4,5,6],
-      [2,3,1,5,6,4,8,9,7],[5,6,4,8,9,7,2,3,1],[8,9,7,2,3,1,5,6,4],
-      [3,1,2,6,4,5,9,7,8],[6,4,5,9,7,8,3,1,2],[9,7,8,3,1,2,6,4,5]
+      [5,3,4,6,7,8,9,1,2],[6,7,2,1,9,5,3,4,8],[1,9,8,3,4,2,5,6,7],
+      [8,5,9,7,6,1,4,2,3],[4,2,6,8,5,3,7,9,1],[7,1,3,9,2,4,8,5,6],
+      [9,6,1,5,3,7,2,8,4],[2,8,7,4,1,9,6,3,5],[3,4,5,2,8,6,1,7,9]
     ];
-    // Zufällige Zahlen-Permutation für jedes neue Rätsel
-    const nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
-    sdkSolution = base.map(row => row.map(v => nums[v - 1]));
-    sdkPuzzle = sdkSolution.map(row => [...row]);
-
-    const holes = currentStufe === 'kind' ? 26 : (currentStufe === 'erwachsen' ? 50 : 38);
+    // Shuffle digits 1..9 for fresh puzzle every time
+    const map = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+    suSol = base.map(row => row.map(v => map[v - 1]));
+    const holes = stage === "kind" ? 26 : (stage === "jugend" ? 38 : 48);
+    suCur = suSol.map(r => [...r]);
     let removed = 0;
     while (removed < holes) {
-      const r = Math.floor(Math.random() * 9), c = Math.floor(Math.random() * 9);
-      if (sdkPuzzle[r][c] !== 0) { sdkPuzzle[r][c] = 0; removed++; }
+      const r = Math.floor(Math.random() * 9);
+      const c = Math.floor(Math.random() * 9);
+      if (suCur[r][c] !== 0) { suCur[r][c] = 0; removed++; }
     }
-    sdkRender();
+    document.getElementById("suStatus").textContent = "Fülle alle Reihen, Spalten und 3×3-Blöcke mit 1–9!";
+    renderSudoku();
   }
 
-  function sdkRender() {
-    const grid = document.getElementById('sdkGrid');
-    grid.innerHTML = '';
+  function renderSudoku() {
+    const g = document.getElementById("sudokuGrid");
+    g.innerHTML = "";
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
-        const inp = document.createElement('input');
-        inp.type = 'text'; inp.maxLength = 1; inp.inputMode = 'numeric';
-        inp.className = 'sdk-cell';
-        if (c === 2 || c === 5) inp.classList.add('b-right');
-        if (r === 2 || r === 5) inp.classList.add('b-bottom');
-        if (sdkPuzzle[r][c] !== 0) {
-          inp.value = sdkPuzzle[r][c];
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.maxLength = 1;
+        inp.inputMode = "numeric";
+        inp.className = "su-cell" + (c === 2 || c === 5 ? " b-right" : "") + (r === 2 || r === 5 ? " b-bottom" : "");
+        if (suCur[r][c] !== 0) {
+          inp.value = suCur[r][c];
           inp.readOnly = true;
-          inp.classList.add('fixed');
+          inp.classList.add("fixed");
         } else {
-          inp.dataset.r = r; inp.dataset.c = c;
+          inp.dataset.r = r;
+          inp.dataset.c = c;
           inp.oninput = () => {
-            inp.classList.remove('err');
-            if (!/^[1-9]$/.test(inp.value)) inp.value = '';
+            inp.classList.remove("wrong");
+            inp.value = inp.value.replace(/[^1-9]/g, "");
           };
         }
-        grid.appendChild(inp);
+        g.appendChild(inp);
       }
     }
   }
 
-  function sdkCheck() {
-    const inputs = document.querySelectorAll('.sdk-cell:not(.fixed)');
-    let allFilled = true, errors = 0;
-    inputs.forEach(inp => {
-      const r = Number(inp.dataset.r), c = Number(inp.dataset.c);
-      const val = Number(inp.value);
-      if (!val) { allFilled = false; return; }
-      if (val !== sdkSolution[r][c]) { inp.classList.add('err'); errors++; }
+  function checkSudoku() {
+    let complete = true, errors = 0;
+    document.querySelectorAll(".su-cell:not(.fixed)").forEach(inp => {
+      const r = parseInt(inp.dataset.r, 10);
+      const c = parseInt(inp.dataset.c, 10);
+      const val = parseInt(inp.value, 10);
+      if (!val) { complete = false; }
+      else if (val !== suSol[r][c]) { inp.classList.add("wrong"); errors++; complete = false; }
     });
     if (errors > 0) {
-      document.getElementById('sdkMsg').textContent = `❌ ${errors} Zahl(en) stimmen noch nicht (rot markiert).`;
-    } else if (!allFilled) {
-      document.getElementById('sdkMsg').textContent = '👍 Bisher alles richtig – fülle noch die restlichen Felder aus!';
+      document.getElementById("suStatus").textContent = `❌ ${errors} Zahl(en) stimmen noch nicht (rot markiert).`;
+    } else if (!complete) {
+      document.getElementById("suStatus").textContent = "👍 Bisher alles richtig — fülle noch die leeren Felder!";
     } else {
-      const pts = winGame('msw_lvl_sdk', 70);
-      document.getElementById('sdkLevelLabel').textContent = `Level ${getGameLevel('msw_lvl_sdk')} / 100`;
-      document.getElementById('sdkMsg').textContent = `🏆 Sudoku komplett gelöst (+${pts} Pkt.)!`;
+      const pts = stage === "erwachsen" ? 130 : (stage === "jugend" ? 95 : 65);
+      document.getElementById("suStatus").textContent = `🎉 Sudoku perfekt gelöst! +${pts} Punkte!`;
+      awardPoints(pts, true);
     }
   }
 
-  function sdkUseTip() {
-    if (!consumeTip()) return;
-    const empty = [...document.querySelectorAll('.sdk-cell:not(.fixed)')].filter(i => !i.value);
-    if (empty.length > 0) {
-      const pick = empty[Math.floor(Math.random() * empty.length)];
-      pick.value = sdkSolution[Number(pick.dataset.r)][Number(pick.dataset.c)];
-      pick.classList.remove('err');
+  function useSudokuTip() {
+    const w = getWallet();
+    if ((w.tips || 0) <= 0) {
+      alert("Keine Shop-Tipps übrig! Hol dir neue Tipps im Punkte-Shop auf der Startseite.");
+      return;
     }
+    const empty = [...document.querySelectorAll(".su-cell:not(.fixed)")].find(i => !i.value);
+    if (!empty) return;
+    w.tips--;
+    saveWallet(w);
+    updateHeader();
+    const r = parseInt(empty.dataset.r, 10);
+    const c = parseInt(empty.dataset.c, 10);
+    empty.value = suSol[r][c];
+    empty.classList.remove("wrong");
   }
 
-  // Start
   applyTheme();
-  updateHeaderUI();
-  bsInit(); c4Init(); knInit(); sdkInit();
+  updateHeader();
+  initBattleship();
+  initC4(false);
+  initKniffel();
+  initSudoku();
 </script>
 </body>
 </html>
