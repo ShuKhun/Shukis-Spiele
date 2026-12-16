@@ -474,8 +474,14 @@
       const res = await fetch(`${FIREBASE_URL}/rangliste.json`);
       const cloudData = (await res.json()) || {};
       const localData = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-      const merged = { ...cloudData };
+      const activeUser = localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player");
 
+      // Angemeldeten Nutzer sofort anlegen, auch wenn er noch 0 Punkte hat!
+      if (activeUser && activeUser !== "Gast" && !localData[activeUser]) {
+        localData[activeUser] = { points: 0, wort: 0, taktik: 0, arcade: 0, emojis: {} };
+      }
+
+      const merged = { ...cloudData };
       for (const name in localData) {
         if (!name || name === "Gast") continue;
         const loc = typeof localData[name] === "number" ? { points: localData[name] } : (localData[name] || {});
@@ -495,14 +501,17 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(merged)
       });
+
       if (typeof renderLeaderboard === "function") renderLeaderboard();
+      if (typeof renderRanking === "function") renderRanking();
       if (typeof updateUI === "function") updateUI();
-    } catch (e) { console.warn("Cloud-Sync pausiert:", e); }
+    } catch (e) { console.warn("Cloud-Sync Fehler:", e); }
   }
 
   window.addEventListener("load", syncFirebaseLeaderboard);
   window.addEventListener("pageshow", syncFirebaseLeaderboard);
-  document.addEventListener("click", () => setTimeout(syncFirebaseLeaderboard; 400));
+  document.addEventListener("click", () => setTimeout(syncFirebaseLeaderboard, 500));
 </script>
+
 </body>
 </html>
