@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wort-Arena v0.5 Beta – Müllers Spielewelt</title>
+  <title>Wort-Arena v0.5 Beta – ShuKis Spiele</title>
   <style>
     :root { --bg: linear-gradient(135deg, #0f172a, #1e293b); --card: rgba(30, 41, 59, 0.92); --accent: #38bdf8; --gold: #fbbf24; --green: #22c55e; --red: #ef4444; --text: #f8fafc; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -452,51 +452,131 @@
 
   function clearSuchselSel() { sSel = []; renderSuchsel(); }
 
-  let slfChar = "", slfSec = 60, slfInt = null, activeRoom = "", bc = null;
-  function setupChannel(code) {
-    activeRoom = code;
-    if (bc) bc.close();
-    bc = new BroadcastChannel("msw_slf_" + code);
-    bc.onmessage = (ev) => {
-      const data = ev.data;
-      if (data.type === "START") launchSlfWithLetter(data.letter);
-      if (data.type === "SCORE" && data.name !== player) alert(`🏁 Mitspieler ${data.name} hat ${data.pts} Punkte erreicht!`);
-    };
+  const SLF_FB_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app/raeume";
+  let slfChar = "", slfSec = 60, slfInt = null;
+  let roomCode = "", isHost = false, roomPollInt = null, lastRoundId = 0, roundFinished = false;
+
+  async function hostRoom() {
+    roomCode = String(Math.floor(1000 + Math.random() * 9000));
+    isHost = true;
+    lastRoundId = 0;
+    const roomData = { status: "waiting", host: player, guest: "", letter: "", roundId: 0, finishedBy: "", results: {} };
+    await fetch(`${SLF_FB_URL}/${roomCode}.json`, { method: "PUT", body: JSON.stringify(roomData) });
+    document.getElementById("mpStatus").textContent = `🟢 Raum offen! Code: ${roomCode} (warte auf Mitspieler...)`;
+    startRoomPolling();
   }
-  function hostRoom() {
-    const code = String(Math.floor(1000 + Math.random() * 9000));
-    setupChannel(code);
-    document.getElementById("mpStatus").textContent = `🟢 Raum offen! Code: ${code}`;
-  }
-  function joinRoom() {
+
+  async function joinRoom() {
     const code = document.getElementById("joinCodeInput").value.trim();
     if (code.length !== 4) { alert("Bitte 4-stelligen Code eingeben!"); return; }
-    setupChannel(code);
-    document.getElementById("mpStatus").textContent = `🔥 Mit Raum ${code} verbunden!`;
+    const res = await fetch(`${SLF_FB_URL}/${code}.json`);
+    const data = await res.json();
+    if (!data) { alert("Raum nicht gefunden! Prüfe den 4-stelligen Code."); return; }
+    roomCode = code;
+    isHost = false;
+    lastRoundId = data.roundId || 0;
+    await fetch(`${SLF_FB_URL}/${roomCode}.json`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: "ready", guest: player })
+    });
+    document.getElementById("mpStatus").textContent = `🔥 Verbunden mit ${data.host} (Raum ${roomCode})!`;
+    startRoomPolling();
   }
-  function startSlfRound() {
+
+  function startRoomPolling() {
+    clearInterval(roomPollInt);
+    roomPollInt = setInterval(async () => {
+      if (!roomCode) return;
+      try {
+        const res = await fetch(`${SLF_FB_URL}/${roomCode}.json`);
+        const data = await res.json();
+        if (!data) return;
+
+        if (isHost && data.guest) {
+          document.getElementById("mpStatus").textContent = `🔥 Verbunden mit ${data.guest} (Raum ${roomCode})!`;
+        }
+
+        if (data.roundId && data.roundId !== lastRoundId && data.letter) {
+          lastRoundId = data.roundId;
+          launchSlfWithLetter(data.letter);
+        }
+
+        if (data.status === "stopped" && !roundFinished) {
+          finishSlfRound(true);
+        }
+
+        if (data.status === "stopped" && data.results) {
+          const names = Object.keys(data.results);
+          if (names.length >= 2) {
+            const summary = names.map(n => `${n}: ${data.results[n].pts} Pkt (${data.results[n].words})`).join("  |  ");
+            document.getElementById("slfResult").textContent = `🏆 Live-Ergebnis: ${summary}`;
+          }
+        }
+      } catch (e) {}
+    }, 1000);
+  }
+
+  async function startSlfRound() {
     const letters = "ABCDEFGHJKLMNOPRSTW";
     const letter = letters[Math.floor(Math.random() * letters.length)];
-    if (bc) bc.postMessage({ type: "START", letter });
+    if (roomCode) {
+      const newRoundId = Date.now();
+      lastRoundId = newRoundId;
+      await fetch(`${SLF_FB_URL}/${roomCode}.json`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "playing", letter: letter, roundId: newRoundId, finishedBy: "", results: {} })
+      });
+    }
     launchSlfWithLetter(letter);
   }
+
   function launchSlfWithLetter(letter) {
-    slfChar = letter; document.getElementById("slfLetter").textContent = letter; document.getElementById("slfResult").textContent = "";
+    slfChar = letter;
+    roundFinished = false;
+    document.getElementById("slfLetter").textContent = letter;
+    document.getElementById("slfResult").textContent = "";
     ["slfStadt","slfLand","slfFluss","slfTier","slfBeruf"].forEach(id => document.getElementById(id).value = "");
-    clearInterval(slfInt); slfSec = stufe === "kind" ? 90 : (stufe === "jugend" ? 60 : 45);
+    clearInterval(slfInt);
+    slfSec = stufe === "kind" ? 90 : (stufe === "jugend" ? 60 : 45);
     document.getElementById("slfTimer").textContent = `⏱️ ${slfSec}s`;
-    slfInt = setInterval(() => { slfSec--; document.getElementById("slfTimer").textContent = `⏱️ ${slfSec}s`; if (slfSec <= 0) { clearInterval(slfInt); finishSlfRound(); } }, 1000);
+    slfInt = setInterval(() => {
+      slfSec--;
+      document.getElementById("slfTimer").textContent = `⏱️ ${slfSec}s`;
+      if (slfSec <= 0) { clearInterval(slfInt); finishSlfRound(false); }
+    }, 1000);
   }
-  function finishSlfRound() {
-    clearInterval(slfInt); if (!slfChar) return;
+
+  async function finishSlfRound(triggeredByRemote = false) {
+    clearInterval(slfInt);
+    if (!slfChar || roundFinished) return;
+    roundFinished = true;
+
     let pts = 0;
+    let validWords = [];
     ["slfStadt","slfLand","slfFluss","slfTier","slfBeruf"].forEach(id => {
-      const v = document.getElementById(id).value.trim().toUpperCase();
-      if (v.length >= 2 && v.startsWith(slfChar)) pts += 10;
+      const v = document.getElementById(id).value.trim();
+      if (v.length >= 2 && v.toUpperCase().startsWith(slfChar)) {
+        pts += 10;
+        validWords.push(v);
+      }
     });
-    document.getElementById("slfResult").textContent = `🎉 Auswertung für '${slfChar}': +${pts} Punkte!`;
+
+    document.getElementById("slfResult").textContent = triggeredByRemote
+      ? `🛑 Mitspieler hat gestoppt! Deine Punkte für '${slfChar}': +${pts} Punkte`
+      : `🎉 Auswertung für '${slfChar}': +${pts} Punkte!`;
+
     if (pts > 0) addPoints(pts);
-    if (bc) bc.postMessage({ type: "SCORE", name: player, pts });
+
+    if (roomCode) {
+      await fetch(`${SLF_FB_URL}/${roomCode}.json`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "stopped", finishedBy: player })
+      });
+      await fetch(`${SLF_FB_URL}/${roomCode}/results/${encodeURIComponent(player)}.json`, {
+        method: "PUT",
+        body: JSON.stringify({ pts: pts, words: validWords.join(", ") || "keine" })
+      });
+    }
   }
 
   updateHeader(); initWichtel(); renderCrossword(); initSuchsel();
