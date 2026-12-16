@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projekthandbuch & Roadmap v0.5 Beta</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#0f172a,#1e293b);color:#f8fafc;padding:16px}
+.box{max-width:900px;margin:0 auto;background:rgba(30,41,59,.94);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:12px;margin-bottom:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{flex:1;min-width:150px;padding:10px;border:none;border-radius:10px;background:#0f172a;color:#fff;font-weight:700;cursor:pointer}
+.tab.active{background:#38bdf8;color:#0f172a}
+.panel{display:none}.panel.active{display:block}
+.card{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:12px}
+h3{margin:0 0 8px 0;color:#fbbf24}
+p,li{color:#cbd5e1;line-height:1.5;font-size:.95rem}
+.btn{padding:8px 14px;border-radius:8px;background:#334155;color:#fff;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="top">
+    <div><strong style="font-size:1.2rem">📖 Müllers Spielewelt – Handbuch</strong> <span style="background:#38bdf8;color:#0f172a;padding:2px 8px;border-radius:999px;font-weight:800;font-size:.8rem">v0.5 Beta</span></div>
+    <a href="index.html" class="btn">⬅️ Zur Startseite</a>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="show(0,this)">📖 Regelwerk</button>
+    <button class="tab" onclick="show(1,this)">✅ Aktuelle Features</button>
+    <button class="tab" onclick="show(2,this)">🗺️ Roadmap & Godot</button>
+  </div>
+  <div class="panel active" id="p0">
+    <div class="card"><h3>🔐 Gast-Modus, Geräte-PIN & Punkte</h3><p>Jeder kann sofort als Gast frei spielen. Wer mit seiner persönlichen Geräte-PIN angemeldet ist, sammelt Punkte für die Familien-Rangliste und Shop-Münzen für Booster.</p></div>
+    <div class="card"><h3>📚 Wort-Arena</h3><ul><li><b>Rette den Wichtel:</b> Beantworte die Frage und errate das Wort, bevor der Wichtel bei Fehler 8 im Geschenkkarton verschwindet.</li><li><b>Schwedenrätsel:</b> Löse die Begriffe – die goldenen Felder ergeben das Lösungswort.</li><li><b>Suchsel:</b> Finde alle versteckten Begriffe aus dem gewählten Thema.</li><li><b>Stadt-Land-Fluss:</b> Solo gegen die Uhr oder per 4-stelligem Live-Raumcode gegeneinander.</li></ul></div>
+    <div class="card"><h3>⚔️ Taktik-Duell</h3><ul><li><b>Schiffe versenken:</b> Versenke die gegnerische Flotte im 10x10-Raster (Solo oder 2-Spieler).</li><li><b>Vier Gewinnt:</b> Bringe 4 Chips in eine Reihe.</li><li><b>Kniffel:</b> 5 Würfel, bis zu 3 Würfe pro Zug, 63er-Bonus im oberen Block.</li><li><b>Sudoku Pro:</b> Jede Zahl 1–9 einmal pro Zeile, Spalte und 3x3-Block.</li></ul></div>
+    <div class="card"><h3>🕹️ Arcade & Abenteuer</h3><ul><li><b>Karibik-Wimmelbild:</b> Finde alle versteckten Schätze – optional mit eigenem lokalen Handy-Foto.</li><li><b>10 Unterschiede:</b> Finde alle 10 Abweichungen zwischen den beiden Bildern.</li><li><b>Breakout Pro:</b> Zerstöre alle Blöcke mit Ball, Pad und Power-Ups bis Level 100.</li></ul></div>
+  </div>
+  <div class="panel" id="p1">
+    <div class="card"><h3>✅ Fertig in v0.5 Beta</h3><ul><li>11 spielbare Games in 3 Themenwelten</li><li>Altersstufen-System (Kindes-, Jugend-, Erwachsenenalter)</li><li>Level-Fortschritt bis Level 100 pro Spiel</li><li>SHA-256-verschlüsselte Geräte-PIN & 12h-Session</li><li>Lokaler Handy-Foto-Tresor (IndexedDB) ohne Cloud-Upload</li><li>Punkte-Shop mit 6 Boostern & Emoji-Rangliste</li><li>Live-2-Spieler-Raumcode (PeerJS) in Stadt-Land-Fluss</li></ul></div>
+  </div>
+  <div class="panel" id="p2">
+    <div class="card"><h3>🚀 Kurzfristig (v0.6 – v0.8)</h3><ul><li>Live-2-Spieler-Raumcode auch für Kniffel & Schiffe versenken</li><li>Optionale Cloud-Rangliste (Firebase) über mehrere Handys hinweg</li><li>Weitere Rätsel-Sets und eigene Bilder für 10 Unterschiede</li></ul></div>
+    <div class="card"><h3>🎮 Großes Release (v1.0 Godot-4-Upgrade)</h3><ul><li>Portierung des Karibik-Wimmelbilds in die Godot 4 Game Engine</li><li>Handgezeichnete G5-Szenen, flüssige Partikel-Animationen & Soundeffekte</li><li>Export als eigenständige Android- & Windows-App</li></ul></div>
+  </div>
+</div>
+<script>
+function show(i,btn){document.querySelectorAll('.panel').forEach((p,idx)=>p.classList.toggle('active',idx===i));document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+</script>
+</body>
+</html>
