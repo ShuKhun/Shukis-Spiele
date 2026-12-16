@@ -464,5 +464,42 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshAll(); });
   refreshAll();
 </script>
+<script>
+  const FIREBASE_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
+
+  async function syncFirebaseLeaderboard() {
+    try {
+      const res = await fetch(`${FIREBASE_URL}/rangliste.json`);
+      const cloudData = (await res.json()) || {};
+      const localData = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
+      const merged = { ...cloudData };
+
+      for (const name in localData) {
+        if (!name || name === "Gast") continue;
+        const loc = typeof localData[name] === "number" ? { points: localData[name] } : (localData[name] || {});
+        const cld = merged[name] || { points: 0, wort: 0, taktik: 0, arcade: 0, emojis: {} };
+        merged[name] = {
+          points: Math.max(Number(loc.points) || 0, Number(cld.points) || 0),
+          wort: Math.max(Number(loc.wort) || 0, Number(cld.wort) || 0),
+          taktik: Math.max(Number(loc.taktik) || 0, Number(cld.taktik) || 0),
+          arcade: Math.max(Number(loc.arcade) || 0, Number(cld.arcade) || 0),
+          emojis: { ...(cld.emojis || {}), ...(loc.emojis || {}) }
+        };
+      }
+
+      localStorage.setItem("msw_global_scores", JSON.stringify(merged));
+      await fetch(`${FIREBASE_URL}/rangliste.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(merged)
+      });
+      if (typeof renderLeaderboard === "function") renderLeaderboard();
+      if (typeof updateUI === "function") updateUI();
+    } catch (e) { console.warn("Cloud-Sync pausiert:", e); }
+  }
+
+  window.addEventListener("load", syncFirebaseLeaderboard);
+  window.addEventListener("pageshow", syncFirebaseLeaderboard);
+</script>
 </body>
 </html>
