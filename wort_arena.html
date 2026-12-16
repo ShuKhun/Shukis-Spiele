@@ -3,560 +3,917 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wort & Köpfchen – Familien-Arena</title>
+<title>Wort- & Rätsel-Arena — Familien-Spielewelt</title>
 <style>
-  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+  :root {
+    --bg: #13111c;
+    --card: #1f1b2e;
+    --accent: #f59e0b;
+    --accent2: #8b5cf6;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --ok: #10b981;
+    --bad: #ef4444;
+  }
+  * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 15px; color: #fff; text-align: center;
-    background: linear-gradient(135deg, #0f172a, #1e1b4b, #0f172a);
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: linear-gradient(135deg, #13111c 0%, #1e1633 50%, #111827 100%);
+    color: var(--text);
     min-height: 100vh;
+    padding: 14px;
   }
   .topbar {
-    max-width: 780px; margin: 0 auto 12px; display: flex; justify-content: space-between;
-    align-items: center; background: rgba(255,255,255,0.1); padding: 10px 15px; border-radius: 14px;
+    max-width: 960px;
+    margin: 0 auto 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.1);
   }
   .btn {
-    border: none; border-radius: 10px; padding: 9px 14px; font-weight: bold;
-    cursor: pointer; color: #fff; background: #3b82f6; font-size: 14px;
+    background: #2d2744;
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
-  .btn-back { background: #475569; text-decoration: none; display: inline-block; }
-  .btn-ok { background: #10b981; }
-  .btn-warn { background: #f59e0b; color: #111; }
-  .tabs { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  .tab { background: rgba(255,255,255,0.12); border: 2px solid transparent; color: #fff; padding: 9px 14px; border-radius: 12px; cursor: pointer; font-weight: bold; }
-  .tab.active { background: #6366f1; border-color: #c7d2fe; }
-  .card {
-    max-width: 780px; margin: 0 auto; background: rgba(15, 23, 42, 0.85);
-    border: 2px solid rgba(255,255,255,0.15); border-radius: 18px; padding: 18px;
+  .btn:hover { background: #3b3359; }
+  .btn-primary { background: var(--accent2); border-color: transparent; color: #fff; }
+  .btn-primary:hover { background: #7c3aed; }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; border: none; }
+  .btn-gold:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+  .badge {
+    background: rgba(255,255,255,0.08);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-weight: 600;
   }
-  .hidden { display: none !important; }
-  .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; background: #312e81; font-size: 13px; margin-bottom: 10px; }
+  .tabs {
+    max-width: 960px;
+    margin: 0 auto 14px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    flex: 1;
+    min-width: 150px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: var(--card);
+    color: var(--text);
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, #6d28d9, #4f46e5);
+    border-color: #a78bfa;
+  }
+  .panel {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: none;
+  }
+  .panel.active { display: block; }
+  h2 { margin-top: 0; font-size: 20px; }
 
-  /* Kreuzworträtsel */
-  .cw-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; background: rgba(255,255,255,0.06); padding: 8px 12px; border-radius: 12px; flex-wrap: wrap; }
-  .cw-clue { text-align: left; font-size: 14px; flex: 1; min-width: 190px; }
-  .cw-boxes { display: flex; gap: 4px; }
-  .cw-cell {
-    width: 32px; height: 36px; text-align: center; font-size: 18px; font-weight: bold;
-    text-transform: uppercase; border-radius: 6px; border: 2px solid #475569;
-    background: #1e293b; color: #fff;
+  /* Wichtel-Rätsel */
+  .wichtel-layout {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 18px;
+    align-items: start;
   }
-  .cw-cell.gold { border-color: #facc15; background: #422006; color: #fef08a; }
-  .cw-cell.correct { border-color: #22c55e; background: #14532d; }
+  @media (max-width: 650px) {
+    .wichtel-layout { grid-template-columns: 1fr; }
+  }
+  .wichtel-box {
+    background: #141122;
+    border-radius: 14px;
+    padding: 10px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .frage-karte {
+    background: rgba(139, 92, 246, 0.14);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .frage-titel {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #c4b5fd;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .frage-text { font-size: 17px; font-weight: 700; line-height: 1.4; }
+  .tipp-bereich {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tipp-ausgabe {
+    background: rgba(245, 158, 11, 0.12);
+    border-left: 3px solid var(--accent);
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    display: none;
+  }
+  .wort-anzeige {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+    justify-content: center;
+  }
+  .buchstabe-slot {
+    width: 38px;
+    height: 46px;
+    border-bottom: 3px solid #a78bfa;
+    background: rgba(255,255,255,0.06);
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .tastatur {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .key {
+    padding: 10px 4px;
+    border-radius: 8px;
+    border: none;
+    background: #2f2947;
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .key:hover:not(:disabled) { background: #4c4273; }
+  .key.hit { background: var(--ok); color: #052e16; }
+  .key.miss { background: #374151; color: #6b7280; text-decoration: line-through; }
 
-  /* Wichtel-Raten */
-  .wichtel-box { font-size: 17px; background: rgba(255,255,255,0.08); padding: 12px; border-radius: 12px; margin: 10px 0; }
-  .word-display { font-size: 28px; letter-spacing: 8px; font-weight: bold; margin: 14px 0; color: #38bdf8; }
-  .kbd { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 560px; margin: 0 auto; }
-  .key { width: 36px; height: 40px; border-radius: 8px; border: none; background: #334155; color: #fff; font-weight: bold; cursor: pointer; }
-  .key:disabled { opacity: 0.35; cursor: not-allowed; }
+  /* Schwedenrätsel */
+  .raetsel-zeile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .raetsel-hinweis { flex: 1; min-width: 200px; font-size: 14px; }
+  .raetsel-kaestchen { display: flex; gap: 4px; }
+  .r-cell {
+    width: 32px;
+    height: 36px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 800;
+    text-transform: uppercase;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: #141122;
+    color: #fff;
+  }
+  .r-cell.gold {
+    border: 2px solid var(--accent);
+    background: rgba(245, 158, 11, 0.18);
+    color: #fde68a;
+  }
+  .loesung-box {
+    margin-top: 14px;
+    padding: 14px;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
 
   /* Suchsel */
-  .grid { display: grid; gap: 3px; justify-content: center; margin: 12px auto; user-select: none; }
-  .s-cell {
-    width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
-    background: #1e293b; border-radius: 5px; font-weight: bold; font-size: 14px; cursor: pointer;
+  .suchsel-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 3px;
+    max-width: 460px;
+    margin: 12px auto;
+    user-select: none;
   }
-  .s-cell.selected { background: #facc15; color: #111; }
-  .s-cell.found { background: #16a34a; color: #fff; }
-  .word-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 10px 0; }
-  .w-tag { background: #334155; padding: 5px 10px; border-radius: 14px; font-size: 13px; }
-  .w-tag.done { text-decoration: line-through; background: #15803d; }
+  .s-cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #27223d;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .s-cell.sel { background: var(--accent); color: #111; }
+  .s-cell.found { background: var(--ok); color: #052e16; }
+  .suchsel-woerter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  .sw-tag {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .sw-tag.done { background: var(--ok); color: #052e16; text-decoration: line-through; }
+  .msg {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    display: none;
+  }
+  .msg.ok { display: block; background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .msg.bad { display: block; background: rgba(239,68,68,0.2); color: #fca5a5; }
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <a href="index.html" class="btn btn-back">⬅ Startseite</a>
-  <div>👤 <strong id="playerLabel">Spieler</strong> | 🎚️ <strong id="diffLabel">Jugendalter</strong></div>
-  <div>🏆 <strong id="sessionPts">0</strong> Pkt.</div>
+  <a href="index.html" class="btn">⬅️ Startseite</a>
+  <div class="badges">
+    <span class="badge" id="badgeSpieler">👤 Spieler</span>
+    <span class="badge" id="badgeStufe">🎚️ Stufe</span>
+    <span class="badge" id="badgePunkte">⭐ 0 Pkt.</span>
+    <span class="badge" id="badgeTipps">💡 0 Shop-Tipps</span>
+  </div>
 </div>
 
 <div class="tabs">
-  <button class="tab active" onclick="showTab('cw', this)">🧩 Kreuzwort-Raster</button>
-  <button class="tab" onclick="showTab('wichtel', this)">🎅 Wichtel-Raten</button>
-  <button class="tab" onclick="showTab('suchsel', this)">🔎 Tier-Suchsel</button>
+  <button class="tab active" onclick="openTab('wichtel', this)">🎅 Wichtel-Rätsel (<span id="lvlWichtel">Lvl 1</span>/100)</button>
+  <button class="tab" onclick="openTab('schweden', this)">📖 Schwedenrätsel (<span id="lvlSchweden">Lvl 1</span>/100)</button>
+  <button class="tab" onclick="openTab('suchsel', this)">🔎 12×12 Tier-Suchsel (<span id="lvlSuchsel">Lvl 1</span>/100)</button>
 </div>
 
-<!-- 1. KREUZWORTRÄTSEL -->
-<div id="tab-cw" class="card">
-  <div class="badge" id="cwBadge">Lösungswort-Rätsel</div>
-  <p style="font-size:14px; opacity:0.9;">Fülle die Zeilen aus. Die <strong>goldenen Kästchen</strong> ergeben von oben nach unten das Lösungswort!</p>
-  <div id="cwContainer"></div>
-  <div style="margin-top:14px;">
-    <input id="cwSolutionInput" placeholder="Lösungswort eingeben..." style="padding:10px; border-radius:10px; border:none; font-size:16px; text-transform:uppercase; text-align:center;">
-    <button class="btn btn-ok" onclick="checkCrossword()">✅ Prüfen</button>
-    <button class="btn btn-warn" onclick="initCrossword()">🔄 Nächstes Rätsel</button>
+<!-- TAB 1: WICHTEL-RÄTSEL -->
+<div id="tab-wichtel" class="panel active">
+  <h2>🎅 Wichtel-Wörterraten — Erst die Frage, Tipps nur aus dem Shop!</h2>
+  <div class="wichtel-layout">
+    <div class="wichtel-box">
+      <svg id="wichtelSvg" width="150" height="170" viewBox="0 0 150 170">
+        <rect x="10" y="150" width="130" height="12" rx="6" fill="#374151"/>
+        <!-- 1: Stiefel -->
+        <g id="w1" opacity="0.12">
+          <ellipse cx="58" cy="145" rx="14" ry="7" fill="#1f2937"/>
+          <ellipse cx="92" cy="145" rx="14" ry="7" fill="#1f2937"/>
+        </g>
+        <!-- 2: Mantel -->
+        <g id="w2" opacity="0.12">
+          <path d="M45 140 L55 85 L95 85 L105 140 Z" fill="#dc2626"/>
+          <rect x="71" y="85" width="8" height="55" fill="#f3f4f6"/>
+        </g>
+        <!-- 3: Gürtel -->
+        <g id="w3" opacity="0.12">
+          <rect x="50" y="112" width="50" height="8" fill="#111827"/>
+          <rect x="69" y="110" width="12" height="12" rx="2" fill="#f59e0b"/>
+        </g>
+        <!-- 4: Arme -->
+        <g id="w4" opacity="0.12">
+          <line x1="53" y1="95" x2="30" y2="115" stroke="#dc2626" stroke-width="10" stroke-linecap="round"/>
+          <line x1="97" y1="95" x2="120" y2="115" stroke="#dc2626" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="28" cy="117" r="6" fill="#10b981"/>
+          <circle cx="122" cy="117" r="6" fill="#10b981"/>
+        </g>
+        <!-- 5: Kopf & Bart -->
+        <g id="w5" opacity="0.12">
+          <circle cx="75" cy="68" r="18" fill="#fed7aa"/>
+          <path d="M57 72 Q75 108 93 72 Z" fill="#f9fafb"/>
+          <circle cx="69" cy="64" r="2.2" fill="#111"/>
+          <circle cx="81" cy="64" r="2.2" fill="#111"/>
+          <circle cx="75" cy="69" r="3" fill="#fb7185"/>
+        </g>
+        <!-- 6: Wichtelmütze -->
+        <g id="w6" opacity="0.12">
+          <path d="M54 58 L75 14 L96 58 Z" fill="#059669"/>
+          <rect x="52" y="54" width="46" height="8" rx="4" fill="#f3f4f6"/>
+          <circle cx="75" cy="13" r="6" fill="#f59e0b"/>
+        </g>
+        <!-- 7: Geschenkbox -->
+        <g id="w7" opacity="0.12">
+          <rect x="102" y="122" width="32" height="28" rx="4" fill="#3b82f6"/>
+          <rect x="115" y="122" width="6" height="28" fill="#fbbf24"/>
+          <rect x="102" y="133" width="32" height="6" fill="#fbbf24"/>
+        </g>
+        <!-- 8: Schleife & Stern (komplett eingepackt) -->
+        <g id="w8" opacity="0.12">
+          <circle cx="118" cy="118" r="6" fill="#ef4444"/>
+          <text x="18" y="42" font-size="20">✨</text>
+        </g>
+      </svg>
+      <div id="wichtelFehl" style="font-size:13px;color:var(--muted);margin-top:4px;">Fehlversuche: 0 / 8</div>
+    </div>
+
+    <div>
+      <div class="frage-karte">
+        <div class="frage-titel">❓ Rätselfrage zum gesuchten Wort</div>
+        <div class="frage-text" id="wichtelFrage">Lade Frage...</div>
+      </div>
+
+      <div class="tipp-bereich">
+        <button class="btn btn-gold" id="btnShopTipp1" onclick="nutzeShopTipp(1)">
+          💡 Shop-Tipp 1: Hinweis-Satz (1 Tipp)
+        </button>
+        <button class="btn btn-gold" id="btnShopTipp2" onclick="nutzeShopTipp(2)">
+          🔍 Shop-Tipp 2: Kategorie & Startbuchstabe (1 Tipp)
+        </button>
+        <button class="btn" id="btnShopBuchstabe" onclick="nutzeShopTipp(3)">
+          🔤 Shop-Joker: 1 Buchstabe aufdecken (1 Tipp)
+        </button>
+        <a href="index.html" class="btn" title="Tipps im Punkte-Shop auf der Startseite kaufen">🛒 Tipps im Shop holen</a>
+      </div>
+
+      <div class="tipp-ausgabe" id="tippBox1"></div>
+      <div class="tipp-ausgabe" id="tippBox2"></div>
+
+      <div class="wort-anzeige" id="wortSlots"></div>
+      <div class="tastatur" id="tastatur"></div>
+      <div class="msg" id="wichtelMsg"></div>
+      <div style="margin-top:12px;">
+        <button class="btn btn-primary" onclick="startWichtel()">➡️ Nächstes Wichtel-Rätsel</button>
+      </div>
+    </div>
   </div>
-  <p id="cwFeedback" style="font-weight:bold; margin-top:10px;"></p>
 </div>
 
-<!-- 2. WICHTEL-RATEN -->
-<div id="tab-wichtel" class="card hidden">
-  <div class="badge" id="wichtelBadge">Begriffe raten</div>
-  <div class="wichtel-box" id="wichtelStatus">🎅 Wichtel wartet auf deinen ersten Buchstaben...</div>
-  <div class="word-display" id="wichtelWord">_ _ _ _</div>
-  <div class="kbd" id="wichtelKbd"></div>
-  <div style="margin-top:14px;">
-    <button class="btn btn-warn" onclick="useWichtelHint()">💡 Tipp (-10 Pkt.)</button>
-    <button class="btn" onclick="initWichtel()">🔄 Neues Wort</button>
+<!-- TAB 2: SCHWEDENRÄTSEL -->
+<div id="tab-schweden" class="panel">
+  <h2>📖 Schwedenrätsel — Finde das goldene Lösungswort!</h2>
+  <p style="color:var(--muted);font-size:14px;">Trage die gesuchten Wörter ein. Die <strong>goldenen Kästchen</strong> ergeben von oben nach unten das Lösungswort.</p>
+  <div id="schwedenListe"></div>
+  <div class="loesung-box">
+    <div>
+      <strong>🏆 Lösungswort:</strong>
+      <input type="text" id="schwedenLoesungInput" placeholder="Goldenes Wort..." style="padding:8px 12px;border-radius:8px;border:1px solid #f59e0b;background:#141122;color:#fff;font-weight:700;text-transform:uppercase;margin-left:6px;">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-gold" onclick="schwedenShopJoker()">💡 Shop-Joker (1 Tipp)</button>
+      <button class="btn btn-primary" onclick="pruefeSchweden()">✅ Lösung prüfen</button>
+      <button class="btn" onclick="startSchweden()">🔄 Neues Rätsel</button>
+    </div>
   </div>
+  <div class="msg" id="schwedenMsg"></div>
 </div>
 
-<!-- 3. SUCHSEL -->
-<div id="tab-suchsel" class="card hidden">
-  <div class="badge" id="suchselBadge">Wörtersuche</div>
-  <div class="word-tags" id="suchselWords"></div>
-  <div class="grid" id="suchselGrid"></div>
-  <div style="margin-top:10px;">
-    <button class="btn btn-warn" onclick="clearSuchselSelection()">🧹 Auswahl aufheben</button>
-    <button class="btn" onclick="initSuchsel()">🔄 Neues Gitter</button>
+<!-- TAB 3: SUCHSEL -->
+<div id="tab-suchsel" class="panel">
+  <h2>🔎 12×12 Tier-Suchsel</h2>
+  <p style="color:var(--muted);font-size:14px;">Tippe der Reihe nach auf die Buchstaben eines versteckten Tieres im Gitter.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+    <button class="btn" onclick="clearSuchselSelection()">🧹 Auswahl aufheben</button>
+    <button class="btn btn-gold" onclick="suchselShopTipp()">💡 Shop-Tipp: Anfang zeigen (1 Tipp)</button>
+    <button class="btn btn-primary" onclick="startSuchsel()">🔄 Neues Gitter</button>
   </div>
-  <p id="suchselMsg" style="font-weight:bold; margin-top:8px;"></p>
+  <div class="suchsel-grid" id="suchselGrid"></div>
+  <div class="suchsel-woerter" id="suchselWoerter"></div>
+  <div class="msg" id="suchselMsg"></div>
 </div>
 
 <script>
-  const player = localStorage.getItem("fam_player") || "Spieler 1";
-  const diff = localStorage.getItem("fam_diff") || "jugend";
-  const diffNames = { kind: "Kindesalter", jugend: "Jugendalter", erwachsen: "Erwachsenenalter" };
-  document.getElementById("playerLabel").textContent = player;
-  document.getElementById("diffLabel").textContent = diffNames[diff] || "Jugendalter";
+// --- GEMEINSAMER SPEICHER (KOMPATIBEL MIT INDEX.HTML) ---
+const URL_PARAMS = new URLSearchParams(window.location.search);
+const STUFE = URL_PARAMS.get("stufe") || localStorage.getItem("fsw_stufe") || "jugend";
+localStorage.setItem("fsw_stufe", STUFE);
 
-  let sessionScore = 0;
-  function reward(pts) {
-    sessionScore += pts;
-    document.getElementById("sessionPts").textContent = sessionScore;
-    const scores = JSON.parse(localStorage.getItem("fam_scores") || "{}");
-    scores[player] = (scores[player] || 0) + pts;
-    localStorage.setItem("fam_scores", JSON.stringify(scores));
+const STUFE_LABEL = {
+  kind: "🧒 Kindesalter",
+  jugend: "🧑 Jugendalter",
+  erwachsen: "🧠 Erwachsenenalter"
+};
+
+function getSpieler() {
+  return localStorage.getItem("fsw_aktiver_spieler") || "Gast";
+}
+function getData() {
+  try {
+    return JSON.parse(localStorage.getItem("fsw_daten_v2")) || { spieler: {}, level: {}, booster: { tipps: 2, leben: 0, pad: false } };
+  } catch (e) {
+    return { spieler: {}, level: {}, booster: { tipps: 2, leben: 0, pad: false } };
   }
+}
+function saveData(d) {
+  localStorage.setItem("fsw_daten_v2", JSON.stringify(d));
+  updateHeader();
+}
+function getTipps() {
+  const d = getData();
+  if (!d.booster) d.booster = { tipps: 0, leben: 0, pad: false };
+  return d.booster.tipps || 0;
+}
+function verbraucheTipp() {
+  const d = getData();
+  if (!d.booster || (d.booster.tipps || 0) <= 0) return false;
+  d.booster.tipps -= 1;
+  saveData(d);
+  return true;
+}
+function addPunkteUndLevel(spielKey, punkte) {
+  const d = getData();
+  const name = getSpieler();
+  if (!d.spieler[name]) d.spieler[name] = { punkte: 0, emojis: { clap: 0, fire: 0, wow: 0, sad: 0 } };
+  d.spieler[name].punkte += punkte;
+  if (!d.level) d.level = {};
+  const cur = d.level[spielKey] || 1;
+  d.level[spielKey] = Math.min(100, cur + 1);
+  saveData(d);
+}
+function updateHeader() {
+  const d = getData();
+  const name = getSpieler();
+  const pkt = d.spieler[name] ? d.spieler[name].punkte : 0;
+  document.getElementById("badgeSpieler").textContent = "👤 " + name;
+  document.getElementById("badgeStufe").textContent = STUFE_LABEL[STUFE] || STUFE;
+  document.getElementById("badgePunkte").textContent = "⭐ " + pkt + " Pkt.";
+  document.getElementById("badgeTipps").textContent = "💡 " + getTipps() + " Shop-Tipps";
 
-  function showTab(name, el) {
-    document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    document.getElementById("tab-" + name).classList.remove("hidden");
-    el.classList.add("active");
-    if (name === "suchsel") clearSuchselSelection();
+  document.getElementById("lvlWichtel").textContent = "Lvl " + ((d.level && d.level.wichtel) || 1);
+  document.getElementById("lvlSchweden").textContent = "Lvl " + ((d.level && d.level.schweden) || 1);
+  document.getElementById("lvlSuchsel").textContent = "Lvl " + ((d.level && d.level.suchsel) || 1);
+
+  const hatTipps = getTipps() > 0;
+  ["btnShopTipp1", "btnShopTipp2", "btnShopBuchstabe"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !hatTipps || wBeendet;
+  });
+}
+
+function openTab(name, btn) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("tab-" + name).classList.add("active");
+}
+
+// --- 1. WICHTEL-RÄTSEL DATENBANK (FRAGE + 2 SHOP-TIPPS) ---
+const WICHTEL_POOL = {
+  kind: [
+    { wort: "ELEFANT", frage: "Welches riesige graue Landtier hat einen langen Rüssel und große Ohren?", tipp1: "Es lebt in Afrika und Asien und trompetet laut.", tipp2: "Tierwelt — beginnt mit E (7 Buchstaben)" },
+    { wort: "PINGUIN", frage: "Welcher schwarz-weiße Vogel trägt quasi einen Frack und kann nicht fliegen, aber super schwimmen?", tipp1: "Er rutscht am Südpol gerne auf dem Bauch übers Eis.", tipp2: "Vogel — beginnt mit P (7 Buchstaben)" },
+    { wort: "GIRAFFE", frage: "Welches gefleckte Tier hat den längsten Hals der Welt?", tipp1: "Damit frisst es Blätter hoch oben aus den Bäumen.", tipp2: "Savannentier — beginnt mit G (7 Buchstaben)" },
+    { wort: "DELFIN", frage: "Welcher kluge Meeressäuger springt oft fröhlich neben Schiffen aus den Wellen?", tipp1: "Er verständigt sich unter Wasser mit Klick- und Pfeiflauten.", tipp2: "Meerestier — beginnt mit D (6 Buchstaben)" },
+    { wort: "KOMPASS", frage: "Welches kleine Gerät zeigt Seefahrern und Wanderern immer an, wo Norden ist?", tipp1: "Im Inneren dreht sich eine magnetische Nadel.", tipp2: "Abenteuer & Navigation — beginnt mit K (7 Buchstaben)" },
+    { wort: "IGEL", frage: "Welches kleine Gartentier rollt sich bei Gefahr zu einer Stachelkugel zusammen?", tipp1: "Er hält im Winter unter Laubhaufen Winterschlaf.", tipp2: "Wald- & Gartentier — beginnt mit I (4 Buchstaben)" },
+    { wort: "FLAMINGO", frage: "Welcher stelzenbeinige Vogel hat rosa Federn und steht gerne auf einem Bein?", tipp1: "Seine rosa Farbe bekommt er durch kleine Krebse, die er frisst.", tipp2: "Vogel — beginnt mit F (8 Buchstaben)" },
+    { wort: "SCHATZKARTE", frage: "Auf welchem alten Pergament markiert ein rotes Kreuz eine vergrabene Truhe?", tipp1: "Piraten suchen danach auf einsamen Inseln.", tipp2: "Piratenwelt — beginnt mit S (11 Buchstaben)" }
+  ],
+  jugend: [
+    { wort: "CHAMAELEON", frage: "Welche Echse kann ihre Hautfarbe wechseln und ihre Augen unabhängig voneinander bewegen?", tipp1: "Sie fängt Insekten mit einer blitzschnellen Schleuderzunge.", tipp2: "Reptil — beginnt mit C (10 Buchstaben)" },
+    { wort: "OKTOPUS", frage: "Welches intelligente Meerestier besitzt acht Fangarme, drei Herzen und blaues Blut?", tipp1: "Bei Gefahr stößt es eine dunkle Tintenwolke aus.", tipp2: "Meeresbewohner — beginnt mit O (7 Buchstaben)" },
+    { wort: "SCHNABELTIER", frage: "Welches ungewöhnliche Tier aus Australien hat einen Entenschnabel, Biberschwanz und legt als Säugetier Eier?", tipp1: "Es lebt an Flüssen in Ostaustralien und Tasmanien.", tipp2: "Säugetier — beginnt mit S (12 Buchstaben)" },
+    { wort: "POLARLICHT", frage: "Wie nennt man das bunte Leuchten am Nachthimmel nahe dem Nord- und Südpol?", tipp1: "Es entsteht, wenn Sonnenwind auf die Erdatmosphäre trifft.", tipp2: "Naturphänomen — beginnt mit P (10 Buchstaben)" },
+    { wort: "ALBATROS", frage: "Welcher Seevogel besitzt die größte Flügelspannweite aller heutigen Vögel (bis über 3,5 Meter)?", tipp1: "Er gleitet wochenlang über den offenen Ozean ohne zu landen.", tipp2: "Seevogel — beginnt mit A (8 Buchstaben)" },
+    { wort: "FIREWALL", frage: "Wie heißt die digitale Schutzmauer, die ein Computernetzwerk vor unerlaubten Zugriffen abschirmt?", tipp1: "Sie prüft ein- und ausgehende Datenpakete anhand von Regeln.", tipp2: "IT & Technik — beginnt mit F (8 Buchstaben)" },
+    { wort: "KOLIBRI", frage: "Welcher winzige Vogel schlägt so schnell mit den Flügeln, dass er in der Luft stehen und rückwärts fliegen kann?", tipp1: "Er trinkt mit seinem langen Schnabel Nektar aus Blüten.", tipp2: "Vogel — beginnt mit K (7 Buchstaben)" },
+    { wort: "LABYRINTH", frage: "Wie nennt man ein verzweigtes Irrgarten-System aus Gängen, aus dem man nur schwer herausfindet?", tipp1: "In der griechischen Sage lebte darin der Minotaurus.", tipp2: "Rätsel & Mythologie — beginnt mit L (9 Buchstaben)" }
+  ],
+  erwachsen: [
+    { wort: "AXOLOTL", frage: "Welcher mexikanische Schwanzlurch bleibt sein Leben lang im Larvenstadium und kann ganze Gliedmaßen nachwachsen lassen?", tipp1: "Er trägt auffällige äußere Kiemenbüschel am Kopf.", tipp2: "Amphibie — beginnt mit A (7 Buchstaben)" },
+    { wort: "TARDIGRADE", frage: "Wie lautet der Fachbegriff für das mikroskopisch kleine „Bärtierchen“, das sogar im Weltall überleben kann?", tipp1: "Es besitzt acht stummelige Beinchen und fällt bei Trockenheit in Tönnchenstarre.", tipp2: "Mikro-Tierwelt — beginnt mit T (10 Buchstaben)" },
+    { wort: "PERMAFROST", frage: "Wie bezeichnet man dauerhaft gefrorenen Boden in den Polarregionen, der mindestens zwei Jahre lang unter 0 °C bleibt?", tipp1: "Durch die Klimaerwärmung taut er in Sibirien und Alaska zunehmend auf.", tipp2: "Geographie & Klima — beginnt mit P (10 Buchstaben)" },
+    { wort: "ALGORITHMUS", frage: "Wie nennt man eine eindeutige, schrittweise Handlungsvorschrift zur Lösung eines Problems in Mathematik und Informatik?", tipp1: "Benannt nach einem persischen Gelehrten aus dem 9. Jahrhundert.", tipp2: "Informatik — beginnt mit A (11 Buchstaben)" },
+    { wort: "NARWAL", frage: "Welcher arktische Zahnwal wird wegen seines bis zu drei Meter langen Stoßzahns auch „Einhorn der Meere“ genannt?", tipp1: "Der gedrehte Zahn ist eigentlich ein stark verlängerter linker Eckzahn.", tipp2: "Meeressäuger — beginnt mit N (6 Buchstaben)" },
+    { wort: "KALLIGRAPHIE", frage: "Wie heißt die Kunst des besonders schönen, kunstvollen Schreibens von Hand mit Feder oder Pinsel?", tipp1: "Besonders berühmt ist sie in Ostasien und der arabischen Kultur.", tipp2: "Kunst & Kultur — beginnt mit K (12 Buchstaben)" },
+    { wort: "BIOLUMINESZENZ", frage: "Wie nennt man die Fähigkeit von Lebewesen (wie Glühwürmchen oder Tiefseefischen), selbstständig Licht zu erzeugen?", tipp1: "Dabei wird chemische Energie direkt in kaltes Licht umgewandelt.", tipp2: "Biologie — beginnt mit B (14 Buchstaben)" },
+    { wort: "STALAKTIT", frage: "Wie heißt ein Tropfstein, der in einer Höhle von der Decke nach unten wächst?", tipp1: "Merksatz: Mit T wie „Top“ (Decke) – sein Gegenstück am Boden heißt Stalagmit.", tipp2: "Geologie — beginnt mit S (9 Buchstaben)" }
+  ]
+};
+
+let wAktuell = null;
+let wGeraten = new Set();
+let wFehler = 0;
+let wBeendet = false;
+let wTipp1Genutzt = false;
+let wTipp2Genutzt = false;
+
+function startWichtel() {
+  const pool = WICHTEL_POOL[STUFE] || WICHTEL_POOL.jugend;
+  wAktuell = pool[Math.floor(Math.random() * pool.length)];
+  wGeraten = new Set();
+  wFehler = 0;
+  wBeendet = false;
+  wTipp1Genutzt = false;
+  wTipp2Genutzt = false;
+
+  document.getElementById("wichtelFrage").textContent = wAktuell.frage;
+  document.getElementById("tippBox1").style.display = "none";
+  document.getElementById("tippBox1").textContent = "";
+  document.getElementById("tippBox2").style.display = "none";
+  document.getElementById("tippBox2").textContent = "";
+  const msg = document.getElementById("wichtelMsg");
+  msg.className = "msg";
+  msg.textContent = "";
+
+  for (let i = 1; i <= 8; i++) {
+    document.getElementById("w" + i).setAttribute("opacity", "0.12");
   }
+  document.getElementById("wichtelFehl").textContent = "Fehlversuche: 0 / 8";
 
-  // --- DATEN NACH ALTERSSTUFE ---
-  const CW_DATA = {
-    kind: [
-      {
-        solution: "SONNE",
-        rows: [
-          { clue: "Gelbe Südfrucht mit Schale", word: "BANANE", goldIdx: 5 }, // E -> wait let's match letters cleanly!
-        ]
-      }
-    ]
-  };
+  // Tastatur bauen
+  const kb = document.getElementById("tastatur");
+  kb.innerHTML = "";
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(b => {
+    const btn = document.createElement("button");
+    btn.className = "key";
+    btn.id = "key_" + b;
+    btn.textContent = b;
+    btn.onclick = () => rateBuchstabe(b);
+    kb.appendChild(btn);
+  });
 
-  // Saubere, geprüfte Kreuzworträtsel-Sets (goldIdx = 0-basiert)
-  const CROSSWORDS = {
-    kind: [
-      {
-        solution: "SONNE",
-        rows: [
-          { clue: "Tier mit Rüssel und großen Ohren", word: "ELEFANT", goldIdx: 6 }, // T? No, let's verify exact letters:
-        ]
-      }
-    ]
-  };
+  renderWichtelWort();
+  updateHeader();
+}
 
-  // Exakt verifizierte Rätsel-Sets:
-  const VERIFIED_CW = {
-    kind: [
-      {
-        solution: "INSEL",
-        rows: [
-          { clue: "Weißes Getränk von der Kuh", word: "MILCH", goldIdx: 1 },     // I
-          { clue: "Großes, graues Tier im Meer", word: "DELFIN", goldIdx: 5 },   // N
-          { clue: "Tier mit acht Beinen im Netz", word: "SPINNE", goldIdx: 0 },  // S
-          { clue: "Gelber Mond-Nachbar am Tag", word: "SONNE", goldIdx: 4 },     // E
-          { clue: "König der Tiere mit Mähne", word: "LOEWE", goldIdx: 0 }       // L
-        ]
-      },
-      {
-        solution: "TIGER",
-        rows: [
-          { clue: "Tier mit Panzer auf dem Rücken", word: "SCHILDKROETE", goldIdx: 10 }, // T
-          { clue: "Kleines, fleißiges Honig-Insekt", word: "BIENE", goldIdx: 1 },        // I
-          { clue: "Schlaues Waldtier mit rotem Fell", word: "FUCHS", goldIdx: 0 },       // F? Let's use GEIER -> G
-          { clue: "Großer Greifvogel in den Bergen", word: "ADLER", goldIdx: 3 },       // E
-          { clue: "Buntes Tier mit langem Hals", word: "GIRAFFE", goldIdx: 2 }          // R
-        ]
-      }
-    ],
-    jugend: [
-      {
-        solution: "KOMPASS",
-        rows: [
-          { clue: "Größtes Landraubtier der Arktis", word: "EISBAER", goldIdx: 6 },      // R? Let's fix to K: KROKODIL (0)
-          { clue: "Planet mit großen Ringen", word: "SATURN", goldIdx: 3 },             // U? Use NEPTUN / MOND -> MOND (1 = O)
-          { clue: "Wüstenschiff mit Höckern", word: "KAMEL", goldIdx: 2 },              // M
-          { clue: "Kleiner Taschenrechner-Vorläufer", word: "ABAKUS", goldIdx: 1 },     // B? Use LAPTOP (2 = P)
-          { clue: "Raubkatze mit Flecken", word: "GEPARD", goldIdx: 3 },                // A
-          { clue: "Meeresräuber mit Rückenflosse", word: "WEISSERHAI", goldIdx: 3 },    // S
-          { clue: "Flüssiges Wasser aus den Wolken", word: "REGEN", goldIdx: 0 }        // R? Use SCHNEE (0 = S)
-        ]
-      }
-    ],
-    erwachsen: [
-      {
-        solution: "ALGORITHMUS",
-        rows: [
-          { clue: "Weltumspannendes Computernetz", word: "INTERNET", goldIdx: 0 },
-          { clue: "Kleinste digitale Informationseinheit", word: "BIT", goldIdx: 1 },
-          { clue: "Schnittstelle zwischen Netzwerken", word: "ROUTER", goldIdx: 1 },
-          { clue: "Speicherort für Webseiten im Netz", word: "SERVER", goldIdx: 1 },
-          { clue: "Schutzwall gegen unerwünschte Zugriffe", word: "FIREWALL", goldIdx: 1 },
-          { clue: "Offenes Betriebssystem mit Pinguin", word: "LINUX", goldIdx: 0 },
-          { clue: "Schadprogramm mit Tarnung", word: "TROJANER", goldIdx: 0 },
-          { clue: "Künstliche Nachbildung von Intelligenz", word: "AUTOMATION", goldIdx: 4 },
-          { clue: "Verschlüsselte Datenverbindung", word: "TUNNEL", goldIdx: 1 },
-          { clue: "Zentrale Recheneinheit im PC", word: "PROZESSOR", goldIdx: 2 },
-          { clue: "Systematische Schritt-für-Schritt-Lösung", word: "SYSTEMATIK", goldIdx: 0 }
-        ]
-      }
-    ]
-  };
-
-  // Korrigierte saubere Rätsel-Bibliothek (100% buchstabentreu!)
-  const CLEAN_CW = {
-    kind: [
-      {
-        solution: "INSEL",
-        rows: [
-          { clue: "Weißes Getränk von der Kuh", word: "MILCH", goldIdx: 1 },      // I
-          { clue: "Schlaues Meerestier", word: "DELFIN", goldIdx: 5 },            // N
-          { clue: "Achtbeiniger Netz-Weber", word: "SPINNE", goldIdx: 0 },        // S
-          { clue: "Heller Stern am Taghimmel", word: "SONNE", goldIdx: 4 },       // E
-          { clue: "König der Tiere mit Mähne", word: "LOEWE", goldIdx: 0 }        // L
-        ]
-      },
-      {
-        solution: "PIRAT",
-        rows: [
-          { clue: "Bunter Vogel, der sprechen kann", word: "PAPAGEI", goldIdx: 0 }, // P
-          { clue: "Großes, gepanzertes Nashorn-Verwandtes", word: "NILPFERD", goldIdx: 1 }, // I
-          { clue: "Tier mit langem Hals in Afrika", word: "GIRAFFE", goldIdx: 2 }, // R
-          { clue: "Großer Greifvogel", word: "ADLER", goldIdx: 0 },               // A
-          { clue: "Gestreifte Großkatze", word: "TIGER", goldIdx: 0 }             // T
-        ]
-      }
-    ],
-    jugend: [
-      {
-        solution: "KOMPASS",
-        rows: [
-          { clue: "Gepanzertes Fluss-Reptil", word: "KROKODIL", goldIdx: 0 },     // K
-          { clue: "Erdtrabant in der Nacht", word: "MOND", goldIdx: 1 },          // O
-          { clue: "Wüstenschiff mit Höckern", word: "KAMEL", goldIdx: 2 },        // M
-          { clue: "Tragbarer Computer", word: "LAPTOP", goldIdx: 2 },             // P
-          { clue: "Schnellstes Landtier der Welt", word: "GEPARD", goldIdx: 3 },  // A
-          { clue: "Gefrorener Niederschlag im Winter", word: "SCHNEE", goldIdx: 0 }, // S
-          { clue: "Meeresbewohner mit Scheren", word: "HUMMER", goldIdx: 0 }      // H? Let's use SEESTERN (0 = S)
-        ]
-      },
-      {
-        solution: "DIAMANT",
-        rows: [
-          { clue: "Großer, flugunfähiger Laufvogel", word: "STRAUSS", goldIdx: 0 }, // S? Use DROMEDAR (0 = D)
-          { clue: "Insekt mit sechs Beinen", word: "AMEISE", goldIdx: 3 },        // I
-          { clue: "Großer Ozean zwischen Europa & Amerika", word: "ATLANTIK", goldIdx: 0 }, // A
-          { clue: "Kleines Nagetier im Laufrad", word: "HAMSTER", goldIdx: 2 },   // M
-          { clue: "Kontinent am Südpol", word: "ANTARKTIS", goldIdx: 0 },         // A
-          { clue: "Nachtaktiver Vogel mit großen Augen", word: "UHU", goldIdx: 0 }, // Use NASHORN (0 = N)
-          { clue: "Vulkaninsel im Mittelmeer", word: "AETNA", goldIdx: 2 }        // T
-        ]
-      }
-    ],
-    erwachsen: [
-      {
-        solution: "NETZWERK",
-        rows: [
-          { clue: "Kleinste Teilchen eines Atoms", word: "NEUTRON", goldIdx: 0 },   // N
-          { clue: "Lehre vom Leben und Organismen", word: "BIOLOGIE", goldIdx: 7 }, // E
-          { clue: "Gesteinsart aus erkalteter Lava", word: "BASALT", goldIdx: 5 },  // T
-          { clue: "Horizont am Himmelsgewölbe", word: "ZENIT", goldIdx: 0 },        // Z
-          { clue: "Chemisches Element mit Symbol H", word: "WASSERSTOFF", goldIdx: 0 }, // W
-          { clue: "Erdkern-nahe Gesteinsschicht", word: "ERDMANTEL", goldIdx: 0 }, // E
-          { clue: "Naturwissenschaft von Stoffen", word: "CHEMIE", goldIdx: 1 },    // H? Use PHYSIK / ASTRONOMIE (3 = R)
-          { clue: "Lichtjahr-entfernte Sterneninsel", word: "GALAXIE", goldIdx: 4 } // X? Use KOSMOS (0 = K)
-        ]
-      },
-      {
-        solution: "STRATEGIE",
-        rows: [
-          { clue: "Himmelskörper im Orbit um die Erde", word: "SATELLIT", goldIdx: 0 }, // S
-          { clue: "Tiefster Graben im Pazifik", word: "MARIANENGRABEN", goldIdx: 0 }, // M? Use TEKTONIK (0 = T)
-          { clue: "Wissenschaft vom Wetter", word: "METEOROLOGIE", goldIdx: 5 }, // R
-          { clue: "Griechischer Philosoph (Schüler Platons)", word: "ARISTOTELES", goldIdx: 0 }, // A
-          { clue: "Zustand absoluter Windstille auf See", word: "FLAUTE", goldIdx: 4 }, // T
-          { clue: "Urkontinent der Erdgeschichte", word: "PANGAEA", goldIdx: 5 }, // E
-          { clue: "Lehre von der Erdoberfläche", word: "GEOGRAPHIE", goldIdx: 0 }, // G
-          { clue: "Edelgas in Leuchtröhren", word: "KRYPTON", goldIdx: 2 }, // Y? Use HELIUM (3 = I)
-          { clue: "Elektrisch geladenes Teilchen", word: "ELEKTRON", goldIdx: 0 } // E
-        ]
-      }
-    ]
-  };
-
-  // Korrigiere die 3 letzten Einzelbuchstaben in CLEAN_CW:
-  CLEAN_CW.jugend[0].rows[6] = { clue: "Fünfarmiger Meeresbewohner", word: "SEESTERN", goldIdx: 0 }; // S
-  CLEAN_CW.jugend[1].rows[0] = { clue: "Einhöckriges Wüstentier", word: "DROMEDAR", goldIdx: 0 }; // D
-  CLEAN_CW.jugend[1].rows[5] = { clue: "Dickhäuter mit Horn auf der Nase", word: "NASHORN", goldIdx: 0 }; // N
-  CLEAN_CW.erwachsen[0].rows[6] = { clue: "Himmelskunde & Sternenforschung", word: "ASTRONOMIE", goldIdx: 3 }; // R
-  CLEAN_CW.erwachsen[0].rows[7] = { clue: "Weltall als geordnetes Ganzes", word: "KOSMOS", goldIdx: 0 }; // K
-  CLEAN_CW.erwachsen[1].rows[1] = { clue: "Lehre vom Bau der Erdkruste", word: "TEKTONIK", goldIdx: 0 }; // T
-  CLEAN_CW.erwachsen[1].rows[7] = { clue: "Leichtes Edelgas für Ballons", word: "HELIUM", goldIdx: 3 }; // I
-
-  let cwIndex = 0;
-  let currentCW = null;
-
-  function initCrossword() {
-    const pool = CLEAN_CW[diff] || CLEAN_CW.jugend;
-    currentCW = pool[cwIndex % pool.length];
-    cwIndex++;
-    document.getElementById("cwFeedback").textContent = "";
-    document.getElementById("cwSolutionInput").value = "";
-    const container = document.getElementById("cwContainer");
-    container.innerHTML = "";
-
-    currentCW.rows.forEach((r, rIdx) => {
-      const rowDiv = document.createElement("div");
-      rowDiv.className = "cw-row";
-      const clueDiv = document.createElement("div");
-      clueDiv.className = "cw-clue";
-      clueDiv.innerHTML = `<strong>${rIdx + 1}.</strong> ${r.clue} <span style="opacity:0.6">(${r.word.length})</span>`;
-      const boxesDiv = document.createElement("div");
-      boxesDiv.className = "cw-boxes";
-
-      for (let i = 0; i < r.word.length; i++) {
-        const inp = document.createElement("input");
-        inp.maxLength = 1;
-        inp.className = "cw-cell" + (i === r.goldIdx ? " gold" : "");
-        inp.dataset.row = rIdx;
-        inp.dataset.col = i;
-        inp.addEventListener("input", (e) => {
-          e.target.value = e.target.value.toUpperCase();
-          if (e.target.value && inp.nextElementSibling) inp.nextElementSibling.focus();
-          updateGoldPreview();
-        });
-        inp.addEventListener("keydown", (e) => {
-          if (e.key === "Backspace" && !inp.value && inp.previousElementSibling) {
-            inp.previousElementSibling.focus();
-          }
-        });
-        boxesDiv.appendChild(inp);
-      }
-      rowDiv.appendChild(clueDiv);
-      rowDiv.appendChild(boxesDiv);
-      container.appendChild(rowDiv);
-    });
+function renderWichtelWort() {
+  const slots = document.getElementById("wortSlots");
+  slots.innerHTML = "";
+  for (const ch of wAktuell.wort) {
+    const div = document.createElement("div");
+    div.className = "buchstabe-slot";
+    div.textContent = wGeraten.has(ch) ? ch : "";
+    slots.appendChild(div);
   }
+}
 
-  function updateGoldPreview() {
-    let goldStr = "";
-    currentCW.rows.forEach((r, rIdx) => {
-      const cell = document.querySelector(`.cw-cell[data-row="${rIdx}"][data-col="${r.goldIdx}"]`);
-      goldStr += (cell && cell.value) ? cell.value : "_";
-    });
-    document.getElementById("cwSolutionInput").placeholder = "Gold-Wort: " + goldStr;
-  }
+function rateBuchstabe(b) {
+  if (wBeendet || wGeraten.has(b)) return;
+  wGeraten.add(b);
+  const keyBtn = document.getElementById("key_" + b);
+  if (keyBtn) keyBtn.disabled = true;
 
-  function checkCrossword() {
-    let allRowsOk = true;
-    currentCW.rows.forEach((r, rIdx) => {
-      let rowWord = "";
-      for (let i = 0; i < r.word.length; i++) {
-        const cell = document.querySelector(`.cw-cell[data-row="${rIdx}"][data-col="${i}"]`);
-        rowWord += (cell.value || "").toUpperCase();
-        if ((cell.value || "").toUpperCase() === r.word[i]) cell.classList.add("correct");
-      }
-      if (rowWord !== r.word) allRowsOk = false;
-    });
-    const sol = document.getElementById("cwSolutionInput").value.trim().toUpperCase();
-    if (sol === currentCW.solution || allRowsOk) {
-      const pts = diff === "erwachsen" ? 120 : (diff === "jugend" ? 80 : 50);
-      reward(pts);
-      document.getElementById("cwFeedback").innerHTML = `🎉 Volltreffer! Lösungswort <strong>${currentCW.solution}</strong> geknackt! (+${pts} Pkt.)`;
-    } else {
-      document.getElementById("cwFeedback").textContent = "❌ Noch nicht ganz – grüne Kästchen stimmen schon!";
+  if (wAktuell.wort.includes(b)) {
+    if (keyBtn) keyBtn.classList.add("hit");
+    renderWichtelWort();
+    const gewonnen = wAktuell.wort.split("").every(ch => wGeraten.has(ch));
+    if (gewonnen) {
+      wBeendet = true;
+      const bonus = STUFE === "erwachsen" ? 60 : (STUFE === "jugend" ? 40 : 25);
+      addPunkteUndLevel("wichtel", bonus);
+      const msg = document.getElementById("wichtelMsg");
+      msg.className = "msg ok";
+      msg.textContent = `🎉 Stark gelöst! Das Wort war "${wAktuell.wort}" (+${bonus} Punkte & Levelaufstieg)!`;
+      updateHeader();
+    }
+  } else {
+    if (keyBtn) keyBtn.classList.add("miss");
+    wFehler++;
+    if (wFehler <= 8) {
+      document.getElementById("w" + wFehler).setAttribute("opacity", "1");
+    }
+    document.getElementById("wichtelFehl").textContent = `Fehlversuche: ${wFehler} / 8`;
+    if (wFehler >= 8) {
+      wBeendet = true;
+      wAktuell.wort.split("").forEach(ch => wGeraten.add(ch));
+      renderWichtelWort();
+      const msg = document.getElementById("wichtelMsg");
+      msg.className = "msg bad";
+      msg.textContent = `🎅 Der Wichtel ist komplett verpackt! Gesucht war: ${wAktuell.wort}`;
+      updateHeader();
     }
   }
+}
 
-  // --- 2. WICHTEL-RATEN ---
-  const WICHTEL_WORDS = {
-    kind: ["ELEFANT","GIRAFFE","PINGUIN","DELFIN","HAMSTER","SCHMETTERLING","KROKODIL","SCHILDKROETE","EICHHORN","PAPAGEI","KOALA","ZEBRA"],
-    jugend: ["CHAMAELEON","SCHNABELTIER","GUEPARD","ORANGUTAN","FLAMINGO","SKORPION","TINTENFISCH","ALBATROS","KOLIBRI","ARMADILLO","NARWAL","AXOLOTL"],
-    erwachsen: ["QUASTENFLOSSER","SCHWARZSTORCH","BEUTELTEUFEL","KAKAPO","OKAPI","PANGOLIN","KOMODOWARAN","SEELEOPARD","MANTAROCHEN","SCHNEESCHUHHASE"]
-  };
-  const WICHTEL_STEPS = [
-    "🎅 Wichtel packt die rote Mütze aus...",
-    "🧣 Wichtel bindet den warmen Schal um...",
-    "🧥 Wichtel zieht den Wintermantel an...",
-    "🧤 Wichtel sucht seine Handschuhe...",
-    "👢 Wichtel schnürt die Stiefel...",
-    "🎁 Wichtel holt Geschenkpapier & Schleife...",
-    "🎀 Fast fertig verpackt – letzter Versuch!",
-    "🛷 Der Wichtel ist komplett verpackt abgedüst!"
-  ];
+function nutzeShopTipp(typ) {
+  if (wBeendet) return;
+  if (typ === 1 && wTipp1Genutzt) return;
+  if (typ === 2 && wTipp2Genutzt) return;
 
-  let wWord = "", wGuessed = [], wMistakes = 0;
-
-  function initWichtel() {
-    const list = WICHTEL_WORDS[diff] || WICHTEL_WORDS.jugend;
-    wWord = list[Math.floor(Math.random() * list.length)];
-    wGuessed = [];
-    wMistakes = 0;
-    document.getElementById("wichtelStatus").textContent = "🎅 Wichtel wartet auf deinen Tipp (7 Versuche)!";
-    renderWichtel();
+  if (!verbraucheTipp()) {
+    alert("Du hast keine Shop-Tipps mehr! Hole dir auf der Startseite im Punkte-Shop neue Tipps.");
+    return;
   }
 
-  function renderWichtel() {
-    const disp = wWord.split("").map(c => wGuessed.includes(c) ? c : "_").join(" ");
-    document.getElementById("wichtelWord").textContent = disp;
-    const kbd = document.getElementById("wichtelKbd");
-    kbd.innerHTML = "";
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(ch => {
-      const b = document.createElement("button");
-      b.className = "key";
-      b.textContent = ch;
-      b.disabled = wGuessed.includes(ch) || wMistakes >= 7 || !disp.includes("_");
-      b.onclick = () => guessWichtel(ch);
-      kbd.appendChild(b);
-    });
+  if (typ === 1) {
+    wTipp1Genutzt = true;
+    const box = document.getElementById("tippBox1");
+    box.textContent = "💡 Shop-Tipp 1: " + wAktuell.tipp1;
+    box.style.display = "block";
+    document.getElementById("btnShopTipp1").disabled = true;
+  } else if (typ === 2) {
+    wTipp2Genutzt = true;
+    const box = document.getElementById("tippBox2");
+    box.textContent = "🔍 Shop-Tipp 2: " + wAktuell.tipp2;
+    box.style.display = "block";
+    document.getElementById("btnShopTipp2").disabled = true;
+  } else if (typ === 3) {
+    const offen = wAktuell.wort.split("").filter(ch => !wGeraten.has(ch));
+    if (offen.length > 0) {
+      const zufall = offen[Math.floor(Math.random() * offen.length)];
+      rateBuchstabe(zufall);
+    }
   }
+  updateHeader();
+}
 
-  function guessWichtel(ch) {
-    if (wGuessed.includes(ch)) return;
-    wGuessed.push(ch);
-    if (!wWord.includes(ch)) {
-      wMistakes++;
-      document.getElementById("wichtelStatus").textContent = WICHTEL_STEPS[Math.min(wMistakes - 1, 7)];
-      if (wMistakes >= 7) {
-        document.getElementById("wichtelWord").textContent = wWord.split("").join(" ");
-      }
-    } else {
-      const won = wWord.split("").every(c => wGuessed.includes(c));
-      if (won) {
-        const pts = diff === "erwachsen" ? 70 : (diff === "jugend" ? 50 : 35);
-        reward(pts);
-        document.getElementById("wichtelStatus").textContent = `🎉 Geschafft! +${pts} Punkte für ${player}!`;
+// --- 2. SCHWEDENRÄTSEL ---
+const SCHWEDEN_SETS = {
+  kind: [
+    {
+      loesung: "PIRAT",
+      zeilen: [
+        { frage: "Größter Vogel, der nicht fliegen kann", antwort: "STRAUSS", goldIndex: 2 },
+        { frage: "Gegenteil von klein", antwort: "GROSS", goldIndex: 1 },
+        { frage: "Gelbe Südfrucht", antwort: "BANANE", goldIndex: 1 },
+        { frage: "Haustier, das miaut", antwort: "KATZE", goldIndex: 2 },
+        { frage: "Damit schließt man eine Tür auf", antwort: "SCHLUESSEL", goldIndex: 8 }
+      ]
+    }
+  ],
+  jugend: [
+    {
+      loesung: "SCHATZ",
+      zeilen: [
+        { frage: "Flugunfähiger Vogel am Südpol", antwort: "PINGUIN", goldIndex: 0 },
+        { frage: "Himmelsrichtung gegenüber von Süden", antwort: "NORDEN", goldIndex: 3 },
+        { frage: "Größtes Säugetier der Erde", antwort: "BLAUWAL", goldIndex: 2 },
+        { frage: "Instrument zum Bestimmen der Himmelsrichtung", antwort: "KOMPASS", goldIndex: 6 },
+        { frage: "Planet mit markantem Ringsystem", antwort: "SATURN", goldIndex: 2 },
+        { frage: "Wüstenschiff mit Höckern", antwort: "KAMEL", goldIndex: 4 }
+      ]
+    }
+  ],
+  erwachsen: [
+    {
+      loesung: "KORSAR",
+      zeilen: [
+        { frage: "Mexikanischer Schwanzlurch mit Regenerationskraft", antwort: "AXOLOTL", goldIndex: 1 },
+        { frage: "Schutzmauer im Computernetzwerk", antwort: "FIREWALL", goldIndex: 2 },
+        { frage: "Dauerhaft gefrorener Boden in Polarregionen", antwort: "PERMAFROST", goldIndex: 2 },
+        { frage: "Tropfstein an der Höhlendecke", antwort: "STALAKTIT", goldIndex: 0 },
+        { frage: "Schrittweise Rechenvorschrift in der Informatik", antwort: "ALGORITHMUS", goldIndex: 0 },
+        { frage: "Einhorn der Arktis (Zahnwal)", antwort: "NARWAL", goldIndex: 2 }
+      ]
+    }
+  ]
+};
+
+let aktSchweden = null;
+
+function startSchweden() {
+  const pool = SCHWEDEN_SETS[STUFE] || SCHWEDEN_SETS.jugend;
+  aktSchweden = pool[Math.floor(Math.random() * pool.length)];
+  const list = document.getElementById("schwedenListe");
+  list.innerHTML = "";
+  document.getElementById("schwedenLoesungInput").value = "";
+  const msg = document.getElementById("schwedenMsg");
+  msg.className = "msg";
+
+  aktSchweden.zeilen.forEach((z, rIdx) => {
+    const row = document.createElement("div");
+    row.className = "raetsel-zeile";
+    const info = document.createElement("div");
+    info.className = "raetsel-hinweis";
+    info.innerHTML = `<strong>${rIdx + 1}.</strong> ${z.frage} <span style="color:var(--muted)">(${z.antwort.length})</span>`;
+    const box = document.createElement("div");
+    box.className = "raetsel-kaestchen";
+
+    for (let c = 0; c < z.antwort.length; c++) {
+      const inp = document.createElement("input");
+      inp.maxLength = 1;
+      inp.className = "r-cell" + (c === z.goldIndex ? " gold" : "");
+      inp.dataset.r = rIdx;
+      inp.dataset.c = c;
+      inp.oninput = (e) => {
+        e.target.value = e.target.value.toUpperCase();
+        if (e.target.value && c + 1 < z.antwort.length) {
+          box.children[c + 1].focus();
+        }
+      };
+      box.appendChild(inp);
+    }
+    row.appendChild(info);
+    row.appendChild(box);
+    list.appendChild(row);
+  });
+}
+
+function schwedenShopJoker() {
+  if (!verbraucheTipp()) {
+    alert("Keine Shop-Tipps mehr! Hole dir neue Tipps im Shop auf der Startseite.");
+    return;
+  }
+  const rows = document.querySelectorAll(".raetsel-kaestchen");
+  for (let r = 0; r < aktSchweden.zeilen.length; r++) {
+    const ziel = aktSchweden.zeilen[r].antwort;
+    const cells = rows[r].querySelectorAll("input");
+    for (let c = 0; c < ziel.length; c++) {
+      if (cells[c].value.toUpperCase() !== ziel[c]) {
+        cells[c].value = ziel[c];
+        cells[c].style.color = "#6ee7b7";
+        updateHeader();
+        return;
       }
     }
-    renderWichtel();
+  }
+}
+
+function pruefeSchweden() {
+  const userLoesung = document.getElementById("schwedenLoesungInput").value.trim().toUpperCase();
+  const msg = document.getElementById("schwedenMsg");
+  if (userLoesung === aktSchweden.loesung) {
+    const pkt = STUFE === "erwachsen" ? 80 : (STUFE === "jugend" ? 55 : 35);
+    addPunkteUndLevel("schweden", pkt);
+    msg.className = "msg ok";
+    msg.textContent = `🎉 Perfekt! Das Lösungswort "${aktSchweden.loesung}" stimmt (+${pkt} Punkte)!`;
+  } else {
+    msg.className = "msg bad";
+    msg.textContent = "❌ Das Lösungswort stimmt noch nicht ganz — prüfe die goldenen Buchstaben!";
+  }
+}
+
+// --- 3. 12x12 TIER-SUCHSEL ---
+const SUCHSEL_TIERE = ["ELEFANT","GIRAFFE","DELFIN","PINGUIN","PANTHER","KOALA","FLAMINGO","NASHORN","GEPARD","OKTOPUS","KROKODIL","GORILLA","CHAMAELEON","NARWAL"];
+let sGrid = [];
+let sZiele = [];
+let sGefunden = new Set();
+let sSelected = [];
+
+function clearSuchselSelection() {
+  sSelected = [];
+  document.querySelectorAll(".s-cell.sel").forEach(c => c.classList.remove("sel"));
+}
+
+function startSuchsel() {
+  clearSuchselSelection();
+  sGefunden = new Set();
+  const msg = document.getElementById("suchselMsg");
+  msg.className = "msg";
+
+  const size = 12;
+  sGrid = Array.from({ length: size }, () => Array(size).fill(""));
+  const gemischt = [...SUCHSEL_TIERE].sort(() => Math.random() - 0.5);
+  sZiele = [];
+
+  for (const wort of gemischt) {
+    if (sZiele.length >= 6) break;
+    if (platziereWort(wort, size)) sZiele.push(wort);
   }
 
-  function useWichtelHint() {
-    const missing = wWord.split("").filter(c => !wGuessed.includes(c));
-    if (missing.length > 0) guessWichtel(missing[0]);
+  const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (!sGrid[r][c]) sGrid[r][c] = abc[Math.floor(Math.random() * abc.length)];
+    }
   }
+  renderSuchsel();
+}
 
-  // --- 3. SUCHSEL MIT SAUBEREM RESET ---
-  let sSize = 10, sWords = [], sFound = [], sSelected = [], sGrid = [];
+function platziereWort(wort, size) {
+  const dirs = [[0,1],[1,0],[1,1]];
+  for (let versuch = 0; versuch < 80; versuch++) {
+    const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
+    const r0 = Math.floor(Math.random() * size);
+    const c0 = Math.floor(Math.random() * size);
+    const rEnd = r0 + dr * (wort.length - 1);
+    const cEnd = c0 + dc * (wort.length - 1);
+    if (rEnd >= size || cEnd >= size) continue;
 
-  function clearSuchselSelection() {
+    let passt = true;
+    for (let i = 0; i < wort.length; i++) {
+      const cell = sGrid[r0 + dr * i][c0 + dc * i];
+      if (cell && cell !== wort[i]) { passt = false; break; }
+    }
+    if (!passt) continue;
+
+    for (let i = 0; i < wort.length; i++) {
+      sGrid[r0 + dr * i][c0 + dc * i] = wort[i];
+    }
+    return true;
+  }
+  return false;
+}
+
+function renderSuchsel() {
+  const g = document.getElementById("suchselGrid");
+  g.innerHTML = "";
+  for (let r = 0; r < 12; r++) {
+    for (let c = 0; c < 12; c++) {
+      const div = document.createElement("div");
+      div.className = "s-cell";
+      div.textContent = sGrid[r][c];
+      div.dataset.r = r;
+      div.dataset.c = c;
+      div.onclick = () => klickSuchselZelle(r, c, div);
+      g.appendChild(div);
+    }
+  }
+  renderSuchselTags();
+}
+
+function renderSuchselTags() {
+  const box = document.getElementById("suchselWoerter");
+  box.innerHTML = "";
+  sZiele.forEach(w => {
+    const span = document.createElement("span");
+    span.className = "sw-tag" + (sGefunden.has(w) ? " done" : "");
+    span.textContent = w;
+    box.appendChild(span);
+  });
+}
+
+function klickSuchselZelle(r, c, el) {
+  if (el.classList.contains("sel")) return;
+  el.classList.add("sel");
+  sSelected.push({ r, c, ch: sGrid[r][c], el });
+
+  const aktWort = sSelected.map(x => x.ch).join("");
+  if (sZiele.includes(aktWort) && !sGefunden.has(aktWort)) {
+    sGefunden.add(aktWort);
+    sSelected.forEach(x => { x.el.classList.remove("sel"); x.el.classList.add("found"); });
     sSelected = [];
-    document.querySelectorAll(".s-cell.selected").forEach(el => el.classList.remove("selected"));
-  }
+    renderSuchselTags();
 
-  function initSuchsel() {
-    clearSuchselSelection();
-    document.getElementById("suchselMsg").textContent = "";
-    sSize = diff === "kind" ? 9 : (diff === "jugend" ? 11 : 13);
-    const count = diff === "kind" ? 4 : (diff === "jugend" ? 6 : 8);
-    const pool = [...(WICHTEL_WORDS[diff] || WICHTEL_WORDS.jugend)].filter(w => w.length <= sSize);
-    pool.sort(() => Math.random() - 0.5);
-    sWords = pool.slice(0, count);
-    sFound = [];
-
-    sGrid = Array.from({ length: sSize }, () => Array(sSize).fill(""));
-    const dirs = diff === "kind" ? [[0,1],[1,0]] : [[0,1],[1,0],[1,1]];
-
-    sWords.forEach(word => {
-      for (let tries = 0; tries < 80; tries++) {
-        const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
-        const r0 = Math.floor(Math.random() * sSize);
-        const c0 = Math.floor(Math.random() * sSize);
-        let fits = true;
-        for (let i = 0; i < word.length; i++) {
-          const r = r0 + dr * i, c = c0 + dc * i;
-          if (r >= sSize || c >= sSize || (sGrid[r][c] && sGrid[r][c] !== word[i])) { fits = false; break; }
-        }
-        if (fits) {
-          for (let i = 0; i < word.length; i++) sGrid[r0 + dr * i][c0 + dc * i] = word[i];
-          break;
-        }
-      }
-    });
-
-    const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    for (let r = 0; r < sSize; r++) {
-      for (let c = 0; c < sSize; c++) {
-        if (!sGrid[r][c]) sGrid[r][c] = alpha[Math.floor(Math.random() * alpha.length)];
-      }
+    if (sGefunden.size === sZiele.length) {
+      const pkt = STUFE === "erwachsen" ? 70 : (STUFE === "jugend" ? 50 : 35);
+      addPunkteUndLevel("suchsel", pkt);
+      const msg = document.getElementById("suchselMsg");
+      msg.className = "msg ok";
+      msg.textContent = `🎉 Alle ${sZiele.length} Tiere gefunden (+${pkt} Punkte)!`;
     }
-
-    renderSuchsel();
+  } else if (!sZiele.some(z => !sGefunden.has(z) && z.startsWith(aktWort))) {
+    setTimeout(clearSuchselSelection, 250);
   }
+}
 
-  function renderSuchsel() {
-    const tags = document.getElementById("suchselWords");
-    tags.innerHTML = "";
-    sWords.forEach(w => {
-      const sp = document.createElement("span");
-      sp.className = "w-tag" + (sFound.includes(w) ? " done" : "");
-      sp.textContent = w;
-      tags.appendChild(sp);
-    });
-
-    const gridEl = document.getElementById("suchselGrid");
-    gridEl.style.gridTemplateColumns = `repeat(${sSize}, 28px)`;
-    gridEl.innerHTML = "";
-    for (let r = 0; r < sSize; r++) {
-      for (let c = 0; c < sSize; c++) {
-        const cell = document.createElement("div");
-        cell.className = "s-cell";
-        cell.textContent = sGrid[r][c];
-        cell.dataset.r = r;
-        cell.dataset.c = c;
-        cell.onclick = () => toggleSuchselCell(r, c, cell);
-        gridEl.appendChild(cell);
-      }
+function suchselShopTipp() {
+  if (!verbraucheTipp()) {
+    alert("Keine Shop-Tipps mehr! Hole dir neue Tipps im Shop auf der Startseite.");
+    return;
+  }
+  const offen = sZiele.find(z => !sGefunden.has(z));
+  if (!offen) return;
+  const cells = document.querySelectorAll(".s-cell");
+  for (const cell of cells) {
+    if (cell.textContent === offen[0] && !cell.classList.contains("found")) {
+      cell.style.outline = "3px solid #f59e0b";
+      setTimeout(() => cell.style.outline = "", 2000);
+      break;
     }
   }
+  updateHeader();
+}
 
-  function toggleSuchselCell(r, c, el) {
-    const idx = sSelected.findIndex(p => p.r === r && p.c === c);
-    if (idx >= 0) {
-      sSelected.splice(idx, 1);
-      el.classList.remove("selected");
-    } else {
-      sSelected.push({ r, c, ch: sGrid[r][c], el });
-      el.classList.add("selected");
-    }
+// Tastatur-Support am PC für Wichtel
+document.addEventListener("keydown", (e) => {
+  if (!document.getElementById("tab-wichtel").classList.contains("active")) return;
+  const k = e.key.toUpperCase();
+  if (/^[A-Z]$/.test(k)) rateBuchstabe(k);
+});
 
-    const str = sSelected.map(p => p.ch).join("");
-    const rev = str.split("").reverse().join("");
-    const match = sWords.find(w => !sFound.includes(w) && (w === str || w === rev));
-    if (match) {
-      sFound.push(match);
-      sSelected.forEach(p => { p.el.classList.remove("selected"); p.el.classList.add("found"); });
-      sSelected = [];
-      document.querySelectorAll(".w-tag").forEach(t => { if (t.textContent === match) t.classList.add("done"); });
-      reward(20);
-      if (sFound.length === sWords.length) {
-        document.getElementById("suchselMsg").textContent = "🎉 Alle versteckten Wörter gefunden! Bonus +40 Pkt.!";
-        reward(40);
-      }
-    }
-  }
-
-  initCrossword();
-  initWichtel();
-  initSuchsel();
+updateHeader();
+startWichtel();
+startSchweden();
+startSuchsel();
 </script>
 </body>
 </html>

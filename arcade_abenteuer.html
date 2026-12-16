@@ -2,436 +2,834 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Arcade & Karibik-Schatz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Arcade & Karibik-Schatz | Familien-Spielewelt</title>
 <style>
-  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-  body {
-    margin: 0; min-height: 100vh;
-    background: linear-gradient(135deg, #141e30, #243b55);
-    color: #fff; padding: 14px;
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --accent: #f59e0b;
+    --accent2: #38bdf8;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --success: #22c55e;
+    --danger: #ef4444;
   }
-  .top-bar {
-    max-width: 920px; margin: 0 auto 14px;
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    background: rgba(255,255,255,0.1); padding: 12px 16px; border-radius: 14px;
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0; padding: 12px;
+    background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+    color: var(--text); min-height: 100vh;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 15px; margin-bottom: 14px; gap: 10px;
   }
   .btn {
-    background: #ffca28; color: #141e30; border: none; padding: 9px 14px;
-    border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none; font-size: 0.92rem;
+    background: #334155; color: #fff; border: 1px solid #475569;
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    transition: all 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
   }
-  .btn-sec {
-    background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.25);
-    padding: 9px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.92rem;
+  .btn:hover { background: #475569; transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #000; }
+  .btn-info { background: linear-gradient(135deg, #0284c7, #0369a1); border: none; }
+  .btn-success { background: linear-gradient(135deg, #16a34a, #15803d); border: none; }
+  .badge {
+    background: #0f172a; border: 1px solid var(--border); padding: 5px 10px;
+    border-radius: 20px; font-size: 0.85rem; color: var(--accent2);
   }
-  .btn-sec.active { background: #ffca28; color: #141e30; border-color: #ffca28; }
-  .card {
-    max-width: 920px; margin: 0 auto;
-    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 16px; padding: 16px;
+  .tabs {
+    display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1; min-width: 170px; padding: 12px; border-radius: 10px;
+    background: var(--panel); border: 2px solid var(--border); color: var(--muted);
+    font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s;
+  }
+  .tab-btn.active {
+    border-color: var(--accent); color: #fff;
+    background: linear-gradient(180deg, #293548 0%, #1e293b 100%);
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2);
+  }
+  .section { display: none; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .section.active { display: block; }
+  .hud-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    background: #0f172a; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px;
+    border: 1px solid var(--border); gap: 8px;
   }
   canvas {
-    display: block; margin: 10px auto; background: #0d1321;
-    border: 2px solid #ffca28; border-radius: 12px; max-width: 100%; touch-action: none;
+    display: block; margin: 0 auto; border-radius: 10px; border: 2px solid #475569;
+    background: #050811; max-width: 100%; touch-action: none;
   }
-  #wimmelWrap {
-    position: relative; max-width: 820px; margin: 12px auto;
-    border: 3px solid #ffca28; border-radius: 14px; overflow: hidden;
-    background: #1c2536; min-height: 320px;
+  /* Wimmelbild Styles */
+  .wimmel-wrap {
+    position: relative; width: 100%; max-width: 920px; margin: 0 auto;
+    border-radius: 12px; overflow: hidden; border: 2px solid var(--accent);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6); user-select: none;
   }
-  #bgImg { width: 100%; height: auto; display: block; user-select: none; }
-  .treasure-obj {
-    position: absolute; transform: translate(-50%, -50%);
-    cursor: pointer; user-select: none;
+  .wimmel-bg { width: 100%; display: block; pointer-events: none; }
+  .hidden-obj {
+    position: absolute; transform: translate(-50%, -50%); cursor: pointer;
+    transition: transform 0.35s cubic-bezier(.17,.67,.3,1.33), opacity 0.35s, filter 0.2s;
     filter: drop-shadow(0 3px 5px rgba(0,0,0,0.85));
-    transition: transform 0.35s ease, opacity 0.35s ease, filter 0.35s ease;
+    z-index: 5;
   }
-  .treasure-obj.collected {
-    transform: translate(-50%, -90%) scale(1.6) rotate(20deg);
-    opacity: 0;
-    filter: drop-shadow(0 0 15px gold);
-    pointer-events: none;
+  .hidden-obj:hover { filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.9)); }
+  .hidden-obj.found {
+    transform: translate(-50%, -90%) scale(1.6) rotate(18deg);
+    opacity: 0; pointer-events: none;
   }
-  .search-pill {
-    display: inline-block; padding: 6px 12px; margin: 4px;
-    background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.25);
-    border-radius: 20px; font-size: 0.92rem;
+  .item-dock {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    margin-top: 12px; padding: 10px; background: #0f172a; border-radius: 10px;
+    border: 1px solid var(--border);
   }
-  .search-pill.done { text-decoration: line-through; background: #2e7d32; opacity: 0.75; }
-  .vault-box {
-    background: rgba(0,0,0,0.3); border: 1px dashed #ffca28;
-    border-radius: 12px; padding: 12px; margin-bottom: 12px; font-size: 0.9rem;
+  .dock-chip {
+    display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+    background: #1e293b; border: 1px solid #475569; border-radius: 20px; font-size: 0.9rem;
+  }
+  .dock-chip.done {
+    text-decoration: line-through; opacity: 0.45; border-color: var(--success); color: var(--success);
+  }
+  /* 10 Unterschiede Styles */
+  .diff-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 980px; margin: 0 auto;
+  }
+  @media (max-width: 720px) { .diff-grid { grid-template-columns: 1fr; } }
+  .diff-box { position: relative; border: 2px solid #475569; border-radius: 10px; overflow: hidden; }
+  .diff-label {
+    position: absolute; top: 8px; left: 8px; background: rgba(15,23,42,0.85);
+    padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; z-index: 4;
+  }
+  .pulse-hint {
+    position: absolute; width: 46px; height: 46px; border: 4px solid #22c55e;
+    border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none;
+    animation: ping 1s infinite; z-index: 20;
+  }
+  @keyframes ping {
+    0% { transform: translate(-50%, -50%) scale(0.8); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1.7); opacity: 0; }
+  }
+  select, input[type="file"] {
+    background: #0f172a; color: #fff; border: 1px solid #475569;
+    padding: 6px 10px; border-radius: 8px;
   }
 </style>
 </head>
 <body>
-
-<div class="top-bar">
-  <a href="index.html" class="btn">← Startseite</a>
-  <div id="hudInfo" style="font-weight:600;">👤 Spieler | Stufe: Jugendalter</div>
-  <div>
-    <button class="btn-sec active" id="tabWimmel" onclick="switchMode('wimmel')">🏴‍☠️ Karibik-Wimmelbild</button>
-    <button class="btn-sec" id="tabBreakout" onclick="switchMode('breakout')">🧱 Breakout Pro</button>
-  </div>
-</div>
-
-<!-- MODUS 1: KARIBIK-WIMMELBILD MIT LOKALEM FOTO-TRESOR -->
-<div class="card" id="secWimmel">
-  <h2 style="margin-top:0;">🏴‍☠️ Karibik-Schatzsuche & Privater Foto-Tresor</h2>
-
-  <div class="vault-box">
-    <b>🔒 Privater Lokal-Tresor (bleibt zu 100 % nur auf diesem Gerät!):</b><br>
-    Wähle ein eigenes Foto vom Handy/PC – es wird <b>nicht</b> auf GitHub hochgeladen, sondern dauerhaft lokal in deinem Browser gespeichert:<br><br>
-    <input type="file" id="localPhotoInput" accept="image/*" onchange="saveLocalPhoto(event)">
-    <button class="btn-sec" onclick="resetToCabin()" style="margin-left:8px;">🔄 Standard-Kapitänskajüte</button>
+<div class="container">
+  <div class="topbar">
+    <a href="index.html" class="btn">⬅️ Zurück zum Hub</a>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <span class="badge" id="playerBadge">👤 Spieler: Gast</span>
+      <span class="badge" id="stageBadge">🎚️ Stufe: Jugendalter</span>
+      <span class="badge" id="boosterBadge">💡 Tipps: 0 | 🛡️ Breites Pad: Nein</span>
+    </div>
   </div>
 
-  <div id="wimmelStatus" style="font-weight:700; color:#ffca28; margin-bottom:8px;">Finde alle versteckten Schätze!</div>
-  <div id="suchListe"></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('wimmel', this)">🏴‍☠️ Karibik-Wimmelbild</button>
+    <button class="tab-btn" onclick="switchTab('diff', this)">🔎 10 Unterschiede finden</button>
+    <button class="tab-btn" onclick="switchTab('breakout', this)">🧱 Breakout Pro (Lvl 1–100)</button>
+  </div>
 
-  <div id="wimmelWrap">
-    <img id="bgImg" src="kapitaenskajuete_wimmelbild.png" alt="Wimmelbild Hintergrund" onerror="useFallbackSvg()">
-    <div id="itemsLayer"></div>
-  </div>
-  <div style="text-align:center; margin-top:10px;">
-    <button class="btn" onclick="initWimmel()">🎲 Neue Verstecke auswürfeln</button>
-  </div>
-</div>
+  <!-- ================= 1. KARIBIK WIMMELBILD ================= -->
+  <div id="tab-wimmel" class="section active">
+    <div class="hud-bar">
+      <div>
+        <strong>Level <span id="wimLevel">1</span> / 100</strong> •
+        Gefunden: <span id="wimFound">0</span> / <span id="wimTotal">8</span> •
+        ⏱️ <span id="wimTimer">0</span>s
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <select id="wimSceneSelect" onchange="changeWimmelScene()">
+          <option value="cabin">Kapitänskajüte (Standard)</option>
+          <option value="vault">Privater Handy-Foto-Tresor</option>
+        </select>
+        <label class="btn btn-info" style="cursor:pointer;">
+          📷 Eigenes Foto lokal speichern
+          <input type="file" accept="image/*" style="display:none;" onchange="savePrivatePhoto(event)">
+        </label>
+        <button class="btn btn-primary" onclick="useWimmelHint()">💡 Tipp-Lupe</button>
+        <button class="btn" onclick="initWimmelLevel()">🔄 Neu mischen</button>
+      </div>
+    </div>
 
-<!-- MODUS 2: BREAKOUT PRO -->
-<div class="card" id="secBreakout" style="display:none;">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-    <h2 style="margin:0;">🧱 Breakout Pro</h2>
-    <div id="breakoutStats" style="font-weight:700; color:#ffca28;">Level: 1 | Leben: 3 | Punkte: 0</div>
-    <button class="btn" onclick="startBreakout(true)">🔄 Neustart</button>
+    <div class="wimmel-wrap" id="wimmelWrap">
+      <img id="wimmelImg" class="wimmel-bg" src="kapitaenskajuete_wimmelbild.png" alt="Wimmelbild Szene" onerror="fallbackSceneCanvas()">
+      <canvas id="wimmelFallbackCanvas" width="920" height="520" style="display:none; width:100%;"></canvas>
+    </div>
+    <div class="item-dock" id="wimmelDock"></div>
   </div>
-  <p style="font-size:0.88rem; opacity:0.85;">Steuerung: Finger auf dem Feld ziehen, Maus bewegen oder Pfeiltasten ← →. Fange goldene Power-Ups (Breites Pad / Multiball)!</p>
-  <canvas id="breakoutCanvas" width="760" height="440"></canvas>
+
+  <!-- ================= 2. 10 UNTERSCHIEDE FINDEN ================= -->
+  <div id="tab-diff" class="section">
+    <div class="hud-bar">
+      <div>
+        <strong>Level <span id="diffLevel">1</span> / 100</strong> •
+        Unterschiede: <span id="diffFound">0</span> / 10 •
+        ❌ Fehlklicks: <span id="diffMistakes">0</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="useDiffHint()">💡 Unterschied zeigen</button>
+        <button class="btn" onclick="initDiffLevel()">🔄 Neues Suchbild</button>
+      </div>
+    </div>
+    <p style="color:var(--muted); margin-top:0; font-size:0.9rem;">
+      Vergleiche beide Bilder genau und tippe auf die <strong>10 versteckten Abweichungen</strong> (im rechten Bild oder links):
+    </p>
+    <div class="diff-grid">
+      <div class="diff-box">
+        <span class="diff-label">Original-Szene</span>
+        <canvas id="diffCanvasLeft" width="480" height="360"></canvas>
+      </div>
+      <div class="diff-box">
+        <span class="diff-label" style="color:#f59e0b;">Fälschung (10 Unterschiede)</span>
+        <canvas id="diffCanvasRight" width="480" height="360"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3. BREAKOUT PRO ================= -->
+  <div id="tab-breakout" class="section">
+    <div class="hud-bar">
+      <div>
+        <strong>Level <span id="brkLevel">1</span> / 100</strong> •
+        ❤️ Leben: <span id="brkLives">3</span> •
+        ⭐ Punkte: <span id="brkScore">0</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-success" onclick="startBreakout()">▶️ Start / Weiter</button>
+        <button class="btn btn-primary" onclick="activateShieldBooster()">🛡️ Breites Pad Booster</button>
+      </div>
+    </div>
+    <canvas id="breakoutCanvas" width="800" height="480"></canvas>
+    <p style="text-align:center; color:var(--muted); font-size:0.85rem; margin-bottom:0;">
+      Steuerung: Finger auf dem Display ziehen, Maus bewegen oder Pfeiltasten ⬅️ ➡️ nutzen.
+    </p>
+  </div>
 </div>
 
 <script>
-  const player = localStorage.getItem("fam_active_player") || "Spieler 1";
-  const diff = localStorage.getItem("fam_difficulty") || "jugend";
-  const diffLabels = { kind: "Kindesalter", jugend: "Jugendalter", erwachsen: "Erwachsenenalter" };
-  document.getElementById("hudInfo").textContent = `👤 ${player} | 🎚️ ${diffLabels[diff] || "Jugendalter"}`;
+// ================= GLOBAL STATE & URL PARAMS =================
+const params = new URLSearchParams(window.location.search);
+let currentStage = params.get("stufe") || localStorage.getItem("fm_stage") || "jugend";
+localStorage.setItem("fm_stage", currentStage);
 
-  function awardPoints(pts) {
-    try {
-      const board = JSON.parse(localStorage.getItem("fam_leaderboard_v2")) || {};
-      if (!board[player]) board[player] = { points: 0, reactions: { "👏": 0, "🔥": 0, "😮": 0, "😢": 0 } };
-      board[player].points += pts;
-      localStorage.setItem("fam_leaderboard_v2", JSON.stringify(board));
-    } catch {}
+let activePlayer = localStorage.getItem("fm_active_player") || "Gast";
+let levels = JSON.parse(localStorage.getItem("fm_levels") || "{}");
+let boosters = JSON.parse(localStorage.getItem("fm_boosters") || '{"tips":2,"lives":0,"widePad":false}');
+
+function getLevel(key) { return Math.min(100, Math.max(1, levels[key] || 1)); }
+function setLevel(key, val) {
+  levels[key] = Math.min(100, Math.max(1, val));
+  localStorage.setItem("fm_levels", JSON.stringify(levels));
+  updateTopBadges();
+}
+
+function addPlayerPoints(pts) {
+  let board = JSON.parse(localStorage.getItem("fm_leaderboard") || "[]");
+  let entry = board.find(p => p.name.toLowerCase() === activePlayer.toLowerCase());
+  if (!entry) {
+    entry = { name: activePlayer, score: 0, emojis: { clap: 0, fire: 0, wow: 0, sad: 0 } };
+    board.push(entry);
   }
+  entry.score += pts;
+  localStorage.setItem("fm_leaderboard", JSON.stringify(board));
+  let wallet = parseInt(localStorage.getItem("fm_wallet") || "0", 10);
+  localStorage.setItem("fm_wallet", wallet + pts);
+}
 
-  function switchMode(mode) {
-    document.getElementById("secWimmel").style.display = mode === "wimmel" ? "block" : "none";
-    document.getElementById("secBreakout").style.display = mode === "breakout" ? "block" : "none";
-    document.getElementById("tabWimmel").classList.toggle("active", mode === "wimmel");
-    document.getElementById("tabBreakout").classList.toggle("active", mode === "breakout");
-    if (mode === "breakout") startBreakout(false);
-  }
+function updateTopBadges() {
+  const names = { kind: "Kindesalter", jugend: "Jugendalter", erwachsen: "Erwachsenenalter" };
+  document.getElementById("playerBadge").textContent = "👤 Spieler: " + activePlayer;
+  document.getElementById("stageBadge").textContent = "🎚️ Stufe: " + (names[currentStage] || "Jugendalter");
+  document.getElementById("boosterBadge").textContent = `💡 Tipps: ${boosters.tips} | 🛡️ Breites Pad: ${boosters.widePad ? "Aktiv" : "Nein"}`;
+  document.getElementById("wimLevel").textContent = getLevel("wimmel");
+  document.getElementById("diffLevel").textContent = getLevel("diff");
+  document.getElementById("brkLevel").textContent = getLevel("breakout");
+}
 
-  // --- INDEXEDDB FÜR DAUERHAFTE LOKALE PRIVAT-FOTOS ---
-  function openVaultDB(callback) {
+function switchTab(name, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  btn.classList.add("active");
+  if (name === "diff") initDiffLevel();
+  if (name === "breakout") drawBreakoutStatic();
+}
+
+// ================= INDEXEDDB PRIVATER FOTO-TRESOR =================
+function openPhotoDB() {
+  return new Promise((resolve, reject) => {
     const req = indexedDB.open("FamilienFotoTresor", 1);
-    req.onupgradeneeded = e => {
-      e.target.result.createObjectStore("bilder");
-    };
-    req.onsuccess = e => callback(e.target.result);
-  }
+    req.onupgradeneeded = e => e.target.result.createObjectStore("fotos");
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = e => reject(e);
+  });
+}
 
-  function saveLocalPhoto(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(evt) {
-      const dataUrl = evt.target.result;
-      openVaultDB(db => {
-        const tx = db.transaction("bilder", "readwrite");
-        tx.objectStore("bilder").put(dataUrl, "custom_wimmel_bg");
-        document.getElementById("bgImg").src = dataUrl;
-        initWimmel();
-      });
-    };
-    reader.readAsDataURL(file);
-  }
+async function savePrivatePhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(ev) {
+    const db = await openPhotoDB();
+    const tx = db.transaction("fotos", "readwrite");
+    tx.objectStore("fotos").put(ev.target.result, "mein_hintergrund");
+    document.getElementById("wimSceneSelect").value = "vault";
+    applySavedVaultPhoto();
+    alert("✅ Foto wurde dauerhaft NUR lokal auf diesem Gerät gespeichert (nicht im Internet)!");
+  };
+  reader.readAsDataURL(file);
+}
 
-  function loadStoredPhoto() {
-    openVaultDB(db => {
-      const tx = db.transaction("bilder", "readonly");
-      const req = tx.objectStore("bilder").get("custom_wimmel_bg");
-      req.onsuccess = () => {
-        if (req.result) {
-          document.getElementById("bgImg").src = req.result;
-        }
-      };
-    });
-  }
-
-  function resetToCabin() {
-    openVaultDB(db => {
-      const tx = db.transaction("bilder", "readwrite");
-      tx.objectStore("bilder").delete("custom_wimmel_bg");
-      document.getElementById("bgImg").src = "kapitaenskajuete_wimmelbild.png";
-      initWimmel();
-    });
-  }
-
-  function useFallbackSvg() {
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='500'>
-      <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#2c1e16'/><stop offset='100%' stop-color='#4e342e'/></linearGradient></defs>
-      <rect width='800' height='500' fill='url(#g)'/>
-      <circle cx='400' cy='220' r='130' fill='#1b4965'/>
-      <text x='400' y='460' fill='#ffca28' font-size='20' text-anchor='middle' font-family='Arial'>Tipp: Lege kapitaenskajuete_wimmelbild.png in den Ordner oder wähle oben ein privates Foto!</text>
-    </svg>`;
-    document.getElementById("bgImg").src = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-  }
-
-  // --- WIMMELBILD LOGIK ---
-  const ALL_TREASURES = [
-    { icon: "🧭", name: "Goldkompass" },
-    { icon: "🔭", name: "Fernrohr" },
-    { icon: "🗝️", name: "Schatzschlüssel" },
-    { icon: "💎", name: "Blauer Diamant" },
-    { icon: "📜", name: "Schatzkarte" },
-    { icon: "👑", name: "Piratenkrone" },
-    { icon: "🪙", name: "Dublone" },
-    { icon: "🦜", name: "Papagei" },
-    { icon: "⏳", name: "Sanduhr" },
-    { icon: "🕯️", name: "Kerze" },
-    { icon: "⚓", name: "Mini-Anker" },
-    { icon: "🐚", name: "Perlmuschel" }
-  ];
-
-  let activeTreasures = [];
-
-  function initWimmel() {
-    const count = diff === "kind" ? 6 : diff === "jugend" ? 8 : 11;
-    const sizePx = diff === "kind" ? 34 : diff === "jugend" ? 26 : 20;
-    const shuffled = [...ALL_TREASURES].sort(() => Math.random() - 0.5).slice(0, count);
-
-    activeTreasures = shuffled.map((t, i) => ({
-      ...t,
-      id: i,
-      x: 10 + Math.random() * 80,
-      y: 12 + Math.random() * 76,
-      found: false,
-      size: sizePx
-    }));
-
-    renderWimmel();
-  }
-
-  function renderWimmel() {
-    const list = document.getElementById("suchListe");
-    const layer = document.getElementById("itemsLayer");
-    list.innerHTML = activeTreasures.map(t =>
-      `<span class="search-pill ${t.found ? 'done' : ''}">${t.icon} ${t.name}</span>`
-    ).join("");
-
-    layer.innerHTML = activeTreasures.map(t =>
-      `<div class="treasure-obj ${t.found ? 'collected' : ''}"
-            style="left:${t.x}%; top:${t.y}%; font-size:${t.size}px; opacity:${diff === 'erwachsen' ? 0.82 : 0.95};"
-            onclick="collectTreasure(${t.id})">${t.icon}</div>`
-    ).join("");
-
-    const remaining = activeTreasures.filter(t => !t.found).length;
-    document.getElementById("wimmelStatus").textContent = remaining > 0
-      ? `Noch ${remaining} Schätze versteckt!`
-      : `🎉 Alle Schätze gefunden! +${activeTreasures.length * 15} Punkte für ${player}!`;
-  }
-
-  function collectTreasure(id) {
-    const item = activeTreasures.find(t => t.id === id);
-    if (!item || item.found) return;
-    item.found = true;
-    renderWimmel();
-    if (activeTreasures.every(t => t.found)) {
-      awardPoints(activeTreasures.length * 15);
+async function applySavedVaultPhoto() {
+  const db = await openPhotoDB();
+  const tx = db.transaction("fotos", "readonly");
+  const req = tx.objectStore("fotos").get("mein_hintergrund");
+  req.onsuccess = () => {
+    if (req.result) {
+      const img = document.getElementById("wimmelImg");
+      img.style.display = "block";
+      document.getElementById("wimmelFallbackCanvas").style.display = "none";
+      img.src = req.result;
+    } else {
+      alert("Noch kein privates Foto im Tresor gespeichert. Wähle über den blauen Button ein Bild von deinem Gerät aus.");
+      document.getElementById("wimSceneSelect").value = "cabin";
     }
+  };
+}
+
+function changeWimmelScene() {
+  const val = document.getElementById("wimSceneSelect").value;
+  if (val === "vault") {
+    applySavedVaultPhoto();
+  } else {
+    const img = document.getElementById("wimmelImg");
+    img.style.display = "block";
+    document.getElementById("wimmelFallbackCanvas").style.display = "none";
+    img.src = "kapitaenskajuete_wimmelbild.png";
   }
+  initWimmelLevel();
+}
 
-  // --- BREAKOUT PRO ---
-  const canvas = document.getElementById("breakoutCanvas");
-  const ctx = canvas.getContext("2d");
-  let bRunning = false, bLevel = 1, bLives = 3, bScore = 0;
-  let paddle = { x: 320, w: 120, h: 14 };
-  let balls = [];
-  let bricks = [];
-  let powerups = [];
+function fallbackSceneCanvas() {
+  const img = document.getElementById("wimmelImg");
+  const cvs = document.getElementById("wimmelFallbackCanvas");
+  img.style.display = "none";
+  cvs.style.display = "block";
+  const c = cvs.getContext("2d");
+  const grad = c.createLinearGradient(0, 0, 920, 520);
+  grad.addColorStop(0, "#1e1b4b"); grad.addColorStop(0.5, "#312e81"); grad.addColorStop(1, "#0f172a");
+  c.fillStyle = grad; c.fillRect(0, 0, 920, 520);
+  c.fillStyle = "#451a03"; c.fillRect(0, 390, 920, 130);
+  c.strokeStyle = "#78350f"; c.lineWidth = 3;
+  for (let y = 410; y < 520; y += 26) { c.beginPath(); c.moveTo(0, y); c.lineTo(920, y); c.stroke(); }
+  // Deko-Regale & Fenster
+  c.fillStyle = "#0ea5e9"; c.fillRect(340, 60, 240, 200);
+  c.fillStyle = "#fef08a"; c.beginPath(); c.arc(510, 110, 26, 0, Math.PI*2); c.fill();
+  c.fillStyle = "#713f12"; c.fillRect(70, 90, 180, 280);
+  c.fillRect(670, 90, 180, 280);
+}
 
-  function startBreakout(resetAll) {
-    if (resetAll) { bLevel = 1; bLives = 3; bScore = 0; }
-    paddle.w = diff === "kind" ? 150 : diff === "jugend" ? 115 : 88;
-    paddle.x = (canvas.width - paddle.w) / 2;
-    const baseSpeed = (diff === "kind" ? 3.5 : diff === "jugend" ? 4.5 : 5.6) + (bLevel - 1) * 0.45;
-    balls = [{ x: canvas.width / 2, y: canvas.height - 45, dx: baseSpeed, dy: -baseSpeed, r: 8 }];
-    powerups = [];
-    buildBricks();
-    updateBreakoutHud();
-    if (!bRunning) {
-      bRunning = true;
-      requestAnimationFrame(loopBreakout);
-    }
-  }
+// ================= KARIBIK WIMMELBILD LOGIK =================
+const TREASURE_POOL = [
+  { id: "compass", name: "Goldkompass", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#d97706" stroke="#fef08a" stroke-width="4"/><circle cx="32" cy="32" r="19" fill="#1e293b"/><polygon points="32,14 38,32 32,50 26,32" fill="#ef4444"/><polygon points="14,32 32,26 50,32 32,38" fill="#f8fafc"/></svg>` },
+  { id: "key", name: "Skelettschlüssel", svg: `<svg viewBox="0 0 64 64"><circle cx="18" cy="32" r="11" fill="none" stroke="#facc15" stroke-width="5"/><rect x="28" y="29" width="28" height="6" rx="2" fill="#facc15"/><rect x="44" y="35" width="5" height="9" fill="#facc15"/><rect x="52" y="35" width="4" height="7" fill="#facc15"/></svg>` },
+  { id: "spyglass", name: "Messing-Fernrohr", svg: `<svg viewBox="0 0 64 64"><polygon points="10,36 52,22 55,32 13,44" fill="#b45309" stroke="#fde047" stroke-width="2"/><rect x="48" y="21" width="7" height="12" transform="rotate(-18 48 21)" fill="#38bdf8"/></svg>` },
+  { id: "ruby", name: "Blutrubin", svg: `<svg viewBox="0 0 64 64"><polygon points="32,8 54,26 32,56 10,26" fill="#dc2626" stroke="#fca5a5" stroke-width="3"/><polygon points="32,8 42,26 32,56 22,26" fill="#f87171" opacity="0.6"/></svg>` },
+  { id: "scroll", name: "Schatzkarte", svg: `<svg viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="3"/><path d="M22,24 Q32,36 42,26" fill="none" stroke="#b91c1c" stroke-width="3" stroke-dasharray="4 3"/><text x="37" y="42" fill="#b91c1c" font-weight="bold" font-size="16">X</text></svg>` },
+  { id: "goblet", name: "Goldkelch", svg: `<svg viewBox="0 0 64 64"><path d="M18,12 H46 L40,34 Q32,42 24,34 Z" fill="#eab308" stroke="#fef9c3" stroke-width="2"/><rect x="29" y="36" width="6" height="14" fill="#ca8a04"/><rect x="20" y="50" width="24" height="5" rx="2" fill="#eab308"/></svg>` },
+  { id: "crown", name: "Kapitänskrone", svg: `<svg viewBox="0 0 64 64"><polygon points="10,46 14,20 26,34 32,14 38,34 50,20 54,46" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><circle cx="32" cy="38" r="4" fill="#38bdf8"/></svg>` },
+  { id: "bottle", name: "Flaschenpost", svg: `<svg viewBox="0 0 64 64"><rect x="22" y="24" width="20" height="30" rx="6" fill="#0284c7" opacity="0.85" stroke="#bae6fd" stroke-width="2"/><rect x="28" y="12" width="8" height="12" fill="#0284c7"/><rect x="27" y="9" width="10" height="4" fill="#92400e"/><rect x="27" y="32" width="10" height="14" fill="#fef3c7"/></svg>` },
+  { id: "hourglass", name: "Sanduhr", svg: `<svg viewBox="0 0 64 64"><polygon points="18,12 46,12 32,32" fill="#bae6fd" stroke="#d97706" stroke-width="3"/><polygon points="32,32 46,52 18,52" fill="#fde047" stroke="#d97706" stroke-width="3"/></svg>` },
+  { id: "anchor", name: "Silberanker", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="14" r="5" fill="none" stroke="#cbd5e1" stroke-width="4"/><line x1="32" y1="19" x2="32" y2="50" stroke="#cbd5e1" stroke-width="5"/><line x1="20" y1="26" x2="44" y2="26" stroke="#cbd5e1" stroke-width="4"/><path d="M16,40 Q32,58 48,40" fill="none" stroke="#cbd5e1" stroke-width="5"/></svg>` },
+  { id: "coinbag", name: "Dublonen-Beutel", svg: `<svg viewBox="0 0 64 64"><path d="M22,22 Q12,48 22,54 H42 Q52,48 42,22 Z" fill="#92400e" stroke="#f59e0b" stroke-width="2"/><text x="26" y="44" fill="#facc15" font-weight="bold" font-size="18">$</text></svg>` },
+  { id: "shell", name: "Perlenmuschel", svg: `<svg viewBox="0 0 64 64"><path d="M12,42 Q32,12 52,42 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="2"/><circle cx="32" cy="38" r="6" fill="#ffffff"/></svg>` }
+];
 
-  function buildBricks() {
-    bricks = [];
-    const rows = Math.min(4 + bLevel, 8);
-    const cols = 9;
-    const pad = 8, offTop = 45, offLeft = 28;
-    const bw = (canvas.width - offLeft * 2 - pad * (cols - 1)) / cols;
-    const bh = 22;
-    const colors = ["#ff5252", "#ffab40", "#ffd740", "#69f0ae", "#40c4ff", "#e040fb"];
+const HIDING_SPOTS = [
+  [12, 82], [24, 68], [38, 76], [54, 84], [69, 72], [85, 80],
+  [16, 46], [29, 53], [48, 49], [63, 55], [78, 44], [91, 52],
+  [14, 24], [35, 29], [58, 25], [74, 31], [88, 22], [44, 63]
+];
 
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        if (bLevel % 2 === 0 && (r + c) % 3 === 0) continue;
-        const hp = (bLevel >= 2 && r < 2) ? 2 : 1;
-        bricks.push({
-          x: offLeft + c * (bw + pad),
-          y: offTop + r * (bh + pad),
-          w: bw, h: bh, hp: hp,
-          color: colors[r % colors.length]
-        });
-      }
-    }
-  }
+let wimActiveItems = [];
+let wimInterval = null;
+let wimSeconds = 0;
 
-  function updateBreakoutHud() {
-    document.getElementById("breakoutStats").textContent = `Level: ${bLevel} | Leben: ${bLives} | Punkte: ${bScore}`;
-  }
+function initWimmelLevel() {
+  clearInterval(wimInterval);
+  wimSeconds = 0;
+  document.getElementById("wimTimer").textContent = "0";
+  wimInterval = setInterval(() => {
+    wimSeconds++;
+    document.getElementById("wimTimer").textContent = wimSeconds;
+  }, 1000);
 
-  function movePaddleClientX(clientX) {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const relX = (clientX - rect.left) * scaleX;
-    paddle.x = Math.max(0, Math.min(canvas.width - paddle.w, relX - paddle.w / 2));
-  }
+  const wrap = document.getElementById("wimmelWrap");
+  wrap.querySelectorAll(".hidden-obj, .pulse-hint").forEach(el => el.remove());
 
-  canvas.addEventListener("mousemove", e => movePaddleClientX(e.clientX));
-  canvas.addEventListener("touchmove", e => {
-    e.preventDefault();
-    if (e.touches[0]) movePaddleClientX(e.touches[0].clientX);
-  }, { passive: false });
+  const count = currentStage === "kind" ? 6 : (currentStage === "jugend" ? 8 : 11);
+  const sizePx = currentStage === "kind" ? 46 : (currentStage === "jugend" ? 36 : 28);
 
-  document.addEventListener("keydown", e => {
-    if (e.key === "ArrowLeft") paddle.x = Math.max(0, paddle.x - 32);
-    if (e.key === "ArrowRight") paddle.x = Math.min(canvas.width - paddle.w, paddle.x + 32);
+  const shuffledItems = [...TREASURE_POOL].sort(() => Math.random() - 0.5).slice(0, count);
+  const shuffledSpots = [...HIDING_SPOTS].sort(() => Math.random() - 0.5);
+
+  wimActiveItems = shuffledItems.map((item, idx) => {
+    const [x, y] = shuffledSpots[idx];
+    const div = document.createElement("div");
+    div.className = "hidden-obj";
+    div.style.left = x + "%";
+    div.style.top = y + "%";
+    div.style.width = sizePx + "px";
+    div.style.height = sizePx + "px";
+    div.style.opacity = currentStage === "erwachsen" ? "0.86" : "0.96";
+    div.innerHTML = item.svg;
+    div.dataset.id = item.id;
+    div.onclick = () => collectWimmelItem(item.id, div);
+    wrap.appendChild(div);
+    return { ...item, x, y, found: false, el: div };
   });
 
-  function loopBreakout() {
-    if (document.getElementById("secBreakout").style.display === "none") {
-      bRunning = false;
-      return;
-    }
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  renderWimmelDock();
+}
 
-    // Pad zeichnen
-    ctx.fillStyle = "#ffca28";
-    ctx.fillRect(paddle.x, canvas.height - 24, paddle.w, paddle.h);
+function renderWimmelDock() {
+  const dock = document.getElementById("wimmelDock");
+  dock.innerHTML = "";
+  let foundCount = 0;
+  wimActiveItems.forEach(it => {
+    if (it.found) foundCount++;
+    const chip = document.createElement("div");
+    chip.className = "dock-chip" + (it.found ? " done" : "");
+    chip.innerHTML = `<span style="width:20px;height:20px;display:inline-block;">${it.svg}</span> ${it.name}`;
+    dock.appendChild(chip);
+  });
+  document.getElementById("wimFound").textContent = foundCount;
+  document.getElementById("wimTotal").textContent = wimActiveItems.length;
+}
 
-    // Steine zeichnen
-    bricks.forEach(b => {
-      if (b.hp <= 0) return;
-      ctx.fillStyle = b.hp > 1 ? "#cfd8dc" : b.color;
-      ctx.fillRect(b.x, b.y, b.w, b.h);
-      if (b.hp > 1) {
-        ctx.strokeStyle = "#ffca28";
-        ctx.strokeRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4);
-      }
+function collectWimmelItem(id, el) {
+  const item = wimActiveItems.find(i => i.id === id);
+  if (!item || item.found) return;
+  item.found = true;
+  el.classList.add("found");
+  renderWimmelDock();
+
+  if (wimActiveItems.every(i => i.found)) {
+    clearInterval(wimInterval);
+    const lvl = getLevel("wimmel");
+    const bonus = Math.max(50, 200 - wimSeconds);
+    addPlayerPoints(bonus);
+    setLevel("wimmel", lvl + 1);
+    setTimeout(() => {
+      alert(`🎉 Level ${lvl} geschafft! +${bonus} Punkte für ${activePlayer}! Weiter zu Level ${getLevel("wimmel")}!`);
+      initWimmelLevel();
+    }, 400);
+  }
+}
+
+function useWimmelHint() {
+  const next = wimActiveItems.find(i => !i.found);
+  if (!next) return;
+  if (boosters.tips <= 0) {
+    alert("Keine Tipp-Lupen mehr! Du kannst im Hauptmenü (Hub) im Punkte-Shop neue Tipps kaufen.");
+    return;
+  }
+  boosters.tips--;
+  localStorage.setItem("fm_boosters", JSON.stringify(boosters));
+  updateTopBadges();
+
+  const hint = document.createElement("div");
+  hint.className = "pulse-hint";
+  hint.style.left = next.x + "%";
+  hint.style.top = next.y + "%";
+  document.getElementById("wimmelWrap").appendChild(hint);
+  setTimeout(() => hint.remove(), 3500);
+}
+
+// ================= 10 UNTERSCHIEDE FINDEN LOGIK =================
+let diffPoints = [];
+let diffMistakes = 0;
+
+function initDiffLevel() {
+  diffMistakes = 0;
+  document.getElementById("diffFound").textContent = "0";
+  document.getElementById("diffMistakes").textContent = "0";
+  document.querySelectorAll("#tab-diff .pulse-hint").forEach(e => e.remove());
+
+  const cL = document.getElementById("diffCanvasLeft").getContext("2d");
+  const cR = document.getElementById("diffCanvasRight").getContext("2d");
+
+  // Erzeuge 10 zufällige aber wohlplatzierte Unterschiede
+  diffPoints = [];
+  const zones = [
+    [65, 65], [165, 55], [290, 70], [410, 60],
+    [80, 180], [210, 165], [350, 175],
+    [95, 295], [245, 285], [395, 290]
+  ];
+  zones.forEach((z, idx) => {
+    diffPoints.push({
+      id: idx,
+      x: z[0] + (Math.random() * 24 - 12),
+      y: z[1] + (Math.random() * 20 - 10),
+      type: idx % 4,
+      found: false
     });
+  });
 
-    // PowerUps
-    powerups.forEach(p => {
-      p.y += 2.6;
-      ctx.fillStyle = p.type === "multi" ? "#69f0ae" : "#40c4ff";
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 11, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#000";
-      ctx.font = "bold 12px Arial";
-      ctx.textAlign = "center";
-      ctx.fillText(p.type === "multi" ? "3x" : "↔", p.x, p.y + 4);
+  drawDiffScenes(cL, cR);
+}
 
-      if (p.y >= canvas.height - 28 && p.x >= paddle.x && p.x <= paddle.x + paddle.w) {
-        p.collected = true;
-        if (p.type === "wide") paddle.w = Math.min(220, paddle.w + 35);
-        if (p.type === "multi" && balls[0]) {
-          const b0 = balls[0];
-          balls.push({ x: b0.x, y: b0.y, dx: -b0.dx, dy: b0.dy, r: 8 });
-          balls.push({ x: b0.x, y: b0.y, dx: b0.dx * 0.7, dy: -Math.abs(b0.dy), r: 8 });
+function drawDiffScenes(cL, cR) {
+  [cL, cR].forEach((c, isRight) => {
+    // Himmel & Meer Hintergrund
+    const sky = c.createLinearGradient(0, 0, 0, 210);
+    sky.addColorStop(0, "#0284c7"); sky.addColorStop(1, "#bae6fd");
+    c.fillStyle = sky; c.fillRect(0, 0, 480, 210);
+
+    c.fillStyle = "#0369a1"; c.fillRect(0, 210, 480, 70);
+    c.fillStyle = "#fde047"; c.fillRect(0, 280, 480, 80); // Strand
+
+    // Insel & Palme links
+    c.fillStyle = "#16a34a"; c.beginPath(); c.arc(70, 220, 45, Math.PI, 0); c.fill();
+    c.strokeStyle = "#78350f"; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(65, 215); c.quadraticCurveTo(55, 160, 75, 130); c.stroke();
+
+    // Piratenschiff in der Mitte
+    c.fillStyle = "#451a03";
+    c.beginPath(); c.moveTo(190, 215); c.lineTo(290, 215); c.lineTo(270, 240); c.lineTo(205, 240); c.closePath(); c.fill();
+    c.fillStyle = "#f8fafc";
+    c.fillRect(225, 150, 32, 55);
+
+    // Schatztruhe am Strand
+    c.fillStyle = "#92400e"; c.fillRect(360, 295, 65, 42);
+    c.strokeStyle = "#facc15"; c.lineWidth = 3; c.strokeRect(360, 295, 65, 42);
+
+    // Zeichne die 10 Detail-Objekte (Links = Original, Rechts = Abgewandelt)
+    diffPoints.forEach(p => {
+      c.save();
+      c.translate(p.x, p.y);
+      if (p.type === 0) {
+        // Fehlendes Objekt im rechten Bild (z.B. Möwe / Seestern)
+        if (!isRight) {
+          c.fillStyle = "#ef4444";
+          c.beginPath(); c.arc(0, 0, 11, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#fef08a"; c.beginPath(); c.arc(0, 0, 4, 0, Math.PI * 2); c.fill();
         }
-      }
-    });
-    powerups = powerups.filter(p => !p.collected && p.y < canvas.height + 20);
-
-    // Bälle bewegen
-    balls.forEach(ball => {
-      ball.x += ball.dx;
-      ball.y += ball.dy;
-
-      if (ball.x - ball.r < 0 || ball.x + ball.r > canvas.width) ball.dx *= -1;
-      if (ball.y - ball.r < 0) ball.dy *= -1;
-
-      if (ball.y + ball.r >= canvas.height - 24 && ball.y - ball.r <= canvas.height - 10 &&
-          ball.x >= paddle.x && ball.x <= paddle.x + paddle.w) {
-        const hitPos = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
-        const speed = Math.hypot(ball.dx, ball.dy);
-        ball.dx = hitPos * speed * 0.95;
-        ball.dy = -Math.sqrt(Math.max(4, speed * speed - ball.dx * ball.dx));
-      }
-
-      bricks.forEach(b => {
-        if (b.hp <= 0) return;
-        if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w &&
-            ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
-          ball.dy *= -1;
-          b.hp--;
-          bScore += 10;
-          updateBreakoutHud();
-          if (b.hp === 0 && Math.random() < 0.22) {
-            powerups.push({ x: b.x + b.w / 2, y: b.y + b.h, type: Math.random() < 0.5 ? "wide" : "multi" });
-          }
+      } else if (p.type === 1) {
+        // Farbwechsel (Gold vs. Türkis)
+        c.fillStyle = isRight ? "#2dd4bf" : "#f59e0b";
+        c.fillRect(-11, -11, 22, 22);
+        c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(-11, -11, 22, 22);
+      } else if (p.type === 2) {
+        // Größen- oder Formwechsel (Kreis vs. Dreieck)
+        c.fillStyle = "#a855f7";
+        if (!isRight) {
+          c.beginPath(); c.arc(0, 0, 12, 0, Math.PI * 2); c.fill();
+        } else {
+          c.beginPath(); c.moveTo(0, -13); c.lineTo(13, 11); c.lineTo(-13, 11); c.closePath(); c.fill();
         }
-      });
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    balls = balls.filter(b => b.y - b.r < canvas.height);
-
-    if (balls.length === 0) {
-      bLives--;
-      updateBreakoutHud();
-      if (bLives <= 0) {
-        awardPoints(bScore);
-        alert(`Game Over! Du hast ${bScore} Punkte für ${player} gesammelt!`);
-        startBreakout(true);
-        return;
       } else {
-        const sp = 4.5 + (bLevel - 1) * 0.4;
-        balls = [{ x: canvas.width / 2, y: canvas.height - 45, dx: sp, dy: -sp, r: 8 }];
+        // Zusätzlicher Edelstein nur rechts
+        if (isRight) {
+          c.fillStyle = "#22c55e";
+          c.beginPath(); c.moveTo(0, -13); c.lineTo(11, 0); c.lineTo(0, 13); c.lineTo(-11, 0); c.closePath(); c.fill();
+        }
       }
-    }
 
-    if (bricks.every(b => b.hp <= 0)) {
-      bLevel++;
-      bScore += 100;
-      awardPoints(100);
-      startBreakout(false);
-      return;
-    }
+      // Markiere gefundene Unterschiede auf beiden Seiten mit grünem Ring
+      if (p.found) {
+        c.strokeStyle = "#22c55e"; c.lineWidth = 4;
+        c.beginPath(); c.arc(0, 0, 20, 0, Math.PI * 2); c.stroke();
+      }
+      c.restore();
+    });
+  });
+}
 
-    requestAnimationFrame(loopBreakout);
+function handleDiffClick(e) {
+  const cvs = e.target;
+  const rect = cvs.getBoundingClientRect();
+  const scaleX = cvs.width / rect.width;
+  const scaleY = cvs.height / rect.height;
+  const clickX = (e.clientX - rect.left) * scaleX;
+  const clickY = (e.clientY - rect.top) * scaleY;
+
+  const hitRadius = currentStage === "kind" ? 34 : (currentStage === "jugend" ? 26 : 21);
+  let hit = diffPoints.find(p => !p.found && Math.hypot(p.x - clickX, p.y - clickY) <= hitRadius);
+
+  if (hit) {
+    hit.found = true;
+    const foundTotal = diffPoints.filter(p => p.found).length;
+    document.getElementById("diffFound").textContent = foundTotal;
+    drawDiffScenes(document.getElementById("diffCanvasLeft").getContext("2d"), document.getElementById("diffCanvasRight").getContext("2d"));
+
+    if (foundTotal === 10) {
+      const lvl = getLevel("diff");
+      const pts = Math.max(60, 180 - diffMistakes * 10);
+      addPlayerPoints(pts);
+      setLevel("diff", lvl + 1);
+      setTimeout(() => {
+        alert(`🎉 Alle 10 Unterschiede in Level ${lvl} entdeckt! +${pts} Punkte!`);
+        initDiffLevel();
+      }, 300);
+    }
+  } else {
+    diffMistakes++;
+    document.getElementById("diffMistakes").textContent = diffMistakes;
+  }
+}
+
+document.getElementById("diffCanvasLeft").addEventListener("click", handleDiffClick);
+document.getElementById("diffCanvasRight").addEventListener("click", handleDiffClick);
+
+function useDiffHint() {
+  const next = diffPoints.find(p => !p.found);
+  if (!next) return;
+  if (boosters.tips <= 0) {
+    alert("Keine Tipps mehr übrig! Hol dir neue im Hauptmenü (Hub) im Punkte-Shop.");
+    return;
+  }
+  boosters.tips--;
+  localStorage.setItem("fm_boosters", JSON.stringify(boosters));
+  updateTopBadges();
+
+  const box = document.getElementById("diffCanvasRight").parentElement;
+  const hint = document.createElement("div");
+  hint.className = "pulse-hint";
+  hint.style.left = (next.x / 480 * 100) + "%";
+  hint.style.top = (next.y / 360 * 100) + "%";
+  box.appendChild(hint);
+  setTimeout(() => hint.remove(), 3000);
+}
+
+// ================= BREAKOUT PRO (LEVEL 1 - 100) =================
+const brkCanvas = document.getElementById("breakoutCanvas");
+const bCtx = brkCanvas.getContext("2d");
+let brkRunning = false;
+let brkAnimId = null;
+let paddle = { x: 340, w: 120, h: 14 };
+let balls = [];
+let bricks = [];
+let powerups = [];
+let brkScore = 0;
+let brkLives = 3;
+
+function setupBreakoutLevel() {
+  const lvl = getLevel("breakout");
+  const baseW = currentStage === "kind" ? 155 : (currentStage === "jugend" ? 120 : 95);
+  paddle.w = boosters.widePad ? baseW + 45 : baseW;
+  paddle.x = (brkCanvas.width - paddle.w) / 2;
+
+  const baseSpeed = (currentStage === "kind" ? 3.6 : (currentStage === "jugend" ? 4.6 : 5.6)) + Math.min(3.5, lvl * 0.05);
+  balls = [{ x: brkCanvas.width / 2, y: 410, dx: baseSpeed * 0.75, dy: -baseSpeed, r: 8 }];
+  powerups = [];
+  bricks = [];
+
+  const rows = Math.min(8, 4 + Math.floor(lvl / 3));
+  const cols = 10;
+  const pad = 6;
+  const bw = (brkCanvas.width - 60 - (cols - 1) * pad) / cols;
+  const bh = 22;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      // Abwechslungsreiche Formationen je nach Level
+      if (lvl % 3 === 2 && (r + c) % 2 === 1 && r > 1) continue;
+      if (lvl % 3 === 0 && (c === 4 || c === 5) && r < rows - 1) continue;
+      const armor = (lvl >= 2 && r === 0) || (lvl >= 5 && r === 1) ? 2 : 1;
+      bricks.push({
+        x: 30 + c * (bw + pad),
+        y: 45 + r * (bh + pad),
+        w: bw, h: bh,
+        hp: armor,
+        color: armor > 1 ? "#ef4444" : `hsl(${(r * 38 + lvl * 20) % 360}, 80%, 55%)`
+      });
+    }
+  }
+  document.getElementById("brkLives").textContent = brkLives;
+  document.getElementById("brkScore").textContent = brkScore;
+}
+
+function drawBreakoutStatic() {
+  setupBreakoutLevel();
+  renderBreakoutFrame();
+}
+
+function startBreakout() {
+  if (brkRunning) return;
+  if (bricks.length === 0 || brkLives <= 0) {
+    brkLives = 3 + (boosters.lives || 0);
+    brkScore = 0;
+    setupBreakoutLevel();
+  }
+  brkRunning = true;
+  loopBreakout();
+}
+
+function activateShieldBooster() {
+  if (boosters.widePad) {
+    paddle.w += 45;
+    alert("🛡️ Breites Pad ist bereits aktiv!");
+  } else {
+    alert("Du hast noch kein Breites Pad im Shop gekauft. Hol es dir auf der Startseite (Hub) für deine Punkte!");
+  }
+}
+
+function renderBreakoutFrame() {
+  bCtx.fillStyle = "#050811";
+  bCtx.fillRect(0, 0, brkCanvas.width, brkCanvas.height);
+
+  // Steine
+  bricks.forEach(b => {
+    if (b.hp <= 0) return;
+    bCtx.fillStyle = b.hp > 1 ? "#ef4444" : b.color;
+    bCtx.beginPath();
+    bCtx.roundRect(b.x, b.y, b.w, b.h, 5);
+    bCtx.fill();
+    if (b.hp > 1) {
+      bCtx.strokeStyle = "#fef08a";
+      bCtx.lineWidth = 2;
+      bCtx.stroke();
+    }
+  });
+
+  // Power-Ups
+  powerups.forEach(p => {
+    bCtx.fillStyle = p.type === "multi" ? "#38bdf8" : "#22c55e";
+    bCtx.beginPath(); bCtx.arc(p.x, p.y, 11, 0, Math.PI * 2); bCtx.fill();
+    bCtx.fillStyle = "#000"; bCtx.font = "bold 11px sans-serif"; bCtx.textAlign = "center";
+    bCtx.fillText(p.type === "multi" ? "3X" : "W", p.x, p.y + 4);
+  });
+
+  // Pad
+  const pGrad = bCtx.createLinearGradient(paddle.x, 0, paddle.x + paddle.w, 0);
+  pGrad.addColorStop(0, "#38bdf8"); pGrad.addColorStop(1, "#f59e0b");
+  bCtx.fillStyle = pGrad;
+  bCtx.beginPath(); bCtx.roundRect(paddle.x, brkCanvas.height - 26, paddle.w, paddle.h, 7); bCtx.fill();
+
+  // Bälle
+  balls.forEach(ball => {
+    bCtx.fillStyle = "#ffffff";
+    bCtx.beginPath(); bCtx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); bCtx.fill();
+  });
+}
+
+function loopBreakout() {
+  if (!brkRunning) return;
+
+  // Powerups bewegen
+  for (let i = powerups.length - 1; i >= 0; i--) {
+    let p = powerups[i];
+    p.y += 2.8;
+    if (p.y >= brkCanvas.height - 26 && p.x >= paddle.x && p.x <= paddle.x + paddle.w) {
+      if (p.type === "wide") paddle.w = Math.min(240, paddle.w + 35);
+      if (p.type === "multi" && balls.length > 0) {
+        let base = balls[0];
+        balls.push({ x: base.x, y: base.y, dx: -base.dx, dy: base.dy, r: 8 });
+        balls.push({ x: base.x, y: base.y, dx: base.dx * 0.6, dy: -Math.abs(base.dy), r: 8 });
+      }
+      powerups.splice(i, 1);
+    } else if (p.y > brkCanvas.height) {
+      powerups.splice(i, 1);
+    }
   }
 
-  loadStoredPhoto();
-  initWimmel();
+  // Bälle bewegen
+  for (let i = balls.length - 1; i >= 0; i--) {
+    let b = balls[i];
+    b.x += b.dx;
+    b.y += b.dy;
+
+    if (b.x - b.r < 0 || b.x + b.r > brkCanvas.width) b.dx *= -1;
+    if (b.y - b.r < 0) b.dy *= -1;
+
+    // Pad Kollision
+    if (b.y + b.r >= brkCanvas.height - 26 && b.y - b.r <= brkCanvas.height - 12 &&
+        b.x >= paddle.x && b.x <= paddle.x + paddle.w && b.dy > 0) {
+      let hitPos = (b.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+      let speed = Math.hypot(b.dx, b.dy);
+      b.dx = hitPos * speed * 0.85;
+      b.dy = -Math.sqrt(Math.max(4, speed * speed - b.dx * b.dx));
+    }
+
+    // Stein Kollision
+    for (let br of bricks) {
+      if (br.hp <= 0) continue;
+      if (b.x + b.r > br.x && b.x - b.r < br.x + br.w && b.y + b.r > br.y && b.y - b.r < br.y + br.h) {
+        br.hp--;
+        b.dy *= -1;
+        brkScore += 15;
+        document.getElementById("brkScore").textContent = brkScore;
+        if (br.hp === 0 && Math.random() < 0.22) {
+          powerups.push({ x: br.x + br.w / 2, y: br.y, type: Math.random() < 0.5 ? "wide" : "multi" });
+        }
+        break;
+      }
+    }
+
+    if (b.y - b.r > brkCanvas.height) {
+      balls.splice(i, 1);
+    }
+  }
+
+  if (balls.length === 0) {
+    brkLives--;
+    document.getElementById("brkLives").textContent = brkLives;
+    if (brkLives <= 0) {
+      brkRunning = false;
+      addPlayerPoints(Math.floor(brkScore / 2));
+      alert(`💥 Game Over! Du hast ${Math.floor(brkScore / 2)} Punkte für ${activePlayer} gesichert!`);
+      renderBreakoutFrame();
+      return;
+    } else {
+      balls = [{ x: paddle.x + paddle.w / 2, y: 400, dx: 3.5, dy: -4.2, r: 8 }];
+    }
+  }
+
+  if (bricks.every(br => br.hp <= 0)) {
+    brkRunning = false;
+    const lvl = getLevel("breakout");
+    addPlayerPoints(120);
+    setLevel("breakout", lvl + 1);
+    alert(`🏆 Breakout Level ${lvl} geräumt! +120 Punkte! Weiter zu Level ${getLevel("breakout")}!`);
+    setupBreakoutLevel();
+    renderBreakoutFrame();
+    return;
+  }
+
+  renderBreakoutFrame();
+  brkAnimId = requestAnimationFrame(loopBreakout);
+}
+
+// Steuerung Maus, Touch & Tastatur
+function movePaddleClient(clientX) {
+  const rect = brkCanvas.getBoundingClientRect();
+  const scaleX = brkCanvas.width / rect.width;
+  const targetX = (clientX - rect.left) * scaleX - paddle.w / 2;
+  paddle.x = Math.max(0, Math.min(brkCanvas.width - paddle.w, targetX));
+}
+brkCanvas.addEventListener("mousemove", e => movePaddleClient(e.clientX));
+brkCanvas.addEventListener("touchmove", e => {
+  e.preventDefault();
+  if (e.touches[0]) movePaddleClient(e.touches[0].clientX);
+}, { passive: false });
+
+window.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") paddle.x = Math.max(0, paddle.x - 36);
+  if (e.key === "ArrowRight") paddle.x = Math.min(brkCanvas.width - paddle.w, paddle.x + 36);
+});
+
+// Init beim Laden
+updateTopBadges();
+initWimmelLevel();
 </script>
 </body>
 </html>
