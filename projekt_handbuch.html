@@ -1,50 +1,204 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Projekthandbuch & Roadmap v0.5 Beta</title>
-<style>
-body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#0f172a,#1e293b);color:#f8fafc;padding:16px}
-.box{max-width:900px;margin:0 auto;background:rgba(30,41,59,.94);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:12px;margin-bottom:16px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.tab{flex:1;min-width:150px;padding:10px;border:none;border-radius:10px;background:#0f172a;color:#fff;font-weight:700;cursor:pointer}
-.tab.active{background:#38bdf8;color:#0f172a}
-.panel{display:none}.panel.active{display:block}
-.card{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:12px}
-h3{margin:0 0 8px 0;color:#fbbf24}
-p,li{color:#cbd5e1;line-height:1.5;font-size:.95rem}
-.btn{padding:8px 14px;border-radius:8px;background:#334155;color:#fff;text-decoration:none;font-weight:700}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projekthandbuch v0.6 – Müllers Spielewelt</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --gold: #fbbf24; --green: #22c55e; --text: #f8fafc; --muted: #cbd5e1; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: linear-gradient(135deg, #0f172a, #1e293b); color: var(--text); padding: 16px; min-height: 100vh; }
+    .container { max-width: 980px; margin: 0 auto; background: rgba(30, 41, 59, 0.94); border-radius: 18px; padding: 20px; box-shadow: 0 12px 35px rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.1); }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 14px; margin-bottom: 18px; }
+    .btn-back { background: #334155; color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .tab-btn { flex: 1; min-width: 180px; padding: 12px 16px; border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; background: #0f172a; color: var(--text); font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.2s; }
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .hub-block { background: rgba(15,23,42,0.8); border-radius: 14px; padding: 16px; margin-bottom: 16px; border-left: 4px solid var(--accent); }
+    .hub-block h3 { margin-top: 0; color: var(--gold); }
+    .game-item { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .game-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .tag { display: inline-block; background: rgba(56,189,248,0.18); color: var(--accent); padding: 2px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; margin-left: 6px; }
+    ul { margin: 6px 0 0 18px; color: var(--muted); line-height: 1.5; }
+    .road-card { background: rgba(15,23,42,0.85); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #334155; }
+    .road-badge { background: var(--green); color: #0f172a; font-weight: 800; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem; margin-right: 8px; }
+  </style>
 </head>
 <body>
-<div class="box">
-  <div class="top">
-    <div><strong style="font-size:1.2rem">📖 Müllers Spielewelt – Handbuch</strong> <span style="background:#38bdf8;color:#0f172a;padding:2px 8px;border-radius:999px;font-weight:800;font-size:.8rem">v0.5 Beta</span></div>
-    <a href="index.html" class="btn">⬅️ Zur Startseite</a>
+<div class="container">
+  <div class="header">
+    <div>
+      <a href="index.html" class="btn-back">⬅️ Zurück zur Startseite</a>
+      <strong style="font-size:1.3rem; margin-left:10px;">📖 Projekthandbuch <span style="background:var(--gold); color:#0f172a; padding:2px 8px; border-radius:999px; font-size:0.8rem;">v0.6 Beta</span></strong>
+    </div>
+    <span style="color:var(--muted); font-size:0.9rem;">5-Hub-Architektur • 13 Spiele • Firebase Live-Sync</span>
   </div>
+
   <div class="tabs">
-    <button class="tab active" onclick="show(0,this)">📖 Regelwerk</button>
-    <button class="tab" onclick="show(1,this)">✅ Aktuelle Features</button>
-    <button class="tab" onclick="show(2,this)">🗺️ Roadmap & Godot</button>
+    <button class="tab-btn active" onclick="showTab('regeln', this)">📜 1. Vollständiges Regelwerk</button>
+    <button class="tab-btn" onclick="showTab('features', this)">✅ 2. Aktuelle Features (v0.6)</button>
+    <button class="tab-btn" onclick="showTab('roadmap', this)">🗺️ 3. Roadmap & Godot 4</button>
   </div>
-  <div class="panel active" id="p0">
-    <div class="card"><h3>🔐 Gast-Modus, Geräte-PIN & Punkte</h3><p>Jeder kann sofort als Gast frei spielen. Wer mit seiner persönlichen Geräte-PIN angemeldet ist, sammelt Punkte für die Familien-Rangliste und Shop-Münzen für Booster.</p></div>
-    <div class="card"><h3>📚 Wort-Arena</h3><ul><li><b>Rette den Wichtel:</b> Beantworte die Frage und errate das Wort, bevor der Wichtel bei Fehler 8 im Geschenkkarton verschwindet.</li><li><b>Schwedenrätsel:</b> Löse die Begriffe – die goldenen Felder ergeben das Lösungswort.</li><li><b>Suchsel:</b> Finde alle versteckten Begriffe aus dem gewählten Thema.</li><li><b>Stadt-Land-Fluss:</b> Solo gegen die Uhr oder per 4-stelligem Live-Raumcode gegeneinander.</li></ul></div>
-    <div class="card"><h3>⚔️ Taktik-Duell</h3><ul><li><b>Schiffe versenken:</b> Versenke die gegnerische Flotte im 10x10-Raster (Solo oder 2-Spieler).</li><li><b>Vier Gewinnt:</b> Bringe 4 Chips in eine Reihe.</li><li><b>Kniffel:</b> 5 Würfel, bis zu 3 Würfe pro Zug, 63er-Bonus im oberen Block.</li><li><b>Sudoku Pro:</b> Jede Zahl 1–9 einmal pro Zeile, Spalte und 3x3-Block.</li></ul></div>
-    <div class="card"><h3>🕹️ Arcade & Abenteuer</h3><ul><li><b>Karibik-Wimmelbild:</b> Finde alle versteckten Schätze – optional mit eigenem lokalen Handy-Foto.</li><li><b>10 Unterschiede:</b> Finde alle 10 Abweichungen zwischen den beiden Bildern.</li><li><b>Breakout Pro:</b> Zerstöre alle Blöcke mit Ball, Pad und Power-Ups bis Level 100.</li></ul></div>
+
+  <!-- REITER 1: REGELWERK -->
+  <div id="tab-regeln" class="panel active">
+    <div class="hub-block">
+      <h3>⚙️ System, Profile, Rangliste & Punkte-Shop</h3>
+      <ul>
+        <li><strong>Gast-Modus vs. Geräte-PIN:</strong> Als Gast kannst du sofort testen, deine Punkte werden aber nicht in die Online-Rangliste eingetragen. Mit deiner persönlichen 4-stelligen Geräte-PIN sicherst du deinen Namen dauerhaft in der Familien-Cloud.</li>
+        <li><strong>Altersstufen:</strong> <em>Kindesalter</em>, <em>Jugendalter</em> und <em>Erwachsenenalter</em> passen Rätselschwierigkeit, Gittergrößen, KI-Stärke und Timer automatisch an.</li>
+        <li><strong>Globale Punkte vs. Shop-Münzen:</strong> Deine <em>Globalen Punkte</em> bestimmen deinen Ranglistenplatz und sinken niemals. Deine <em>Shop-Münzen</em> kannst du im Punkte-Shop gegen Tipps, Extra-Leben, Breites Pad, Fehler-Schild, Magnet-Pad oder Doppelte Punkte eintauschen.</li>
+      </ul>
+    </div>
+
+    <div class="hub-block">
+      <h3>📚 Hub 1: Wort & Wissen (<code>wort_arena.html</code>)</h3>
+      <div class="game-item">
+        <strong>🎅 Rette den Wichtel</strong> <span class="tag">Rätsel</span>
+        <ul>
+          <li>Löse die Wissensfrage Buchstabe für Buchstabe. Nach <strong>8 Fehlern</strong> erreicht der Wichtel das Geschenk, verschwindet darin und der Deckel klappt zu.</li>
+        </ul>
+      </div>
+      <div class="game-item">
+        <strong>📝 Schwedenrätsel</strong> <span class="tag">Wortgitter</span>
+        <ul>
+          <li>Fülle alle waagerechten Begriffe aus – die gelb markierten Felder ergeben von oben nach unten das gesuchte Lösungswort.</li>
+        </ul>
+      </div>
+      <div class="game-item">
+        <strong>🔎 Mehrthemen-Suchsel</strong> <span class="tag">Wortsuche</span>
+        <ul>
+          <li>Wähle ein Thema und markiere alle versteckten Wörter (6 / 9 / 12 Begriffe je nach Altersstufe). Jedes gefundene Wort erhält seine eigene Farbe.</li>
+        </ul>
+      </div>
+      <div class="game-item">
+        <strong>🌍 Stadt – Land – Fluss (2 / 4 / 8 Spieler Live)</strong> <span class="tag">Multiplayer-Raumcode</span>
+        <ul>
+          <li>Alphabet ohne Q, X, Y (<code>ABCDEFGHIJKLMNOPRSTUVWZ</code>). Timer: <strong>Kindesalter 300s (5 Min.)</strong>, <strong>Jugendalter 150s (2,5 Min.)</strong>, <strong>Erwachsenenalter 120s (2 Min.)</strong>.</li>
+          <li><strong>2-, 4- oder 8-Spieler-Raum:</strong> Der Host kann die Runde auch mit freien Plätzen jederzeit starten. Sobald jemand auf <strong>STOPP!</strong> drückt, stoppt die Runde für alle gleichzeitig.</li>
+          <li><strong>Offizielle Punktewertung:</strong> <strong>20 Punkte</strong> (als Einziger ein gültiges Wort in dieser Kategorie), <strong>10 Punkte</strong> (unterschiedliches gültiges Wort), <strong>5 Punkte</strong> (gleiches Wort wie ein Mitspieler), <strong>0 Punkte</strong> (leer oder falscher Anfangsbuchstabe).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="hub-block">
+      <h3>🎲 Hub 2: Brett, Karten & Würfel (<code>taktik_duell.html</code>)</h3>
+      <div class="game-item">
+        <strong>🚢 Schiffe versenken</strong> <span class="tag">Taktik</span> <span class="tag">Solo & 2-Spieler</span>
+        <ul>
+          <li><strong>1-Feld-Abstandsregel:</strong> Schiffe dürfen einander weder waagerecht, senkrecht noch diagonal berühren.</li>
+          <li><strong>Treffer = Nachschuss:</strong> Wer ein gegnerisches Schiffsteil trifft, darf sofort noch einmal feuern. Ist ein Schiff komplett versenkt, werden alle umliegenden Wasserfelder automatisch markiert.</li>
+        </ul>
+      </div>
+      <div class="game-item">
+        <strong>🎲 Kniffel</strong> <span class="tag">Würfel</span> <span class="tag">13 Felder</span>
+        <ul>
+          <li>Bis zu 3 Würfe pro Zug. Erreichst du im oberen Bereich (Einser bis Sechser) mindestens <strong>63 Punkte</strong>, gibt es den <strong>+35-Punkte-Bonus</strong>.</li>
+          <li><strong>Mehr-Kniffel-Bonus & Joker-Regel:</strong> Jeder weitere Kniffel nach dem ersten gewerteten Kniffel bringt <strong>+100 Zusatzpunkte</strong>; ist das passende obere Zahlenfeld bereits voll, darf der Kniffel als Joker in <em>Full House (25)</em>, <em>Kleine Straße (30)</em> oder <em>Große Straße (40)</em> eingetragen werden.</li>
+        </ul>
+      </div>
+      <div class="game-item">
+        <strong>🔴 Vier Gewinnt</strong> <span class="tag">Brett</span> <span class="tag">Solo & 2-Spieler</span>
+        <ul>
+          <li>Wirf abwechselnd Steine in die 7 Spalten – wer zuerst 4 Steine waagerecht, senkrecht oder diagonal verbindet, gewinnt.</li>
+        </ul>
+      </div>
+      <div class="game-item">
+        <strong>🧠 Memory XXL</strong> <span class="tag">Karten</span> <span class="tag">Solo & 2-Spieler</span>
+        <ul>
+          <li>Kartenanzahl nach Altersstufe: <strong>12 / 20 / 36 Karten</strong>. Wer ein passendes Paar aufdeckt, darf sofort einen weiteren Zug machen.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="hub-block">
+      <h3>🧩 Hub 3: Logik & Kombinatorik (<code>logik_puzzle.html</code>)</h3>
+      <div class="game-item">
+        <strong>🔢 Sudoku Pro</strong> <span class="tag">Level 1–100</span>
+        <ul>
+          <li>Fülle das 9×9-Gitter mit den Zahlen 1–9 (jede Zahl einmal pro Zeile, Spalte und 3×3-Block). Mit dem <strong>Bleistift-Notizmodus</strong> trägst du Kandidaten ein; nach <strong>3 Fehlern</strong> endet die Runde (außer dein Shop-Fehler-Schild fängt einen Patzer ab).</li>
+        </ul>
+      </div>
+      <div class="game-item">
+        <strong>💎 3-Gewinnt / Farb-Gewinnt</strong> <span class="tag">Match-3</span> <span class="tag">Level 1–100</span>
+        <ul>
+          <li>Tausche benachbarte Edelsteine, um Reihen aus 3 oder mehr gleichen Steinen zu bilden. <strong>4 gleiche</strong> erzeugen einen Linien-Blitz, <strong>5 gleiche</strong> eine Farbbombe. Erreiche das Punktziel innerhalb des Züge-Limits.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="hub-block">
+      <h3>🕹️ Hub 4: Arcade & Reaktion (<code>arcade_action.html</code>)</h3>
+      <div class="game-item">
+        <strong>🧱 Breakout Pro</strong> <span class="tag">Level 1–100</span>
+        <ul>
+          <li>Zerstöre alle Steine (Normal = 1 Treffer, Silber = 2 Treffer, Gold = 3 Treffer) und fange fallende Power-Up-Kapseln (<strong>Breites Pad</strong>, <strong>Multiball</strong>, <strong>Laser</strong>) auf.</li>
+        </ul>
+      </div>
+      <div class="game-item">
+        <strong>🫧 Bubble Shooter</strong> <span class="tag">Level 1–100</span>
+        <ul>
+          <li>Schieße bunte Blasen an die Decke (inklusive Banden-Abpraller über die Seitenwände). Ab 3 gleichen Farben platzen sie, und abgetrennte Blasen darunter stürzen als Bonus-Kombo ab.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="hub-block">
+      <h3>🔍 Hub 5: Wimmelbild & Detektiv (<code>wimmelbild_detektiv.html</code>)</h3>
+      <div class="game-item">
+        <strong>🏴‍☠️ Karibik-Wimmelbild + Privater Foto-Tresor</strong> <span class="tag">Wimmelbild</span>
+        <ul>
+          <li>Finde alle gesuchten Gegenstände mit maximal <strong>5 Fehlklicks</strong>. Über den lokalen <code>IndexedDB</code>-Foto-Tresor kannst du eigene Handy-Fotos privat auf deinem Gerät als Suchbild speichern.</li>
+        </ul>
+      </div>
+      <div class="game-item">
+        <strong>🔎 10 Unterschiede finden</strong> <span class="tag">Fehlersuche</span>
+        <ul>
+          <li>Vergleiche Original und Fälschung und tippe alle 10 Abweichungen an (mit Shop-Lupe als Hilfe).</li>
+        </ul>
+      </div>
+    </div>
   </div>
-  <div class="panel" id="p1">
-    <div class="card"><h3>✅ Fertig in v0.5 Beta</h3><ul><li>11 spielbare Games in 3 Themenwelten</li><li>Altersstufen-System (Kindes-, Jugend-, Erwachsenenalter)</li><li>Level-Fortschritt bis Level 100 pro Spiel</li><li>SHA-256-verschlüsselte Geräte-PIN & 12h-Session</li><li>Lokaler Handy-Foto-Tresor (IndexedDB) ohne Cloud-Upload</li><li>Punkte-Shop mit 6 Boostern & Emoji-Rangliste</li><li>Live-2-Spieler-Raumcode (PeerJS) in Stadt-Land-Fluss</li></ul></div>
+
+  <!-- REITER 2: AKTUELLE FEATURES -->
+  <div id="tab-features" class="panel">
+    <div class="hub-block">
+      <h3>✅ Was in Version v0.6 Beta bereits aktiv läuft</h3>
+      <ul>
+        <li><strong>5-Hub-Katalogarchitektur:</strong> Saubere Trennung in <em>Wort & Wissen</em>, <em>Brett, Karten & Würfel</em>, <em>Logik & Kombinatorik</em>, <em>Arcade & Reaktion</em> und <em>Wimmelbild & Detektiv</em> inklusive Filter-Tags.</li>
+        <li><strong>Firebase Realtime Cloud-Sync:</strong> Geräteübergreifende Live-Rangliste inklusive Emoji-Reaktionen, flexiblem Bereichspunkte-Speicher (<code>bereiche.*</code>) und 2/4/8-Spieler-Lobby für Stadt-Land-Fluss.</li>
+        <li><strong>13 voll spielbare Spiele mit echten Regeln:</strong> Offizielle Wertungen für Kniffel (inkl. Mehr-Kniffel & Joker), Schiffe versenken (1-Feld-Abstand & Nachschuss), Sudoku (Notizmodus & 3-Fehler-Limit), Breakout (Mehr-Treffer-Steine & Power-Ups), Bubble Shooter, 3-Gewinnt, Memory XXL, Vier Gewinnt, Wichtel, Schwedenrätsel, Suchsel, Karibik-Wimmelbild und 10 Unterschiede.</li>
+        <li><strong>6-teiliger Punkte-Shop & Privater Foto-Tresor:</strong> Shop-Booster greifen spielübergreifend; eigene Wimmelbild-Fotos bleiben über <code>IndexedDB</code> strikt privat auf dem eigenen Gerät.</li>
+      </ul>
+    </div>
   </div>
-  <div class="panel" id="p2">
-    <div class="card"><h3>🚀 Kurzfristig (v0.6 – v0.8)</h3><ul><li>Live-2-Spieler-Raumcode auch für Kniffel & Schiffe versenken</li><li>Optionale Cloud-Rangliste (Firebase) über mehrere Handys hinweg</li><li>Weitere Rätsel-Sets und eigene Bilder für 10 Unterschiede</li></ul></div>
-    <div class="card"><h3>🎮 Großes Release (v1.0 Godot-4-Upgrade)</h3><ul><li>Portierung des Karibik-Wimmelbilds in die Godot 4 Game Engine</li><li>Handgezeichnete G5-Szenen, flüssige Partikel-Animationen & Soundeffekte</li><li>Export als eigenständige Android- & Windows-App</li></ul></div>
+
+  <!-- REITER 3: ROADMAP -->
+  <div id="tab-roadmap" class="panel">
+    <div class="road-card">
+      <span class="road-badge">v0.7 Geplant</span> <strong>Live-2-Spieler-Raumcode für Taktik & Brettspiele</strong>
+      <p style="margin:6px 0 0; color:var(--muted);">Übertragung des 4-stelligen Firebase-Raumcodes auf <strong>Schiffe versenken</strong> (echter Nebel des Krieges auf zwei Handys), <strong>Kniffel</strong> und <strong>Memory XXL</strong>.</p>
+    </div>
+    <div class="road-card">
+      <span class="road-badge">v0.8 Geplant</span> <strong>Weitere Klassiker im 5-Hub-System</strong>
+      <p style="margin:6px 0 0; color:var(--muted);">Erweiterung um <strong>Minesweeper</strong> & <strong>2048</strong> (in Logik & Kombinatorik) sowie <strong>Solitär</strong> (in Brett, Karten & Würfel).</p>
+    </div>
+    <div class="road-card" style="border-color:var(--gold);">
+      <span class="road-badge" style="background:var(--gold);">v1.0 Release</span> <strong>Godot-4-Upgrade & Native App</strong>
+      <p style="margin:6px 0 0; color:var(--muted);">Migration des Karibik-Wimmelbilds und der Arcade-Klassiker in die <strong>Godot 4 Game Engine</strong> mit handgezeichneten G5-Szenen, Partikel-Effekten, Soundkulisse und APK/PC-Export.</p>
+    </div>
   </div>
 </div>
+
 <script>
-function show(i,btn){document.querySelectorAll('.panel').forEach((p,idx)=>p.classList.toggle('active',idx===i));document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+  function showTab(id, btn) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + id).classList.add("active");
+    btn.classList.add("active");
+  }
 </script>
 </body>
 </html>

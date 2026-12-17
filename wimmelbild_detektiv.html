@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wimmelbild & Detektiv v0.6 – Müllers Spielewelt</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #0f172a, #1e293b);
+      --card: rgba(30, 41, 59, 0.94);
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); padding: 14px; background-size: cover; background-position: center; background-attachment: fixed; }
+    .container { max-width: 1040px; margin: 0 auto; background: var(--card); border-radius: 18px; padding: 18px; box-shadow: 0 12px 35px rgba(0,0,0,0.45); backdrop-filter: blur(8px); }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px; margin-bottom: 12px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.88rem; }
+    .badge { background: rgba(15,23,42,0.85); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.35); font-weight: 600; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+    .filter-chip { padding: 5px 11px; border-radius: 999px; border: 1px solid #475569; background: rgba(15,23,42,0.7); color: #cbd5e1; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
+    .filter-chip.active { background: var(--gold); color: #0f172a; border-color: var(--gold); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { flex: 1; min-width: 190px; padding: 11px 14px; border: none; border-radius: 12px; background: rgba(15,23,42,0.85); color: var(--text); font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); }
+    .tab-btn.active { background: var(--accent); color: #0f172a; }
+    .tag-pill { font-size: 0.7rem; background: rgba(255,255,255,0.18); padding: 2px 7px; border-radius: 6px; margin-left: 6px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .btn { padding: 9px 15px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; background: var(--accent); color: #0f172a; margin: 4px 2px; }
+    .btn-gold { background: var(--gold); color: #0f172a; }
+    .btn-green { background: var(--green); color: #0f172a; }
+    .btn-dark { background: #334155; color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .scene-wrap { position: relative; width: 100%; max-width: 860px; margin: 12px auto; border-radius: 14px; overflow: hidden; border: 2px solid #475569; background: #0b132b; cursor: crosshair; user-select: none; }
+    .scene-wrap img, .scene-wrap svg { display: block; width: 100%; height: auto; }
+    .hit-ring { position: absolute; border: 3px solid #22c55e; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; box-shadow: 0 0 12px #22c55e; animation: popIn 0.25s ease-out; }
+    .miss-mark { position: absolute; color: #ef4444; font-weight: 900; font-size: 1.4rem; transform: translate(-50%, -50%); pointer-events: none; text-shadow: 0 0 6px #000; }
+    .hint-pulse { position: absolute; border: 3px dashed #fbbf24; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; animation: pulseHint 1s infinite; }
+    @keyframes popIn { from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+    @keyframes pulseHint { 0%, 100% { transform: translate(-50%, -50%) scale(0.9); } 50% { transform: translate(-50%, -50%) scale(1.25); } }
+    .item-checklist { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
+    .item-pill { padding: 6px 12px; border-radius: 10px; background: #0f172a; border: 1px solid #475569; font-weight: 700; font-size: 0.9rem; }
+    .item-pill.found { background: rgba(34,197,94,0.22); border-color: var(--green); color: #86efac; text-decoration: line-through; }
+    .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px auto; max-width: 920px; }
+    @media (max-width: 720px) { .diff-grid { grid-template-columns: 1fr; } }
+    .diff-box { position: relative; border-radius: 12px; overflow: hidden; border: 2px solid #475569; background: #0f172a; cursor: crosshair; }
+    .vault-bar { background: rgba(15,23,42,0.8); padding: 12px; border-radius: 12px; border: 1px solid #334155; margin-top: 12px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div>
+      <button class="btn btn-dark" onclick="goHome()">⬅️ Startseite</button>
+      <strong style="font-size:1.18rem; margin-left:8px;">🔍 Wimmelbild & Detektiv <span style="font-size:0.75rem; background:#fbbf24; color:#0f172a; padding:2px 8px; border-radius:999px;">v0.6 Hub</span></strong>
+    </div>
+    <div class="stats">
+      <span class="badge" id="uiPlayer">👤 Gast</span>
+      <span class="badge" id="uiStufe">🎚️ Jugendalter</span>
+      <span class="badge" id="uiAreaPts">🔍 Wimmelbild: 0</span>
+      <span class="badge" id="uiGlobalPts">🏆 Global: 0</span>
+      <span class="badge" id="uiTips">💡 Tipps: 0</span>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <span style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Filter:</span>
+    <button class="filter-chip active" onclick="filterGames('all', this)">Alle Spiele (2)</button>
+    <button class="filter-chip" onclick="filterGames('wimmel', this)">Wimmelbild & Foto-Tresor</button>
+    <button class="filter-chip" onclick="filterGames('detektiv', this)">Fehlersuche & Auge</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-cat="wimmel" onclick="switchTab('wimmel', this)">🏴‍☠️ Karibik-Wimmelbild <span class="tag-pill">Schatzsuche</span></button>
+    <button class="tab-btn" data-cat="detektiv" onclick="switchTab('diff', this)">🔎 10 Unterschiede finden <span class="tag-pill">Detektiv</span></button>
+  </div>
+
+  <!-- TAB 1: KARIBIK-WIMMELBILD + PRIVATER FOTO-TRESOR -->
+  <div id="tab-wimmel" class="panel active">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h3 style="margin:0;">🏴‍☠️ Kapitänskajüte & Privater Foto-Tresor</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <span class="badge" id="wimErrors">⚠️ Fehlklicks: 0 / 5</span>
+        <span class="badge" id="wimProgress">Gefunden: 0 / 0</span>
+      </div>
+    </div>
+
+    <div style="margin:8px 0; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+      <button class="btn btn-gold" onclick="useWimmelHint()">💡 Shop-Lupe einsetzen</button>
+      <button class="btn btn-dark" onclick="resetKaribikScene()">🏝️ Standard-Karibikszene laden</button>
+      <label class="btn" style="display:inline-block;">
+        📷 Eigenes Foto laden
+        <input type="file" id="customPhotoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+      </label>
+      <button class="btn btn-green" id="toggleEditHotspotsBtn" style="display:none;" onclick="toggleCustomHotspotMode()">🎯 Verstecke markieren (Aus)</button>
+    </div>
+
+    <div id="wimChecklist" class="item-checklist"></div>
+
+    <div class="scene-wrap" id="wimSceneWrap" onclick="handleSceneClick(event)">
+      <img id="wimMainImg" src="kapitaenskajuete_wimmelbild.png" alt="Karibik Wimmelbild" onerror="renderFallbackSvgScene()" />
+      <div id="wimFallbackBox" style="display:none;"></div>
+      <div id="wimOverlayLayer"></div>
+    </div>
+
+    <div class="vault-bar">
+      <strong>🔒 Privater Familien-Foto-Tresor (nur lokal in diesem Browser via IndexedDB):</strong>
+      <span style="font-size:0.84rem; color:#cbd5e1; display:block; margin-top:2px;">Eigene Handy-Fotos werden niemals hochgeladen, sondern bleiben privat auf deinem Gerät gespeichert.</span>
+      <div id="vaultList" style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 10 UNTERSCHIEDE FINDEN -->
+  <div id="tab-diff" class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h3 style="margin:0;">🔎 10 Unterschiede finden – Tatort-Vergleich</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <span class="badge" id="diffSceneBadge">Szene 1 / 5</span>
+        <span class="badge" id="diffErrors">⚠️ Fehlklicks: 0 / 5</span>
+        <span class="badge" id="diffProgress">Unterschiede: 0 / 10</span>
+      </div>
+    </div>
+    <p style="font-size:0.88rem; color:#cbd5e1; margin:6px 0;">Vergleiche das Originalbild (links) mit der Fälschung (rechts) und klicke alle <strong>10 Abweichungen</strong> direkt im rechten Bild an!</p>
+    <div style="margin-bottom:8px;">
+      <button class="btn btn-gold" onclick="useDiffHint()">💡 Shop-Tipp (Unterschied zeigen)</button>
+      <button class="btn btn-dark" onclick="nextDiffScene()">⏭️ Nächste Szene</button>
+    </div>
+
+    <div class="diff-grid">
+      <div class="diff-box">
+        <div style="background:#1e293b; padding:5px 10px; font-size:0.8rem; font-weight:700; color:#94a3b8;">🖼️ ORIGINAL</div>
+        <svg id="diffSvgLeft" viewBox="0 0 400 280" style="width:100%; display:block;"></svg>
+      </div>
+      <div class="diff-box" id="diffRightBox" onclick="handleDiffClick(event)">
+        <div style="background:#1e293b; padding:5px 10px; font-size:0.8rem; font-weight:700; color:#fbbf24;">🔍 FÄLSCHUNG (Hier klicken!)</div>
+        <svg id="diffSvgRight" viewBox="0 0 400 280" style="width:100%; display:block;"></svg>
+        <div id="diffOverlayLayer"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FIREBASE_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
+  const params = new URLSearchParams(window.location.search);
+  let player = params.get("player") || localStorage.getItem("msw_active_user") || "Gast";
+  let stufe = params.get("stufe") || localStorage.getItem("msw_active_level") || "jugend";
+  if (player !== "Gast") localStorage.setItem("msw_active_user", player);
+  localStorage.setItem("msw_active_level", stufe);
+
+  function applyTheme() {
+    const bgPhoto = localStorage.getItem("msw_bg_photo");
+    const theme = localStorage.getItem("msw_theme") || "default";
+    if (bgPhoto) { document.body.style.backgroundImage = `url(${bgPhoto})`; return; }
+    const themes = {
+      default: "linear-gradient(135deg, #0f172a, #1e293b)",
+      ocean: "linear-gradient(135deg, #082f49, #0f766e)",
+      forest: "linear-gradient(135deg, #052e16, #14532d)",
+      volcano: "linear-gradient(135deg, #450a0a, #78350f)"
+    };
+    document.body.style.background = themes[theme] || themes.default;
+  }
+  applyTheme();
+
+  function getCleanScores() {
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem("msw_global_scores") || "{}"); } catch(e) { raw = {}; }
+    for (let k in raw) {
+      if (typeof raw[k] === "number") raw[k] = { points: raw[k], wort: 0, taktik: 0, arcade: 0, bereiche: {}, emojis: {} };
+      if (!raw[k] || typeof raw[k] !== "object") raw[k] = { points: 0, wort: 0, taktik: 0, arcade: 0, bereiche: {}, emojis: {} };
+      raw[k].points = Number(raw[k].points) || 0;
+      raw[k].arcade = Number(raw[k].arcade) || 0;
+      if (!raw[k].bereiche) raw[k].bereiche = {};
+      raw[k].bereiche.wimmelbild = Number(raw[k].bereiche.wimmelbild) || 0;
+    }
+    return raw;
+  }
+
+  async function addPoints(pts) {
+    let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"coins":0,"tips":2,"lives":1,"dbl":0}');
+    if ((wallet.dbl || 0) > 0) { pts *= 2; wallet.dbl--; }
+    wallet.coins = (Number(wallet.coins) || 0) + pts;
+    localStorage.setItem("msw_wallet", JSON.stringify(wallet));
+
+    if (player && player !== "Gast") {
+      let scores = getCleanScores();
+      if (!scores[player]) scores[player] = { points: 0, wort: 0, taktik: 0, arcade: 0, bereiche: { wimmelbild: 0 }, emojis: {} };
+      scores[player].points += pts;
+      scores[player].arcade += pts;
+      scores[player].bereiche.wimmelbild = (scores[player].bereiche.wimmelbild || 0) + pts;
+      localStorage.setItem("msw_global_scores", JSON.stringify(scores));
+      try {
+        await fetch(`${FIREBASE_URL}/rangliste/${encodeURIComponent(player)}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(scores[player])
+        });
+      } catch (e) {}
+    }
+    updateHeader();
+  }
+
+  function updateHeader() {
+    const stufeMap = { kind: "Kindesalter", jugend: "Jugendalter", erwachsen: "Erwachsenenalter" };
+    document.getElementById("uiPlayer").textContent = "👤 " + player;
+    document.getElementById("uiStufe").textContent = "🎚️ " + (stufeMap[stufe] || "Jugendalter");
+    let scores = getCleanScores();
+    let myData = scores[player] || { points: 0, bereiche: { wimmelbild: 0 } };
+    document.getElementById("uiAreaPts").textContent = "🔍 Wimmelbild: " + (myData.bereiche?.wimmelbild || 0);
+    document.getElementById("uiGlobalPts").textContent = "🏆 Global: " + myData.points;
+    let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"coins":0,"tips":2}');
+    document.getElementById("uiTips").textContent = "💡 Tipps: " + (wallet.tips || 0);
+  }
+
+  function goHome() { window.location.href = `index.html?player=${encodeURIComponent(player)}&stufe=${encodeURIComponent(stufe)}`; }
+  function filterGames(cat, chip) {
+    document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.style.display = (cat === "all" || btn.dataset.cat === cat) ? "block" : "none";
+    });
+  }
+  function switchTab(id, btn) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + id).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  /* ================= 1. KARIBIK-WIMMELBILD & FOTO-TRESOR ================= */
+  const defaultKaribikItems = [
+    { id: "kompass", name: "🧭 Goldener Kompass", x: 18, y: 74, r: 6 },
+    { id: "fernrohr", name: "🔭 Messing-Fernrohr", x: 64, y: 46, r: 7 },
+    { id: "papagei", name: "🦜 Bunter Papagei", x: 82, y: 26, r: 7 },
+    { id: "karte", name: "🗺️ Schatzkarte", x: 42, y: 72, r: 7 },
+    { id: "schluessel", name: "🗝️ Kabinen-Schlüssel", x: 28, y: 54, r: 6 },
+    { id: "anker", name: "⚓ Mini-Anker", x: 12, y: 36, r: 6 },
+    { id: "muenze", name: "🪙 Dublone", x: 74, y: 80, r: 6 },
+    { id: "flasche", name: "🍾 Flaschenpost", x: 88, y: 68, r: 6 },
+    { id: "sanduhr", name: "⏳ Sanduhr", x: 51, y: 38, r: 6 },
+    { id: "krone", name: "👑 Goldkrone", x: 35, y: 24, r: 6 }
+  ];
+
+  let activeItems = [], foundIds = [], wimErrors = 0, isCustomPhoto = false, editHotspotMode = false;
+
+  function initKaribik() {
+    isCustomPhoto = false;
+    editHotspotMode = false;
+    document.getElementById("toggleEditHotspotsBtn").style.display = "none";
+    document.getElementById("wimOverlayLayer").innerHTML = "";
+    wimErrors = 0; foundIds = [];
+    const count = stufe === "kind" ? 6 : (stufe === "jugend" ? 8 : 10);
+    const radiusBoost = stufe === "kind" ? 2.5 : (stufe === "jugend" ? 1 : 0);
+    activeItems = defaultKaribikItems.slice(0, count).map(it => ({ ...it, r: it.r + radiusBoost }));
+    renderWimChecklist();
+    updateWimStatus();
+  }
+
+  function renderFallbackSvgScene() {
+    document.getElementById("wimMainImg").style.display = "none";
+    const fb = document.getElementById("wimFallbackBox");
+    fb.style.display = "block";
+    fb.innerHTML = `<svg viewBox="0 0 800 500" style="width:100%; display:block; background:linear-gradient(180deg,#1e1b4b,#312e81 55%,#78350f 55%,#451a03);">
+      <rect x="60" y="60" width="220" height="140" rx="12" fill="#0284c7" stroke="#b45309" stroke-width="10"/>
+      <circle cx="140" cy="110" r="24" fill="#fde047"/>
+      <rect x="120" y="310" width="560" height="150" rx="10" fill="#92400e" stroke="#451a03" stroke-width="6"/>
+      ${activeItems.map(it => `<text x="${it.x * 8}" y="${it.y * 5}" font-size="26" text-anchor="middle" dominant-baseline="central" opacity="0.88">${it.name.split(" ")[0]}</text>`).join("")}
+    </svg>`;
+  }
+
+  function renderWimChecklist() {
+    const box = document.getElementById("wimChecklist");
+    box.innerHTML = "";
+    activeItems.forEach(it => {
+      const span = document.createElement("span");
+      span.className = "item-pill" + (foundIds.includes(it.id) ? " found" : "");
+      span.textContent = it.name;
+      box.appendChild(span);
+    });
+  }
+
+  function updateWimStatus() {
+    document.getElementById("wimErrors").textContent = `⚠️ Fehlklicks: ${wimErrors} / 5`;
+    document.getElementById("wimProgress").textContent = `Gefunden: ${foundIds.length} / ${activeItems.length}`;
+  }
+
+  function handleSceneClick(ev) {
+    const wrap = document.getElementById("wimSceneWrap");
+    const rect = wrap.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * 100;
+    const py = ((ev.clientY - rect.top) / rect.height) * 100;
+
+    if (isCustomPhoto && editHotspotMode) {
+      const label = prompt("Wie heißt das versteckte Objekt an dieser Stelle? (z. B. 🔑 Schlüssel)");
+      if (!label) return;
+      const newIt = { id: "c_" + Date.now(), name: label, x: Math.round(px), y: Math.round(py), r: 7 };
+      activeItems.push(newIt);
+      addCircleMarker("wimOverlayLayer", newIt.x, newIt.y, newIt.r, "hint-pulse");
+      renderWimChecklist();
+      updateWimStatus();
+      return;
+    }
+
+    if (wimErrors >= 5 || foundIds.length === activeItems.length) return;
+
+    const hit = activeItems.find(it => !foundIds.includes(it.id) && Math.hypot(it.x - px, it.y - py) <= it.r);
+    if (hit) {
+      foundIds.push(hit.id);
+      addCircleMarker("wimOverlayLayer", hit.x, hit.y, hit.r, "hit-ring");
+      renderWimChecklist();
+      updateWimStatus();
+      if (foundIds.length === activeItems.length) {
+        const reward = stufe === "erwachsen" ? 80 : (stufe === "jugend" ? 60 : 40);
+        addPoints(reward);
+        setTimeout(() => alert(`🎉 Alle ${activeItems.length} Verstecke entdeckt! +${reward} Punkte!`), 200);
+      }
+    } else {
+      wimErrors++;
+      const m = document.createElement("div");
+      m.className = "miss-mark";
+      m.style.left = px + "%"; m.style.top = py + "%";
+      m.textContent = "✖";
+      document.getElementById("wimOverlayLayer").appendChild(m);
+      setTimeout(() => m.remove(), 900);
+      updateWimStatus();
+      if (wimErrors >= 5) {
+        let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"lives":0}');
+        if ((wallet.lives || 0) > 0 && confirm("5 Fehlklicks! Möchtest du 1 ❤️ Shop-Extra-Leben einsetzen, um weiterzusuchen?")) {
+          wallet.lives--;
+          localStorage.setItem("msw_wallet", JSON.stringify(wallet));
+          wimErrors = 2;
+          updateWimStatus();
+        } else {
+          alert("❌ Zu viele Fehlklicks! Starte die Szene neu.");
+        }
+      }
+    }
+  }
+
+  function addCircleMarker(layerId, x, y, r, cls) {
+    const d = document.createElement("div");
+    d.className = cls;
+    d.style.left = x + "%"; d.style.top = y + "%";
+    d.style.width = (r * 2) + "%"; d.style.aspectRatio = "1 / 1";
+    document.getElementById(layerId).appendChild(d);
+    return d;
+  }
+
+  function useWimmelHint() {
+    let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"tips":0}');
+    if ((wallet.tips || 0) <= 0) { alert("Keine Shop-Tipps übrig!"); return; }
+    const next = activeItems.find(it => !foundIds.includes(it.id));
+    if (!next) return;
+    wallet.tips--;
+    localStorage.setItem("msw_wallet", JSON.stringify(wallet));
+    updateHeader();
+    const h = addCircleMarker("wimOverlayLayer", next.x, next.y, next.r + 2, "hint-pulse");
+    setTimeout(() => h.remove(), 3000);
+  }
+
+  function resetKaribikScene() {
+    document.getElementById("wimMainImg").style.display = "block";
+    document.getElementById("wimMainImg").src = "kapitaenskajuete_wimmelbild.png";
+    document.getElementById("wimFallbackBox").style.display = "none";
+    initKaribik();
+  }
+
+  function toggleCustomHotspotMode() {
+    editHotspotMode = !editHotspotMode;
+    const btn = document.getElementById("toggleEditHotspotsBtn");
+    btn.textContent = editHotspotMode ? "🎯 Verstecke markieren (AN – klick ins Bild)" : "🎯 Verstecke markieren (Aus)";
+    if (!editHotspotMode) document.getElementById("wimOverlayLayer").innerHTML = "";
+  }
+
+  /* IndexedDB Foto-Tresor */
+  let db = null;
+  const req = indexedDB.open("msw_photo_vault", 1);
+  req.onupgradeneeded = e => { e.target.result.createObjectStore("photos", { keyPath: "id" }); };
+  req.onsuccess = e => { db = e.target.result; renderVaultList(); };
+
+  function handlePhotoUpload(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      loadCustomPhotoIntoScene(dataUrl);
+      if (db) {
+        const tx = db.transaction("photos", "readwrite");
+        tx.objectStore("photos").put({ id: Date.now(), name: file.name.slice(0, 22), data: dataUrl });
+        tx.oncomplete = renderVaultList;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function loadCustomPhotoIntoScene(dataUrl) {
+    isCustomPhoto = true;
+    editHotspotMode = true;
+    activeItems = []; foundIds = []; wimErrors = 0;
+    document.getElementById("wimFallbackBox").style.display = "none";
+    const img = document.getElementById("wimMainImg");
+    img.style.display = "block";
+    img.src = dataUrl;
+    document.getElementById("wimOverlayLayer").innerHTML = "";
+    const btn = document.getElementById("toggleEditHotspotsBtn");
+    btn.style.display = "inline-block";
+    btn.textContent = "🎯 Verstecke markieren (AN – klick ins Bild)";
+    renderWimChecklist();
+    updateWimStatus();
+  }
+
+  function renderVaultList() {
+    if (!db) return;
+    const box = document.getElementById("vaultList");
+    box.innerHTML = "";
+    const tx = db.transaction("photos", "readonly");
+    tx.objectStore("photos").getAll().onsuccess = e => {
+      (e.target.result || []).forEach(p => {
+        const b = document.createElement("button");
+        b.className = "btn btn-dark";
+        b.style.fontSize = "0.8rem";
+        b.textContent = "🖼️ " + p.name;
+        b.onclick = () => loadCustomPhotoIntoScene(p.data);
+        box.appendChild(b);
+      });
+    };
+  }
+
+  /* ================= 2. 10 UNTERSCHIEDE FINDEN ================= */
+  let diffSceneIdx = 0, diffFound = [], diffErrors = 0, currentDiffs = [];
+
+  function buildDiffScene(seed) {
+    const palettes = [
+      { sky: "#0ea5e9", ground: "#16a34a", house: "#f97316", roof: "#991b1b" },
+      { sky: "#6366f1", ground: "#0d9488", house: "#eab308", roof: "#7e22ce" },
+      { sky: "#0284c7", ground: "#ca8a04", house: "#ec4899", roof: "#1e3a8a" }
+    ];
+    const pal = palettes[seed % palettes.length];
+    const base = `
+      <rect width="400" height="190" fill="${pal.sky}"/>
+      <rect y="190" width="400" height="90" fill="${pal.ground}"/>
+      <circle cx="65" cy="55" r="24" fill="#fde047"/>
+      <rect x="130" y="110" width="140" height="95" fill="${pal.house}"/>
+      <polygon points="120,110 200,55 280,110" fill="${pal.roof}"/>
+      <rect x="185" y="150" width="30" height="55" fill="#451a03"/>
+      <rect x="148" y="130" width="24" height="24" fill="#e0f2fe"/>
+      <rect x="228" y="130" width="24" height="24" fill="#e0f2fe"/>
+      <circle cx="330" cy="145" r="28" fill="#15803d"/>
+      <rect x="325" y="170" width="10" height="35" fill="#78350f"/>
+    `;
+    const diffs = [
+      { id: 1, x: 16.2, y: 19.6, r: 7, svg: `<circle cx="65" cy="55" r="24" fill="#fb7185"/>` },
+      { id: 2, x: 50.0, y: 28.5, r: 6, svg: `<circle cx="200" cy="82" r="10" fill="#fde047"/>` },
+      { id: 3, x: 40.0, y: 50.7, r: 6, svg: `<rect x="148" y="130" width="24" height="24" fill="#0f172a"/>` },
+      { id: 4, x: 60.0, y: 50.7, r: 6, svg: `<rect x="228" y="130" width="24" height="24" fill="#facc15"/>` },
+      { id: 5, x: 50.0, y: 64.2, r: 7, svg: `<circle cx="208" cy="180" r="4" fill="#fbbf24"/>` },
+      { id: 6, x: 82.5, y: 51.7, r: 8, svg: `<circle cx="330" cy="145" r="28" fill="#a855f7"/>` },
+      { id: 7, x: 25.0, y: 82.1, r: 7, svg: `<circle cx="100" cy="230" r="12" fill="#f43f5e"/>` },
+      { id: 8, x: 70.0, y: 85.7, r: 7, svg: `<polygon points="270,245 280,225 290,245" fill="#fff"/>` },
+      { id: 9, x: 32.5, y: 25.0, r: 6, svg: `<ellipse cx="130" cy="70" rx="22" ry="10" fill="#fff"/>` },
+      { id: 10, x: 88.0, y: 22.0, r: 6, svg: `<path d="M345 60 Q352 52 358 60 Q364 52 370 60" stroke="#0f172a" stroke-width="3" fill="none"/>` }
+    ];
+    document.getElementById("diffSvgLeft").innerHTML = base;
+    document.getElementById("diffSvgRight").innerHTML = base + diffs.map(d => d.svg).join("");
+    currentDiffs = diffs;
+    diffFound = []; diffErrors = 0;
+    document.getElementById("diffOverlayLayer").innerHTML = "";
+    document.getElementById("diffSceneBadge").textContent = `Szene ${(diffSceneIdx % 5) + 1} / 5`;
+    updateDiffStatus();
+  }
+
+  function updateDiffStatus() {
+    document.getElementById("diffErrors").textContent = `⚠️ Fehlklicks: ${diffErrors} / 5`;
+    document.getElementById("diffProgress").textContent = `Unterschiede: ${diffFound.length} / 10`;
+  }
+
+  function handleDiffClick(ev) {
+    if (diffErrors >= 5 || diffFound.length === 10) return;
+    const box = document.getElementById("diffRightBox");
+    const rect = box.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * 100;
+    const py = ((ev.clientY - rect.top) / rect.height) * 100;
+
+    const hit = currentDiffs.find(d => !diffFound.includes(d.id) && Math.hypot(d.x - px, d.y - py) <= d.r + 2);
+    if (hit) {
+      diffFound.push(hit.id);
+      addCircleMarker("diffOverlayLayer", hit.x, hit.y, hit.r, "hit-ring");
+      updateDiffStatus();
+      if (diffFound.length === 10) {
+        addPoints(70);
+        setTimeout(() => { alert("🎉 Alle 10 Unterschiede entlarvt! +70 Punkte!"); nextDiffScene(); }, 300);
+      }
+    } else {
+      diffErrors++;
+      updateDiffStatus();
+      if (diffErrors >= 5) alert("❌ 5 Fehlklicks! Starte die nächste Szene.");
+    }
+  }
+
+  function useDiffHint() {
+    let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"tips":0}');
+    if ((wallet.tips || 0) <= 0) { alert("Keine Shop-Tipps übrig!"); return; }
+    const next = currentDiffs.find(d => !diffFound.includes(d.id));
+    if (!next) return;
+    wallet.tips--;
+    localStorage.setItem("msw_wallet", JSON.stringify(wallet));
+    updateHeader();
+    const h = addCircleMarker("diffOverlayLayer", next.x, next.y, next.r + 2, "hint-pulse");
+    setTimeout(() => h.remove(), 3000);
+  }
+
+  function nextDiffScene() { diffSceneIdx++; buildDiffScene(diffSceneIdx); }
+
+  updateHeader();
+  initKaribik();
+  buildDiffScene(0);
+</script>
+</body>
+</html>

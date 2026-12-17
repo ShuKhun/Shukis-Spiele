@@ -3,15 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wort-Arena v0.5 Beta – ShuKis Spiele</title>
+  <title>Wort-Arena v0.6 – Müllers Spielewelt</title>
   <style>
-    :root { --bg: linear-gradient(135deg, #0f172a, #1e293b); --card: rgba(30, 41, 59, 0.92); --accent: #38bdf8; --gold: #fbbf24; --green: #22c55e; --red: #ef4444; --text: #f8fafc; }
+    :root {
+      --bg: linear-gradient(135deg, #0f172a, #1e293b);
+      --card: rgba(30, 41, 59, 0.94);
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f8fafc;
+    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); padding: 14px; background-size: cover; background-position: center; background-attachment: fixed; }
-    .container { max-width: 960px; margin: 0 auto; background: var(--card); border-radius: 18px; padding: 18px; box-shadow: 0 12px 35px rgba(0,0,0,0.45); backdrop-filter: blur(8px); }
+    .container { max-width: 980px; margin: 0 auto; background: var(--card); border-radius: 18px; padding: 18px; box-shadow: 0 12px 35px rgba(0,0,0,0.45); backdrop-filter: blur(8px); }
     .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px; margin-bottom: 14px; }
     .stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.9rem; }
-    .badge { background: rgba(15,23,42,0.8); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.35); font-weight: 600; }
+    .badge { background: rgba(15,23,42,0.85); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.35); font-weight: 600; }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .tab-btn { flex: 1; min-width: 140px; padding: 10px 14px; border: none; border-radius: 12px; background: rgba(15,23,42,0.85); color: var(--text); font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); }
     .tab-btn.active { background: var(--accent); color: #0f172a; }
@@ -20,6 +28,7 @@
     .btn { padding: 10px 16px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; background: var(--accent); color: #0f172a; margin: 4px 2px; }
     .btn-gold { background: var(--gold); color: #0f172a; }
     .btn-green { background: var(--green); color: #0f172a; }
+    .btn-red { background: var(--red); color: #fff; }
     .btn-dark { background: #334155; color: #fff; }
     .kb { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
     .key { width: 38px; height: 42px; border-radius: 8px; border: none; background: #334155; color: #fff; font-weight: 700; cursor: pointer; font-size: 1rem; }
@@ -35,10 +44,16 @@
     .cell.sel { background: var(--gold); color: #0f172a; }
     .word-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
     .w-tag { padding: 4px 10px; border-radius: 8px; background: #1e293b; border: 1px solid #475569; font-size: 0.9rem; }
-    .slf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 14px 0; }
+    .slf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin: 14px 0; }
     .slf-box { background: rgba(15,23,42,0.75); padding: 10px; border-radius: 10px; border: 1px solid #334155; }
     .slf-box input { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; margin-top: 6px; }
     .mp-box { background: rgba(56,189,248,0.12); border: 1px solid var(--accent); padding: 12px; border-radius: 12px; margin-bottom: 14px; }
+    .seats-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .seat { padding: 5px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; background: rgba(15,23,42,0.7); border: 1px dashed #64748b; color: #94a3b8; }
+    .seat.filled { border-style: solid; border-color: var(--green); color: #fff; background: rgba(34,197,94,0.18); }
+    table.res-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; background: rgba(15,23,42,0.85); border-radius: 10px; overflow: hidden; }
+    table.res-table th, table.res-table td { padding: 8px 10px; border-bottom: 1px solid #334155; text-align: left; }
+    table.res-table th { background: rgba(56,189,248,0.2); color: var(--gold); }
   </style>
 </head>
 <body>
@@ -46,12 +61,12 @@
   <div class="topbar">
     <div>
       <button class="btn btn-dark" onclick="goHome()">⬅️ Startseite</button>
-      <strong style="font-size:1.2rem; margin-left:8px;">📚 Wort-Arena <span style="font-size:0.75rem; background:#38bdf8; color:#0f172a; padding:2px 7px; border-radius:999px;">v0.5 Beta</span></strong>
+      <strong style="font-size:1.2rem; margin-left:8px;">📚 Wort-Arena <span style="font-size:0.75rem; background:#38bdf8; color:#0f172a; padding:2px 7px; border-radius:999px;">v0.6</span></strong>
     </div>
     <div class="stats">
       <span class="badge" id="uiPlayer">👤 Gast</span>
       <span class="badge" id="uiStufe">🎚️ Jugendalter</span>
-      <span class="badge" id="uiArenaPts">📚 Arena: 0</span>
+      <span class="badge" id="uiArenaPts">📚 Wort: 0</span>
       <span class="badge" id="uiGlobalPts">🏆 Global: 0</span>
       <span class="badge" id="uiTips">💡 Tipps: 0</span>
     </div>
@@ -64,6 +79,7 @@
     <button class="tab-btn" onclick="switchTab('slf', this)">🌍 Stadt-Land-Fluss</button>
   </div>
 
+  <!-- TAB 1: RETTE DEN WICHTEL -->
   <div id="tab-wichtel" class="panel active">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
       <h3 style="margin:0;">🎅 Rette den Wichtel vor dem Geschenk!</h3>
@@ -71,23 +87,43 @@
     </div>
     <p id="wichtelFrage" style="font-size:1.1rem; background:rgba(15,23,42,0.8); padding:12px; border-radius:10px; border-left:4px solid var(--gold);"></p>
     <div style="text-align:center; margin:10px 0;">
-      <svg id="wichtelSvg" width="320" height="130" viewBox="0 0 320 130" style="background:#0f172a; border-radius:12px; border:1px solid #334155;">
-        <rect x="0" y="108" width="320" height="22" fill="#1e293b"/>
-        <rect x="235" y="58" width="60" height="50" rx="4" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
-        <rect x="261" y="58" width="8" height="50" fill="#fbbf24"/>
-        <g id="boxLidOpen"><rect x="230" y="46" width="70" height="12" rx="3" fill="#b91c1c" transform="rotate(-18 295 52)"/></g>
-        <g id="boxLidClosed" style="display:none;">
-          <rect x="231" y="48" width="68" height="12" rx="3" fill="#b91c1c" stroke="#fbbf24" stroke-width="2"/>
-          <path d="M265 48 C252 34, 245 48, 265 48 C285 48, 278 34, 265 48" fill="none" stroke="#fbbf24" stroke-width="3"/>
-          <text x="265" y="88" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">VERPACKT!</text>
+      <svg id="wichtelSvg" width="380" height="175" viewBox="0 0 380 175" style="background:linear-gradient(180deg, #0b132b 0%, #1c2541 65%, #3a506b 100%); border-radius:14px; border:1px solid #475569; max-width:100%;">
+        <circle cx="45" cy="24" r="2" fill="#fff" opacity="0.7"/>
+        <circle cx="115" cy="18" r="1.5" fill="#fff" opacity="0.5"/>
+        <circle cx="185" cy="30" r="2.2" fill="#fff" opacity="0.8"/>
+        <circle cx="240" cy="15" r="1.8" fill="#fff" opacity="0.6"/>
+        <circle cx="330" cy="26" r="2" fill="#fff" opacity="0.7"/>
+        <path d="M0 142 Q95 134 190 142 T380 140 L380 175 L0 175 Z" fill="#e2e8f0"/>
+        <path d="M0 152 Q120 146 240 154 T380 150 L380 175 L0 175 Z" fill="#cbd5e1"/>
+        <g id="giftBox">
+          <rect x="255" y="72" width="96" height="72" rx="6" fill="#7f1d1d"/>
+          <rect x="255" y="78" width="96" height="66" rx="6" fill="#dc2626" stroke="#fbbf24" stroke-width="2"/>
+          <rect x="297" y="78" width="12" height="66" fill="#fbbf24"/>
+          <rect x="255" y="105" width="96" height="10" fill="#fbbf24"/>
+          <g id="boxLidOpen">
+            <rect x="250" y="64" width="106" height="14" rx="4" fill="#b91c1c" stroke="#fbbf24" stroke-width="1.5" transform="rotate(-24 352 72)"/>
+          </g>
+          <g id="boxLidClosed" style="display:none;">
+            <rect x="250" y="65" width="106" height="15" rx="4" fill="#b91c1c" stroke="#fbbf24" stroke-width="2"/>
+            <rect x="297" y="65" width="12" height="15" fill="#fbbf24"/>
+            <path d="M303 65 C282 44, 272 65, 303 65 C334 65, 324 44, 303 65" fill="none" stroke="#fbbf24" stroke-width="4"/>
+            <circle cx="303" cy="65" r="5" fill="#f59e0b"/>
+            <text x="303" y="128" fill="#fff" font-size="11" font-weight="900" text-anchor="middle" letter-spacing="1">VERPACKT!</text>
+          </g>
         </g>
         <g id="wichtelFig" transform="translate(20, 0)">
-          <rect x="12" y="65" width="24" height="32" rx="8" fill="#16a34a"/>
-          <circle cx="24" cy="52" r="11" fill="#fde68a"/>
-          <polygon points="10,46 38,46 24,18" fill="#dc2626"/>
-          <circle cx="24" cy="17" r="4" fill="#fff"/>
-          <rect x="14" y="97" width="7" height="11" fill="#1e293b"/>
-          <rect x="27" y="97" width="7" height="11" fill="#1e293b"/>
+          <ellipse cx="22" cy="141" rx="7" ry="4" fill="#1e293b"/>
+          <ellipse cx="36" cy="141" rx="7" ry="4" fill="#1e293b"/>
+          <path d="M16 108 L42 108 L46 138 L12 138 Z" fill="#15803d"/>
+          <rect x="14" y="122" width="30" height="5" fill="#1e293b"/>
+          <rect x="26" y="121" width="6" height="7" rx="1" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
+          <path d="M17 98 Q29 124 41 98 Z" fill="#f8fafc"/>
+          <circle cx="29" cy="94" r="9" fill="#fed7aa"/>
+          <circle cx="33" cy="95" r="3.2" fill="#fb7185"/>
+          <circle cx="27" cy="91" r="1.3" fill="#0f172a"/>
+          <path d="M17 89 Q24 58 43 65 Q34 78 41 89 Z" fill="#dc2626"/>
+          <rect x="16" y="86" width="26" height="5" rx="2.5" fill="#f8fafc"/>
+          <circle cx="44" cy="65" r="4.5" fill="#f8fafc"/>
         </g>
       </svg>
       <div id="wichtelStatus" style="margin-top:6px; font-weight:700; color:#cbd5e1;">Fehler: 0 / 8</div>
@@ -101,6 +137,7 @@
     <div id="wichtelKb" class="kb"></div>
   </div>
 
+  <!-- TAB 2: SCHWEDENRÄTSEL -->
   <div id="tab-kreuz" class="panel">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
       <h3 style="margin:0;">📝 Schwedenrätsel (Goldene Spalte = Lösungswort)</h3>
@@ -117,6 +154,7 @@
     <div id="cwMsg" style="margin-top:10px; font-weight:700;"></div>
   </div>
 
+  <!-- TAB 3: SUCHSEL -->
   <div id="tab-suchsel" class="panel">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
       <h3 style="margin:0;">🔎 Mehrthemen-Suchsel</h3>
@@ -137,26 +175,35 @@
     <div id="suchselWords" class="word-list"></div>
   </div>
 
+  <!-- TAB 4: STADT-LAND-FLUSS (2/4/8-SPIELER + 20/10/5 WERTUNG) -->
   <div id="tab-slf" class="panel">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
-      <h3 style="margin:0;">🌍 Stadt – Land – Fluss (Solo & Live-2-Spieler)</h3>
-      <span class="badge" id="slfTimer">⏱️ 60s</span>
+      <h3 style="margin:0;">🌍 Stadt – Land – Fluss (Solo & 2 / 4 / 8-Spieler-Lobby)</h3>
+      <span class="badge" id="slfTimer">⏱️ 150s</span>
     </div>
+
     <div class="mp-box">
-      <strong>📡 Live-2-Spieler-Raumcode (Mehrere Tabs / Geräte):</strong><br>
-      <span style="font-size:0.88rem; color:#cbd5e1;">Erstelle einen 4-stelligen Raumcode oder tritt dem Code deines Mitspielers bei, um gleichzeitig denselben Buchstaben zu spielen!</span><br>
+      <strong>📡 Live-Mehrspieler-Lobby (Start auch mit freien Plätzen möglich):</strong>
       <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <select id="roomMaxPlayers" style="padding:9px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-weight:700;">
+          <option value="2">👥 2-Spieler-Raum</option>
+          <option value="4" selected>👥 4-Spieler-Raum</option>
+          <option value="8">👥 8-Spieler-Raum</option>
+        </select>
         <button class="btn btn-gold" onclick="hostRoom()">🏠 Raum erstellen</button>
-        <input id="joinCodeInput" maxlength="4" placeholder="4-stelliger Code" style="width:130px; padding:9px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff; font-weight:700; text-align:center;">
+        <input id="joinCodeInput" maxlength="4" placeholder="4-stelliger Code" style="width:135px; padding:9px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff; font-weight:700; text-align:center;">
         <button class="btn" onclick="joinRoom()">🔗 Beitreten</button>
         <span id="mpStatus" style="font-weight:700; color:var(--gold); margin-left:6px;">Offline (Solo-Modus)</span>
       </div>
+      <div id="seatsContainer" class="seats-row"></div>
     </div>
+
     <div style="text-align:center; margin:10px 0;">
-      <span style="font-size:1.1rem;">Gesuchter Anfangsbuchstabe:</span>
-      <div id="slfLetter" style="font-size:2.6rem; font-weight:900; color:var(--gold); margin:4px 0;">?</div>
-      <button class="btn btn-green" onclick="startSlfRound()">🎲 Neue Runde starten</button>
+      <span style="font-size:1.05rem;">Gesuchter Anfangsbuchstabe (A–Z ohne Q, X, Y):</span>
+      <div id="slfLetter" style="font-size:2.7rem; font-weight:900; color:var(--gold); margin:4px 0;">?</div>
+      <button class="btn btn-green" onclick="startSlfRound()">🎲 Runde für alle starten</button>
     </div>
+
     <div class="slf-grid">
       <div class="slf-box"><label>🏙️ Stadt</label><input id="slfStadt" placeholder="Stadt..."></div>
       <div class="slf-box"><label>🗺️ Land</label><input id="slfLand" placeholder="Land..."></div>
@@ -164,14 +211,18 @@
       <div class="slf-box"><label>🐾 Tier</label><input id="slfTier" placeholder="Tier..."></div>
       <div class="slf-box"><label>💼 Beruf</label><input id="slfBeruf" placeholder="Beruf..."></div>
     </div>
+
     <div style="text-align:center;">
-      <button class="btn btn-gold" onclick="finishSlfRound()">🏁 Runde auswerten & Punkte sichern</button>
+      <button class="btn btn-red" onclick="finishSlfRound(false)">🛑 STOPP! Runde beenden & werten (20 / 10 / 5 Pkt)</button>
     </div>
-    <div id="slfResult" style="margin-top:10px; font-weight:700; text-align:center;"></div>
+    <div id="slfResult" style="margin-top:12px; font-weight:700; text-align:center;"></div>
+    <div id="slfCompareBox"></div>
   </div>
 </div>
 
 <script>
+  const FB_ROOT = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
+  const SLF_FB_URL = FB_ROOT + "/raeume";
   const params = new URLSearchParams(window.location.search);
   let player = params.get("player") || localStorage.getItem("msw_active_user") || "Gast";
   let stufe = params.get("stufe") || localStorage.getItem("msw_active_level") || "jugend";
@@ -182,7 +233,12 @@
     const bgPhoto = localStorage.getItem("msw_bg_photo");
     const theme = localStorage.getItem("msw_theme") || "default";
     if (bgPhoto) { document.body.style.backgroundImage = `url(${bgPhoto})`; return; }
-    const themes = { default: "linear-gradient(135deg, #0f172a, #1e293b)", ocean: "linear-gradient(135deg, #082f49, #0f766e)", forest: "linear-gradient(135deg, #052e16, #14532d)", volcano: "linear-gradient(135deg, #450a0a, #78350f)" };
+    const themes = {
+      default: "linear-gradient(135deg, #0f172a, #1e293b)",
+      ocean: "linear-gradient(135deg, #082f49, #0f766e)",
+      forest: "linear-gradient(135deg, #052e16, #14532d)",
+      volcano: "linear-gradient(135deg, #450a0a, #78350f)"
+    };
     document.body.style.background = themes[theme] || themes.default;
   }
   applyTheme();
@@ -191,24 +247,33 @@
     let raw = {};
     try { raw = JSON.parse(localStorage.getItem("msw_global_scores") || "{}"); } catch(e) { raw = {}; }
     for (let k in raw) {
-      if (typeof raw[k] === "number") raw[k] = { points: raw[k], wort: 0, taktik: 0, arcade: 0, emojis: {} };
-      if (!raw[k] || typeof raw[k] !== "object") raw[k] = { points: 0, wort: 0, taktik: 0, arcade: 0, emojis: {} };
+      if (typeof raw[k] === "number") raw[k] = { points: raw[k], wort: 0, taktik: 0, arcade: 0, bereiche: { wort: raw[k] }, emojis: {} };
+      if (!raw[k] || typeof raw[k] !== "object") raw[k] = { points: 0, wort: 0, taktik: 0, arcade: 0, bereiche: {}, emojis: {} };
       raw[k].points = Number(raw[k].points) || 0;
       raw[k].wort = Number(raw[k].wort) || 0;
+      if (!raw[k].bereiche) raw[k].bereiche = { wort: raw[k].wort };
     }
     return raw;
   }
 
-  function addPoints(pts) {
+  async function addPoints(pts) {
     let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"coins":0,"tips":2}');
     wallet.coins = (Number(wallet.coins) || 0) + pts;
     localStorage.setItem("msw_wallet", JSON.stringify(wallet));
     if (player && player !== "Gast") {
       let scores = getCleanScores();
-      if (!scores[player]) scores[player] = { points: 0, wort: 0, taktik: 0, arcade: 0, emojis: {} };
+      if (!scores[player]) scores[player] = { points: 0, wort: 0, taktik: 0, arcade: 0, bereiche: { wort: 0 }, emojis: {} };
       scores[player].points += pts;
       scores[player].wort += pts;
+      scores[player].bereiche.wort = (Number(scores[player].bereiche.wort) || 0) + pts;
       localStorage.setItem("msw_global_scores", JSON.stringify(scores));
+      try {
+        await fetch(`${FB_ROOT}/rangliste/${encodeURIComponent(player)}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(scores[player])
+        });
+      } catch(e) {}
     }
     updateHeader();
   }
@@ -219,7 +284,7 @@
     document.getElementById("uiStufe").textContent = "🎚️ " + (stufeMap[stufe] || "Jugendalter");
     let scores = getCleanScores();
     let myData = scores[player] || { points: 0, wort: 0 };
-    document.getElementById("uiArenaPts").textContent = "📚 Arena: " + myData.wort;
+    document.getElementById("uiArenaPts").textContent = "📚 Wort: " + myData.wort;
     document.getElementById("uiGlobalPts").textContent = "🏆 Global: " + myData.points;
     let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"coins":0,"tips":2}');
     document.getElementById("uiTips").textContent = "💡 Tipps: " + (wallet.tips || 0);
@@ -233,24 +298,28 @@
     btn.classList.add("active");
   }
 
+  /* --- 1. RETTE DEN WICHTEL --- */
   const wichtelPool = {
     kind: [
       { w: "PINGUIN", q: "Welcher Vogel trägt einen Frack, kann nicht fliegen, aber super schwimmen?", h: "Lebt am Südpol im Eis." },
       { w: "FEUERWEHR", q: "Wer kommt mit Tatütata und großen Schläuchen, wenn es brennt?", h: "Fährt meist in roten Autos." },
       { w: "SCHATZKARTE", q: "Welches alte Papier zeigt Piraten mit einem roten X, wo das Gold vergraben ist?", h: "Hilft beim Suchen auf einer Insel." },
-      { w: "EICHHÖRNCHEN", q: "Welches kleine Tier mit buschigem Schwanz sammelt im Herbst Nüsse im Wald?", h: "Klettert blitzschnell auf Bäume." }
+      { w: "EICHHÖRNCHEN", q: "Welches kleine Tier mit buschigem Schwanz sammelt im Herbst Nüsse im Wald?", h: "Klettert blitzschnell auf Bäume." },
+      { w: "REGENBOGEN", q: "Welcher bunte Bogen erscheint am Himmel, wenn Sonne und Regen gleichzeitig da sind?", h: "Hat sieben leuchtende Farben." }
     ],
     jugend: [
-      { w: "CHAMÄLEON", q: "Welches Reptil kann seine Hautfarbe an die Umgebung anpassen und seine Augen getrennt bewegen?", h: "Hat eine extrem lange Schleuderzunge." },
+      { w: "CHAMÄLEON", q: "Welches Reptil kann seine Hautfarbe anpassen und seine Augen unabhängig bewegen?", h: "Hat eine extrem lange Schleuderzunge." },
       { w: "KOMPASS", q: "Welches Navigationsgerät zeigt mit einer Magnetnadel immer nach Norden?", h: "Unverzichtbar für Seefahrer." },
       { w: "GLETSCHER", q: "Wie nennt man eine riesige, langsam fließende Eismasse im Hochgebirge?", h: "Schmilzt bei Erwärmung zu Bergbächen." },
-      { w: "VULKAN", q: "Welcher Berg speit bei einem Ausbruch glühende Lava und Asche?", h: "Der Ätna ist ein bekanntes Beispiel." }
+      { w: "VULKAN", q: "Welcher Berg speit bei einem Ausbruch glühende Lava und Asche?", h: "Der Ätna ist ein bekanntes Beispiel." },
+      { w: "METEORIT", q: "Wie nennt man einen Gesteinsbrocken aus dem Weltall, der auf der Erde einschlägt?", h: "Verursacht oft einen Krater." }
     ],
     erwachsen: [
-      { w: "LABYRINTH", q: "Wie nennt man ein kunstvoll angelegtes System aus Irrwegen ohne Abzweigungen oder mit Sackgassen?", h: "Bekannt aus der griechischen Sage um den Minotaurus." },
+      { w: "LABYRINTH", q: "Wie nennt man ein kunstvoll angelegtes System aus Irrwegen?", h: "Bekannt aus der griechischen Sage um den Minotaurus." },
       { w: "PERISKOP", q: "Mit welchem optischen Spiegel-Rohr blickt ein U-Boot über die Wasseroberfläche?", h: "Wird auch Sehrohr genannt." },
       { w: "FATAMORGANA", q: "Wie heißt die optische Luftspiegelung in der Wüste, die oft Wasser vorgaukelt?", h: "Entsteht durch unterschiedlich warme Luftschichten." },
-      { w: "ARCHIMEDES", q: "Welcher antike griechische Mathematiker rief angeblich 'Heureka!' in der Badewanne?", h: "Entdeckte das Prinzip des Auftriebs." }
+      { w: "ARCHIMEDES", q: "Welcher antike griechische Mathematiker rief angeblich 'Heureka!' in der Badewanne?", h: "Entdeckte das Prinzip des Auftriebs." },
+      { w: "KATAMARAN", q: "Wie heißt ein Bootstyp, der aus zwei parallel miteinander verbundenen Rümpfen besteht?", h: "Besonders kippstabil auf dem Meer." }
     ]
   };
   let curW = null, guessed = [], errors = 0, wLvl = Number(localStorage.getItem("msw_lvl_wichtel") || 1);
@@ -278,8 +347,7 @@
     slots.innerHTML = "";
     let solved = true;
     for (let ch of curW.w) {
-      const div = document.createElement("div");
-      div.className = "slot";
+      const div = document.createElement("div"); div.className = "slot";
       if (guessed.includes(ch)) div.textContent = ch;
       else { div.textContent = ""; solved = false; }
       slots.appendChild(div);
@@ -287,8 +355,7 @@
     const kb = document.getElementById("wichtelKb");
     kb.innerHTML = "";
     "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ".split("").forEach(letter => {
-      const b = document.createElement("button");
-      b.className = "key"; b.textContent = letter;
+      const b = document.createElement("button"); b.className = "key"; b.textContent = letter;
       b.disabled = guessed.includes(letter) || errors >= 8 || solved;
       b.onclick = () => {
         guessed.push(letter);
@@ -308,11 +375,12 @@
 
   function useWichtelHint() {
     let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"coins":0,"tips":0}');
-    if ((wallet.tips || 0) <= 0) { alert("Keine Shop-Tipps mehr übrig! Hol dir neue im Punkte-Shop auf der Startseite."); return; }
+    if ((wallet.tips || 0) <= 0) { alert("Keine Shop-Tipps mehr übrig!"); return; }
     wallet.tips--; localStorage.setItem("msw_wallet", JSON.stringify(wallet)); updateHeader();
     document.getElementById("wichtelHintBox").textContent = "💡 Hinweis: " + curW.h + " (Anfangsbuchstabe: " + curW.w[0] + ")";
   }
 
+  /* --- 2. SCHWEDENRÄTSEL --- */
   const cwSets = [
     { sol: "PIRAT", rows: [
       { clue: "1. Südsee-Inselpflanze mit Kokosnüssen", word: "PALME", idx: 0 },
@@ -327,6 +395,13 @@
       { clue: "3. Planet mit Ringen", word: "SATURN", idx: 5 },
       { clue: "4. Fluggerät ins Weltall", word: "RAKETE", idx: 0 },
       { clue: "5. Trabant der Erde in der Nacht", word: "MOND", idx: 2 }
+    ]},
+    { sol: "STURM", rows: [
+      { clue: "1. Gefrorenes Wasser", word: "EIS", idx: 2 },
+      { clue: "2. Weißer Niederschlag im Winter", word: "SCHNEE", idx: 0 },
+      { clue: "3. Helles Leuchten am Himmel bei Gewitter", word: "BLITZ", idx: 2 },
+      { clue: "4. Lautes Grollen nach dem Blitz", word: "DONNER", idx: 5 },
+      { clue: "5. Wasser in der Luft als graue Decke", word: "WOLKE", idx: 0 }
     ]}
   ];
   let cwIndex = 0, cwLvl = Number(localStorage.getItem("msw_lvl_kreuz") || 1);
@@ -376,6 +451,7 @@
 
   function nextCrossword() { cwIndex++; renderCrossword(); }
 
+  /* --- 3. MEHRTHEMEN-SUCHSEL --- */
   const sPools = {
     tiere: ["TIGER","DELFIN","PANDA","ADLER","KOALA","ZEBRA","FUCHS","WOLF","LÖWE","HAI","EULE","BÄR"],
     technik: ["ROUTER","SERVER","PYTHON","LINUX","KABEL","PLATINE","MONITOR","PIXEL","CLOUD","DATEI","NETZWERK","CODE"],
@@ -452,17 +528,43 @@
 
   function clearSuchselSel() { sSel = []; renderSuchsel(); }
 
-  const SLF_FB_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app/raeume";
-  let slfChar = "", slfSec = 60, slfInt = null;
-  let roomCode = "", isHost = false, roomPollInt = null, lastRoundId = 0, roundFinished = false;
+  /* --- 4. STADT-LAND-FLUSS (2/4/8-SPIELER + 20/10/5 WERTUNG + 300/150/120s TIMER) --- */
+  let slfChar = "", slfSec = 150, slfInt = null;
+  let roomCode = "", maxSlots = 4, roomPollInt = null, lastRoundId = 0, roundFinished = false, scoredThisRound = false;
+
+  function renderSeats(playersObj, maxP) {
+    const box = document.getElementById("seatsContainer");
+    box.innerHTML = "";
+    const names = playersObj ? Object.keys(playersObj) : [];
+    for (let i = 0; i < maxP; i++) {
+      const div = document.createElement("div");
+      if (names[i]) {
+        div.className = "seat filled";
+        div.textContent = `👤 Platz ${i+1}: ${names[i]}`;
+      } else {
+        div.className = "seat";
+        div.textContent = `⏳ Platz ${i+1}: Frei`;
+      }
+      box.appendChild(div);
+    }
+  }
 
   async function hostRoom() {
     roomCode = String(Math.floor(1000 + Math.random() * 9000));
-    isHost = true;
+    maxSlots = Number(document.getElementById("roomMaxPlayers").value) || 4;
     lastRoundId = 0;
-    const roomData = { status: "waiting", host: player, guest: "", letter: "", roundId: 0, finishedBy: "", results: {} };
+    const roomData = {
+      status: "waiting",
+      maxPlayers: maxSlots,
+      host: player,
+      players: { [player]: true },
+      letter: "",
+      roundId: 0,
+      results: {}
+    };
     await fetch(`${SLF_FB_URL}/${roomCode}.json`, { method: "PUT", body: JSON.stringify(roomData) });
-    document.getElementById("mpStatus").textContent = `🟢 Raum offen! Code: ${roomCode} (warte auf Mitspieler...)`;
+    document.getElementById("mpStatus").textContent = `🟢 Raum ${roomCode} (${maxSlots} Plätze) offen – Start jederzeit möglich!`;
+    renderSeats(roomData.players, maxSlots);
     startRoomPolling();
   }
 
@@ -471,15 +573,23 @@
     if (code.length !== 4) { alert("Bitte 4-stelligen Code eingeben!"); return; }
     const res = await fetch(`${SLF_FB_URL}/${code}.json`);
     const data = await res.json();
-    if (!data) { alert("Raum nicht gefunden! Prüfe den 4-stelligen Code."); return; }
+    if (!data) { alert("Raum nicht gefunden!"); return; }
+    const players = data.players || {};
+    const limit = Number(data.maxPlayers) || 4;
+    if (!players[player] && Object.keys(players).length >= limit) {
+      alert(`Dieser ${limit}-Spieler-Raum ist bereits voll!`);
+      return;
+    }
     roomCode = code;
-    isHost = false;
+    maxSlots = limit;
     lastRoundId = data.roundId || 0;
-    await fetch(`${SLF_FB_URL}/${roomCode}.json`, {
-      method: "PATCH",
-      body: JSON.stringify({ status: "ready", guest: player })
+    await fetch(`${SLF_FB_URL}/${roomCode}/players/${encodeURIComponent(player)}.json`, {
+      method: "PUT",
+      body: JSON.stringify(true)
     });
-    document.getElementById("mpStatus").textContent = `🔥 Verbunden mit ${data.host} (Raum ${roomCode})!`;
+    players[player] = true;
+    document.getElementById("mpStatus").textContent = `🔥 In Raum ${roomCode} (${Object.keys(players).length}/${limit} Spieler)`;
+    renderSeats(players, limit);
     startRoomPolling();
   }
 
@@ -492,9 +602,10 @@
         const data = await res.json();
         if (!data) return;
 
-        if (isHost && data.guest) {
-          document.getElementById("mpStatus").textContent = `🔥 Verbunden mit ${data.guest} (Raum ${roomCode})!`;
-        }
+        const limit = Number(data.maxPlayers) || 4;
+        const players = data.players || {};
+        renderSeats(players, limit);
+        document.getElementById("mpStatus").textContent = `🔥 Raum ${roomCode} (${Object.keys(players).length}/${limit} Spieler aktiv)`;
 
         if (data.roundId && data.roundId !== lastRoundId && data.letter) {
           lastRoundId = data.roundId;
@@ -506,38 +617,43 @@
         }
 
         if (data.status === "stopped" && data.results) {
-          const names = Object.keys(data.results);
-          if (names.length >= 2) {
-            const summary = names.map(n => `${n}: ${data.results[n].pts} Pkt (${data.results[n].words})`).join("  |  ");
-            document.getElementById("slfResult").textContent = `🏆 Live-Ergebnis: ${summary}`;
-          }
+          calculateOfficialSlfScores(data.results);
         }
       } catch (e) {}
     }, 1000);
   }
 
   async function startSlfRound() {
-    const letters = "ABCDEFGHIJKLMNOPQRSTUVWZ";
+    // Vollständiges Alphabet ohne Q, X, Y
+    const letters = "ABCDEFGHIJKLMNOPRSTUVWZ";
     const letter = letters[Math.floor(Math.random() * letters.length)];
     if (roomCode) {
       const newRoundId = Date.now();
       lastRoundId = newRoundId;
       await fetch(`${SLF_FB_URL}/${roomCode}.json`, {
         method: "PATCH",
-        body: JSON.stringify({ status: "playing", letter: letter, roundId: newRoundId, finishedBy: "", results: {} })
+        body: JSON.stringify({ status: "playing", letter: letter, roundId: newRoundId, results: {} })
       });
     }
     launchSlfWithLetter(letter);
   }
 
+  function getDefaultSlfSec() {
+    if (stufe === "kind") return 300;     // 5 Minuten
+    if (stufe === "jugend") return 150;   // 2,5 Minuten
+    return 120;                           // 2 Minuten für Erwachsene
+  }
+
   function launchSlfWithLetter(letter) {
     slfChar = letter;
     roundFinished = false;
+    scoredThisRound = false;
     document.getElementById("slfLetter").textContent = letter;
     document.getElementById("slfResult").textContent = "";
+    document.getElementById("slfCompareBox").innerHTML = "";
     ["slfStadt","slfLand","slfFluss","slfTier","slfBeruf"].forEach(id => document.getElementById(id).value = "");
     clearInterval(slfInt);
-    slfSec = stufe === "kind" ? 90 : (stufe === "jugend" ? 60 : 45);
+    slfSec = getDefaultSlfSec();
     document.getElementById("slfTimer").textContent = `⏱️ ${slfSec}s`;
     slfInt = setInterval(() => {
       slfSec--;
@@ -551,35 +667,77 @@
     if (!slfChar || roundFinished) return;
     roundFinished = true;
 
-    let pts = 0;
-    let validWords = [];
-    ["slfStadt","slfLand","slfFluss","slfTier","slfBeruf"].forEach(id => {
-      const v = document.getElementById(id).value.trim();
-      if (v.length >= 2 && v.toUpperCase().startsWith(slfChar)) {
-        pts += 10;
-        validWords.push(v);
-      }
+    const cats = ["Stadt", "Land", "Fluss", "Tier", "Beruf"];
+    const myWords = {};
+    let soloPts = 0;
+    cats.forEach(c => {
+      const val = document.getElementById("slf" + c).value.trim();
+      const valid = val.length >= 2 && val.toUpperCase().startsWith(slfChar);
+      myWords[c] = valid ? val : "";
+      if (valid) soloPts += 10;
     });
 
+    if (!roomCode) {
+      document.getElementById("slfResult").textContent = `🎉 Solo-Auswertung für '${slfChar}': +${soloPts} Punkte!`;
+      if (soloPts > 0 && !scoredThisRound) { scoredThisRound = true; addPoints(soloPts); }
+      return;
+    }
+
     document.getElementById("slfResult").textContent = triggeredByRemote
-      ? `🛑 Mitspieler hat gestoppt! Deine Punkte für '${slfChar}': +${pts} Punkte`
-      : `🎉 Auswertung für '${slfChar}': +${pts} Punkte!`;
+      ? "🛑 STOPP! Ein Mitspieler hat beendet – gleiche Antworten aller Spieler ab..."
+      : "🛑 STOPP! Deine Antworten wurden gesendet – warte auf Mitspieler-Abgleich...";
 
-    if (pts > 0) addPoints(pts);
+    await fetch(`${SLF_FB_URL}/${roomCode}.json`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: "stopped" })
+    });
+    await fetch(`${SLF_FB_URL}/${roomCode}/results/${encodeURIComponent(player)}.json`, {
+      method: "PUT",
+      body: JSON.stringify(myWords)
+    });
+  }
 
-    if (roomCode) {
-      await fetch(`${SLF_FB_URL}/${roomCode}.json`, {
-        method: "PATCH",
-        body: JSON.stringify({ status: "stopped", finishedBy: player })
+  function calculateOfficialSlfScores(allResults) {
+    const cats = ["Stadt", "Land", "Fluss", "Tier", "Beruf"];
+    const pNames = Object.keys(allResults);
+    const totals = {};
+    pNames.forEach(p => totals[p] = 0);
+
+    let html = `<table class="res-table"><thead><tr><th>Kategorie</th>${pNames.map(p => `<th>${p}</th>`).join("")}</tr></thead><tbody>`;
+    cats.forEach(c => {
+      const validEntries = pNames.map(p => (allResults[p][c] || "").trim()).filter(w => w.length >= 2);
+      html += `<tr><td><strong>${c}</strong></td>`;
+      pNames.forEach(p => {
+        const w = (allResults[p][c] || "").trim();
+        let pts = 0;
+        if (w.length >= 2) {
+          if (validEntries.length === 1) pts = 20; // Einziger mit gültigem Wort!
+          else {
+            const sameCount = validEntries.filter(x => x.toLowerCase() === w.toLowerCase()).length;
+            pts = sameCount > 1 ? 5 : 10; // 5 Pkt bei identischem Wort, 10 Pkt bei unterschiedlichem Wort
+          }
+        }
+        totals[p] += pts;
+        html += `<td>${w || "—"} <span style="color:var(--gold); font-weight:700;">(+${pts})</span></td>`;
       });
-      await fetch(`${SLF_FB_URL}/${roomCode}/results/${encodeURIComponent(player)}.json`, {
-        method: "PUT",
-        body: JSON.stringify({ pts: pts, words: validWords.join(", ") || "keine" })
-      });
+      html += `</tr>`;
+    });
+    html += `<tr><td><strong>GESAMT</strong></td>${pNames.map(p => `<td><strong>${totals[p]} Pkt</strong></td>`).join("")}</tr></tbody></table>`;
+    document.getElementById("slfCompareBox").innerHTML = html;
+
+    const myTotal = totals[player] || 0;
+    document.getElementById("slfResult").textContent = `🏆 Offizielle 20/10/5-Wertung abgeschlossen! Deine Punkte: +${myTotal}`;
+    if (myTotal > 0 && !scoredThisRound) {
+      scoredThisRound = true;
+      addPoints(myTotal);
     }
   }
 
-  updateHeader(); initWichtel(); renderCrossword(); initSuchsel();
+  document.getElementById("slfTimer").textContent = `⏱️ ${getDefaultSlfSec()}s`;
+  updateHeader();
+  initWichtel();
+  renderCrossword();
+  initSuchsel();
 </script>
 </body>
 </html>
