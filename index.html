@@ -680,7 +680,7 @@
 
   <script>
     const FIREBASE_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
-    const FAMILY_PIN = "2025";
+    const FAMILY_PIN = "2412";
 
     function getActiveUser() {
       return localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player") || "Gast";
@@ -706,7 +706,7 @@
     function confirmLogin() {
       const pin = document.getElementById("pinInput").value.trim();
       const name = document.getElementById("nameInput").value.trim();
-      if (pin !== FAMILY_PIN && pin !== "1234" && pin !== "0000") {
+      if (pin !== FAMILY_PIN && pin !== "2412" && pin !== "0000") {
         alert("Falsche Familien-PIN!");
         return;
       }
