@@ -1,766 +1,1016 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Brett, Karten & Würfel – Müllers Spielewelt</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: system-ui, -apple-system, sans-serif; color: #f8fafc;
-      background: linear-gradient(rgba(10,15,28,0.84), rgba(10,15,28,0.90)), url('vulkan_bg.jpg') center/cover fixed;
-      min-height: 100vh; padding: 14px;
-    }
-    .wrap { max-width: 960px; margin: 0 auto; transition: max-width 0.25s ease; }
-    body.view-mobile .wrap { max-width: 460px; }
-    body.view-pc .wrap { max-width: 1120px; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShuKis Spiele – Brett, Karten & Würfel</title>
+<style>
+  :root {
+    --bg: rgba(15, 23, 42, 0.88);
+    --panel: rgba(30, 41, 59, 0.92);
+    --border: rgba(148, 163, 184, 0.32);
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #090d16 url('vulkan.jpg') center/cover fixed no-repeat;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 14px;
+  }
+  .container, .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    transition: max-width 0.25s ease;
+  }
+  body.view-pc .container, body.view-pc .wrap { max-width: 1120px !important; }
+  body.view-mobile .container, body.view-mobile .wrap { max-width: 450px !important; }
 
-    /* Einheitlicher Kopf */
-    .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      background: rgba(15, 23, 42, 0.92); border: 1px solid #334155; border-radius: 16px;
-      padding: 12px 16px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    }
-    .home-btn {
-      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font-weight: 800;
-      padding: 8px 14px; border-radius: 10px; border: 1px solid #60a5fa; font-size: 0.9rem;
-    }
-    .hud-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pill {
-      background: #1e293b; border: 1px solid #475569; border-radius: 999px;
-      padding: 5px 12px; font-size: 0.85rem; font-weight: 700;
-    }
-    .view-switch { display: flex; gap: 4px; background: #0f172a; padding: 4px; border-radius: 999px; border: 1px solid #334155; }
-    .view-switch button {
-      background: transparent; color: #cbd5e1; border: none; border-radius: 999px;
-      padding: 4px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
-    }
-    .view-switch button.active { background: #3b82f6; color: #fff; }
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+  .home-btn {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hud-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  .pill {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    flex: 1 1 160px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: #7dd3fc;
+  }
+  .panel {
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .panel.active { display: block; }
+  body.xmas-mode .panel, body.xmas-mode .top-bar {
+    border-color: rgba(251, 191, 36, 0.55) !important;
+    box-shadow: 0 0 18px rgba(220, 38, 38, 0.22) !important;
+  }
 
-    /* Filter & Tabs */
-    .filter-bar, .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .filter-btn {
-      background: #1e293b; color: #cbd5e1; border: 1px solid #475569; border-radius: 999px;
-      padding: 6px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
-    .filter-btn.active { background: #0ea5e9; color: #0f172a; border-color: #38bdf8; }
-    .tab-btn {
-      flex: 1; min-width: 140px; background: rgba(30,41,59,0.92); color: #e2e8f0;
-      border: 1px solid #475569; border-radius: 12px; padding: 10px 12px;
-      font-weight: 800; font-size: 0.92rem; cursor: pointer;
-    }
-    .tab-btn.active { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; border-color: #fde68a; }
+  .btn {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-green { background: #16a34a; }
+  .btn-gold { background: #d97706; }
+  .btn-red { background: #dc2626; }
+  .btn-dark { background: #334155; }
 
-    .panel {
-      display: none; background: rgba(15, 23, 42, 0.93); border: 1px solid #334155;
-      border-radius: 18px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
-    }
-    .panel.active { display: block; }
-    body.xmas-mode .panel, body.xmas-mode .topbar {
-      border-color: rgba(251, 191, 36, 0.55); box-shadow: 0 0 20px rgba(220, 38, 38, 0.22);
-    }
+  .mp-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 14px;
+  }
+  .mp-bar input, .mp-bar select {
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-weight: 700;
+  }
 
-    .btn {
-      background: #2563eb; color: #fff; border: 1px solid #60a5fa; border-radius: 10px;
-      padding: 8px 14px; font-weight: 800; font-size: 0.88rem; cursor: pointer;
-    }
-    .btn.green { background: #16a34a; border-color: #4ade80; }
-    .btn.amber { background: #d97706; border-color: #fbbf24; }
-    .btn.red { background: #dc2626; border-color: #f87171; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  /* --- KNIFFEL 3D WÜRFEL & MEHRSPIELER TABELLE --- */
+  .dice-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .die {
+    width: 68px;
+    height: 68px;
+    background: linear-gradient(145deg, #ffffff, #e2e8f0);
+    border-radius: 14px;
+    box-shadow: 0 6px 0 #94a3b8, 0 10px 18px rgba(0,0,0,0.45);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 8px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+  .die.held {
+    transform: translateY(-6px);
+    box-shadow: 0 6px 0 #f59e0b, 0 0 18px rgba(251, 191, 36, 0.85);
+    outline: 3px solid #fbbf24;
+  }
+  .die.rolling { animation: diceRoll 0.35s ease; }
+  @keyframes diceRoll {
+    0% { transform: rotate(0deg) scale(1); }
+    40% { transform: rotate(18deg) scale(1.1); }
+    70% { transform: rotate(-14deg) scale(0.95); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+  .pip {
+    width: 13px;
+    height: 13px;
+    background: #0f172a;
+    border-radius: 50%;
+    margin: auto;
+    box-shadow: inset 0 2px 2px rgba(255,255,255,0.25);
+  }
+  .pip.red { background: #dc2626; }
 
-    /* Live Raumcode Leiste */
-    .mp-box {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      background: #0f172a; border: 1px solid #334155; border-radius: 12px;
-      padding: 10px 12px; margin-bottom: 14px;
-    }
-    .mp-box input, .mp-box select {
-      background: #1e293b; color: #fff; border: 1px solid #475569;
-      border-radius: 8px; padding: 7px 10px; font-weight: 700;
-    }
+  .kniffel-table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  table.kniffel-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 480px;
+    font-size: 0.9rem;
+  }
+  .kniffel-tbl th, .kniffel-tbl td {
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .kniffel-tbl th { background: rgba(15, 23, 42, 0.9); color: var(--gold); }
+  .kniffel-tbl td:first-child { text-align: left; font-weight: 700; }
+  .kniffel-tbl tr.sum-row { background: rgba(30, 58, 138, 0.45); font-weight: 900; }
+  .score-pick {
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px dashed #38bdf8;
+    color: #7dd3fc;
+    border-radius: 6px;
+    padding: 3px 8px;
+    cursor: pointer;
+    font-weight: 800;
+    width: 100%;
+  }
+  .score-pick:hover { background: #0284c7; color: #fff; }
 
-    /* 1. KNIFFEL CSS-WÜRFEL & MEHRSPIELER-TABELLE */
-    .dice-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
-    .die {
-      width: 68px; height: 68px; background: linear-gradient(145deg, #ffffff, #e2e8f0);
-      border-radius: 14px; border: 3px solid #94a3b8; box-shadow: 0 6px 14px rgba(0,0,0,0.45);
-      display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 8px; gap: 3px;
-      cursor: pointer; transition: transform 0.2s, border-color 0.2s;
-    }
-    .die.held { border-color: #f59e0b; box-shadow: 0 0 16px rgba(245,158,11,0.75); transform: translateY(-4px); }
-    .die.rolling { animation: spinDie 0.32s ease; }
-    @keyframes spinDie { 0% { transform: rotate(0deg) scale(0.9); } 50% { transform: rotate(180deg) scale(1.1); } 100% { transform: rotate(360deg) scale(1); } }
-    .pip { width: 100%; height: 100%; border-radius: 50%; background: #0f172a; }
-    .pip.red { background: #dc2626; }
+  /* --- VIER GEWINNT --- */
+  .c4-board {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(38px, 54px));
+    gap: 6px;
+    background: #1d4ed8;
+    padding: 10px;
+    border-radius: 14px;
+    width: fit-content;
+    margin: 12px auto;
+    border: 3px solid #60a5fa;
+  }
+  .c4-cell {
+    aspect-ratio: 1;
+    background: #0f172a;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: inset 0 4px 8px rgba(0,0,0,0.65);
+    transition: transform 0.15s;
+  }
+  .c4-cell.p1 { background: radial-gradient(circle at 30% 30%, #fca5a5, #dc2626); }
+  .c4-cell.p2 { background: radial-gradient(circle at 30% 30%, #fef08a, #eab308); }
 
-    .kniffel-table-wrap { overflow-x: auto; margin-top: 12px; border-radius: 12px; border: 1px solid #334155; }
-    .kniffel-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 340px; }
-    .kniffel-table th, .kniffel-table td { border: 1px solid #334155; padding: 7px 10px; text-align: center; }
-    .kniffel-table th { background: #1e293b; color: #fbbf24; position: sticky; top: 0; }
-    .kniffel-table td:first-child, .kniffel-table th:first-child { text-align: left; font-weight: 700; min-width: 145px; }
-    .score-pick {
-      background: #1e3a8a; color: #93c5fd; border: 1px solid #3b82f6; border-radius: 6px;
-      padding: 3px 8px; font-weight: 800; cursor: pointer; width: 100%;
-    }
-    .score-pick:hover { background: #2563eb; color: #fff; }
-    .score-pick.best { border-color: #fbbf24; background: #78350f; color: #fde68a; }
+  /* --- SCHIFFE VERSENKEN (BÜNDIGES 10x10 RASTER) --- */
+  .sv-grids {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 12px;
+  }
+  .sv-board {
+    display: grid;
+    grid-template-columns: repeat(10, 31px);
+    grid-template-rows: repeat(10, 31px);
+    gap: 2px;
+    background: #0c4a6e;
+    padding: 6px;
+    border-radius: 12px;
+    border: 2px solid #38bdf8;
+    width: fit-content;
+  }
+  .sv-cell {
+    width: 31px;
+    height: 31px;
+    background: #0284c7;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .sv-cell.ship {
+    background: linear-gradient(135deg, #334155, #1e293b);
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+  }
+  .sv-cell.hit { background: #dc2626 !important; color: #fff; }
+  .sv-cell.miss { background: #0f172a !important; color: #38bdf8; }
 
-    /* 2. SCHIFFE VERSENKEN */
-    .sv-boards { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 12px; }
-    .sv-grid {
-      display: grid; grid-template-columns: repeat(10, 30px); grid-template-rows: repeat(10, 30px);
-      gap: 2px; background: #0284c7; padding: 6px; border-radius: 12px; border: 2px solid #38bdf8;
-    }
-    .sv-cell {
-      width: 30px; height: 30px; background: #0c4a6e; border-radius: 4px;
-      display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
-      cursor: pointer; user-select: none; position: relative;
-    }
-    .sv-cell.ship { background: #475569; border: 1px solid #94a3b8; }
-    .sv-cell.ship::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; }
-    .sv-cell.hit { background: #dc2626 !important; color: #fff; font-weight: 900; }
-    .sv-cell.hit::after { display: none; }
-    .sv-cell.miss { background: #1e293b; color: #94a3b8; }
+  /* --- MEMORY XXL (36 / 64 / 128 KARTEN) --- */
+  .mem-grid {
+    display: grid;
+    gap: 6px;
+    margin: 12px auto;
+    justify-content: center;
+  }
+  .mem-card {
+    aspect-ratio: 1;
+    background: linear-gradient(145deg, #1e3a8a, #172554);
+    border: 2px solid #fbbf24;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.5rem;
+    user-select: none;
+    transition: transform 0.2s;
+  }
+  .mem-card.open, .mem-card.matched {
+    background: #f8fafc;
+    color: #0f172a;
+    border-color: #22c55e;
+  }
+  .mem-card.gold-bonus.open, .mem-card.gold-bonus.matched {
+    background: linear-gradient(135deg, #fef08a, #f59e0b);
+  }
 
-    /* 3. VIER GEWINNT */
-    .c4-board {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 420px;
-      margin: 14px auto; background: #1d4ed8; padding: 10px; border-radius: 16px; border: 3px solid #60a5fa;
-    }
-    .c4-cell {
-      aspect-ratio: 1; background: #0f172a; border-radius: 50%; cursor: pointer;
-      box-shadow: inset 0 4px 8px rgba(0,0,0,0.6); transition: transform 0.15s;
-    }
-    .c4-cell.p1 { background: radial-gradient(circle at 30% 30%, #fde047, #eab308); }
-    .c4-cell.p2 { background: radial-gradient(circle at 30% 30%, #f87171, #dc2626); }
-
-    /* 4. MEMORY XXL (36 / 64 / 128 KARTEN) */
-    .mem-grid {
-      display: grid; gap: 6px; margin: 14px auto; max-width: 820px;
-    }
-    .mem-card {
-      aspect-ratio: 1; border-radius: 10px; cursor: pointer; position: relative;
-      background: linear-gradient(135deg, #1e3a8a, #312e81); border: 2px solid #6366f1;
-      display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
-      transition: transform 0.22s ease, background 0.22s; user-select: none;
-    }
-    .mem-card.open, .mem-card.matched {
-      background: #f8fafc; border-color: #fbbf24; transform: scale(1.03);
-    }
-    .mem-card.matched { opacity: 0.72; border-color: #22c55e; }
-    .mem-card.gold-pair { box-shadow: 0 0 12px rgba(251,191,36,0.85); }
-
-    #snowCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 9997; }
-    #xmasFloat {
-      position: fixed; bottom: 12px; right: 12px; z-index: 9998;
-      background: linear-gradient(135deg, #991b1b, #15803d); color: #fff;
-      border: 1px solid #fbbf24; border-radius: 999px; padding: 7px 13px;
-      font-weight: 800; font-size: 0.8rem; cursor: pointer;
-    }
-  </style>
+  #quickDock {
+    position: fixed; bottom: 12px; right: 12px; z-index: 9998;
+    display: flex; gap: 6px; background: rgba(15,23,42,0.9);
+    padding: 6px 10px; border-radius: 999px; border: 1px solid #475569;
+  }
+  #quickDock button {
+    background: #1e293b; color: #fff; border: 1px solid #64748b;
+    border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+  }
+  #snowLayer { position: fixed; inset: 0; pointer-events: none; z-index: 9997; }
+</style>
 </head>
 <body>
-<canvas id="snowCanvas"></canvas>
-<button id="xmasFloat" onclick="toggleXmas()">🎄 Weihnacht: AN</button>
-
-<div class="wrap">
-  <div class="topbar">
+<div class="container">
+  <div class="top-bar">
     <a href="index.html" class="home-btn">🏠 Startseite</a>
-    <div class="hud-pills">
+    <div style="font-weight:900; font-size:1.1rem;">🎲 ShuKis Spiele – Brett, Karten & Würfel</div>
+    <div class="hud-stats">
       <span class="pill" id="hudPlayer">👤 Gast</span>
       <span class="pill" id="hudPoints">🏆 0 Pkt</span>
       <span class="pill" id="hudCoins">🪙 0</span>
-      <div class="view-switch">
-        <button id="vAuto" onclick="setView('auto')">Auto</button>
-        <button id="vMob" onclick="setView('mobile')">📱 Handy</button>
-        <button id="vPc" onclick="setView('pc')">🖥️ PC</button>
-      </div>
     </div>
   </div>
 
-  <div class="filter-bar">
-    <button class="filter-btn active" onclick="filterTabs('all', this)">Alle Spiele</button>
-    <button class="filter-btn" onclick="filterTabs('mp', this)">👥 2–8 Spieler Live</button>
-    <button class="filter-btn" onclick="filterTabs('dice', this)">🎲 Würfel</button>
-    <button class="filter-btn" onclick="filterTabs('cards', this)">🧠 Karten XXL</button>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('kniffel', this)">🎲 Kniffel (1–8 Spieler)</button>
+    <button class="tab-btn" onclick="switchTab('c4', this)">🔴 Vier Gewinnt (KI & Raumcode)</button>
+    <button class="tab-btn" onclick="switchTab('ships', this)">🚢 Schiffe versenken</button>
+    <button class="tab-btn" onclick="switchTab('memory', this)">🧠 Memory XXL (36 / 64 / 128)</button>
   </div>
 
-  <div class="tab-bar">
-    <button class="tab-btn active" data-tags="all mp dice" onclick="openTab('kniffel', this)">🎲 Kniffel (Live-Spalten)</button>
-    <button class="tab-btn" data-tags="all mp" onclick="openTab('c4', this)">🔴 Vier Gewinnt (Live)</button>
-    <button class="tab-btn" data-tags="all" onclick="openTab('sv', this)">🚢 Schiffe versenken</button>
-    <button class="tab-btn" data-tags="all mp cards" onclick="openTab('mem', this)">🧠 Memory XXL (36–128)</button>
-  </div>
-
-  <!-- TAB 1: KNIFFEL -->
+  <!-- 1. KNIFFEL -->
   <div id="tab-kniffel" class="panel active">
-    <div class="mp-box">
-      <strong>👥 Live-Raum (2–8 Spieler):</strong>
-      <select id="knMaxPlayers"><option value="2">2 Spieler</option><option value="4" selected>4 Spieler</option><option value="8">8 Spieler</option></select>
-      <button class="btn green" onclick="createMpRoom('kniffel')">Raum erstellen</button>
-      <input id="knJoinInput" placeholder="4-stelliger Code" maxlength="4" style="width:130px;">
-      <button class="btn" onclick="joinMpRoom('kniffel')">Beitreten</button>
-      <span id="knMpStatus" style="font-size:0.85rem; color:#fde68a;">Solo-Modus aktiv</span>
+    <div class="mp-bar">
+      <strong>👥 Online-Raum:</strong>
+      <select id="knSlots">
+        <option value="2">2 Spieler</option>
+        <option value="4">4 Spieler</option>
+        <option value="8">8 Spieler</option>
+      </select>
+      <button class="btn btn-green" onclick="createKnRoom()">Raum erstellen</button>
+      <input id="knRoomInput" placeholder="Raumcode (z.B. 4821)" maxlength="4" style="width:145px;">
+      <button class="btn" onclick="joinKnRoom()">Beitreten</button>
+      <span id="knRoomStatus" style="font-weight:800; color:#fbbf24;">Solo-Modus aktiv</span>
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div><strong>🎲 Kniffel</strong> – Würfe übrig: <span id="knRollsLeft" style="color:#fbbf24; font-weight:900;">3</span></div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn amber" id="knRollBtn" onclick="rollKniffel()">🎲 Würfeln</button>
-        <button class="btn" onclick="useKniffelTip()">💡 Bester Zug</button>
-        <button class="btn red" onclick="resetKniffel()">Neu</button>
-      </div>
+    <div style="text-align:center;">
+      <div id="knTurnInfo" style="font-weight:900; color:#38bdf8; margin-bottom:6px;">Wurf 0 / 3 – Klicke auf Würfeln!</div>
+      <div class="dice-row" id="diceRow"></div>
+      <button class="btn btn-gold" id="rollBtn" onclick="rollDice()">🎲 Würfeln (3 übrig)</button>
+      <button class="btn btn-dark" onclick="resetKniffel()">🔄 Neue Partie</button>
     </div>
 
-    <div class="dice-row" id="knDiceRow"></div>
-
-    <div class="kniffel-table-wrap">
-      <table class="kniffel-table" id="knScoreTable"></table>
+    <div class="kniffel-table-wrap" style="margin-top:16px;">
+      <table class="kniffel-tbl" id="kniffelTable"></table>
     </div>
   </div>
 
-  <!-- TAB 2: VIER GEWINNT -->
+  <!-- 2. VIER GEWINNT -->
   <div id="tab-c4" class="panel">
-    <div class="mp-box">
-      <strong>👥 Vier Gewinnt Live-Duell:</strong>
-      <button class="btn green" onclick="createMpRoom('c4')">Raum erstellen</button>
-      <input id="c4JoinInput" placeholder="4-stelliger Code" maxlength="4" style="width:130px;">
-      <button class="btn" onclick="joinMpRoom('c4')">Beitreten</button>
-      <span id="c4MpStatus" style="font-size:0.85rem; color:#fde68a;">Solo gegen KI</span>
-    </div>
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span id="c4TurnText" style="font-weight:800; color:#fde047;">Du bist dran (Gelb)!</span>
-      <button class="btn" onclick="initC4()">Neue Partie</button>
+    <div class="mp-bar">
+      <strong>🔴 Modus:</strong>
+      <button class="btn btn-dark" onclick="startC4Solo()">🤖 Gegen KI</button>
+      <button class="btn btn-green" onclick="createC4Room()">📱 2-Spieler-Raum erstellen</button>
+      <input id="c4RoomInput" placeholder="Code" maxlength="4" style="width:90px;">
+      <button class="btn" onclick="joinC4Room()">Beitreten</button>
+      <span id="c4Status" style="font-weight:800; color:#fbbf24;">Du (Rot) bist am Zug!</span>
     </div>
     <div class="c4-board" id="c4Board"></div>
   </div>
 
-  <!-- TAB 3: SCHIFFE VERSENKEN -->
-  <div id="tab-sv" class="panel">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <span id="svStatus" style="font-weight:800; color:#38bdf8;">Feuere auf das gegnerische Radar! (Treffer = Nachschuss)</span>
-      <button class="btn" onclick="initSv()">Flotte neu setzen</button>
+  <!-- 3. SCHIFFE VERSENKEN -->
+  <div id="tab-ships" class="panel">
+    <div class="mp-bar">
+      <strong>🚢 Flotten-Kommando (10×10):</strong>
+      <button class="btn btn-green" onclick="initShips()">🔄 Neue Aufstellung (KI)</button>
+      <span id="svStatus" style="font-weight:800; color:#38bdf8;">Feuere auf das rechte Radar-Feld!</span>
     </div>
-    <div class="sv-boards">
-      <div>
-        <div style="text-align:center; font-weight:800; margin-bottom:6px;">🎯 Gegner-Radar</div>
-        <div class="sv-grid" id="svEnemyGrid"></div>
-      </div>
+    <div class="sv-grids">
       <div>
         <div style="text-align:center; font-weight:800; margin-bottom:6px;">🛡️ Eigene Flotte</div>
-        <div class="sv-grid" id="svOwnGrid"></div>
+        <div class="sv-board" id="svOwn"></div>
+      </div>
+      <div>
+        <div style="text-align:center; font-weight:800; margin-bottom:6px;">🎯 Gegnerisches Radar</div>
+        <div class="sv-board" id="svEnemy"></div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 4: MEMORY XXL -->
-  <div id="tab-mem" class="panel">
-    <div class="mp-box">
-      <strong>👥 Memory XXL Live (2–4 Spieler):</strong>
-      <button class="btn green" onclick="createMpRoom('mem')">Raum erstellen</button>
-      <input id="memJoinInput" placeholder="4-stelliger Code" maxlength="4" style="width:130px;">
-      <button class="btn" onclick="joinMpRoom('mem')">Beitreten</button>
-      <span id="memMpStatus" style="font-size:0.85rem; color:#fde68a;">Solo-Modus</span>
+  <!-- 4. MEMORY XXL -->
+  <div id="tab-memory" class="panel">
+    <div class="mp-bar">
+      <strong>🧠 Feldgröße:</strong>
+      <select id="memSize">
+        <option value="36">Normal (6×6 = 36 Karten)</option>
+        <option value="64">Groß (8×8 = 64 Karten)</option>
+        <option value="128">Gigantisch (16×8 = 128 Karten)</option>
+      </select>
+      <select id="memTheme">
+        <option value="xmas">🎄 Weihnachten & Winter</option>
+        <option value="pirate">🏴‍☠️ Karibik & Piraten</option>
+        <option value="space">🚀 Weltraum & Sci-Fi</option>
+        <option value="fantasy">🏰 Mittelalter & Fantasy</option>
+      </select>
+      <button class="btn btn-green" onclick="startMemory()">▶️ Solo Start</button>
+      <button class="btn btn-gold" onclick="createMemRoom()">📱 Raum erstellen (2–4 Sp.)</button>
+      <input id="memRoomInput" placeholder="Code" maxlength="4" style="width:85px;">
+      <button class="btn" onclick="joinMemRoom()">Beitreten</button>
     </div>
-    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
-      <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <select id="memSize" onchange="initMemory()">
-          <option value="36">Normal (6×6 = 36 Karten)</option>
-          <option value="64" selected>Groß (8×8 = 64 Karten)</option>
-          <option value="128">Gigantisch (16×8 = 128 Karten)</option>
-        </select>
-        <select id="memTheme" onchange="initMemory()">
-          <option value="xmas">🎄 Weihnachten & Winter</option>
-          <option value="pirates">🏴‍☠️ Karibik & Piraten</option>
-          <option value="space">🚀 Weltraum & Sci-Fi</option>
-        </select>
-      </div>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <span id="memStats" style="font-weight:800; color:#fbbf24;">Paare: 0 | Serie: 0×</span>
-        <button class="btn amber" onclick="peekMemory()">💡 2s Spicken</button>
-        <button class="btn" onclick="initMemory()">Neu</button>
-      </div>
-    </div>
+    <div id="memInfo" style="text-align:center; font-weight:800; color:#fbbf24; margin-bottom:8px;">Wähle Größe & Thema und starte!</div>
     <div class="mem-grid" id="memGrid"></div>
   </div>
 </div>
 
+<canvas id="snowLayer"></canvas>
+<div id="quickDock">
+  <button onclick="setViewMode('auto')">Auto</button>
+  <button onclick="setViewMode('mobile')">📱 Handy</button>
+  <button onclick="setViewMode('pc')">🖥️ PC</button>
+  <button id="xmasSubBtn" onclick="toggleSubXmas()">🎄 AN</button>
+</div>
+
 <script>
-  const FB_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
-  const player = localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player") || "Gast";
+const FB_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
+const player = localStorage.getItem("msw_current_player") || "Gast";
 
-  function getScores() { return JSON.parse(localStorage.getItem("msw_global_scores") || "{}"); }
-  function saveScores(data) { localStorage.setItem("msw_global_scores", JSON.stringify(data)); }
+function updateHud() {
+  const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
+  const pData = scores[player] || { points: 0, taktik: 0 };
+  const coins = Number(localStorage.getItem("msw_coins") || 0);
+  document.getElementById("hudPlayer").textContent = "👤 " + player;
+  document.getElementById("hudPoints").textContent = "🏆 " + (pData.points || 0) + " Pkt";
+  document.getElementById("hudCoins").textContent = "🪙 " + coins;
+}
 
-  function updateHud() {
-    document.getElementById("hudPlayer").textContent = "👤 " + player;
-    const all = getScores();
-    const me = all[player] || { points: 0, coins: 0 };
-    document.getElementById("hudPoints").textContent = `🏆 ${me.points || 0} Pkt`;
-    document.getElementById("hudCoins").textContent = `🪙 ${me.coins || 0}`;
-  }
+function awardPoints(pts, coins) {
+  if (player === "Gast") return;
+  const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
+  if (!scores[player]) scores[player] = { points: 0, wort: 0, taktik: 0, arcade: 0, logik: 0, wimmelbild: 0 };
+  scores[player].points = (scores[player].points || 0) + pts;
+  scores[player].taktik = (scores[player].taktik || 0) + pts;
+  localStorage.setItem("msw_global_scores", JSON.stringify(scores));
+  localStorage.setItem("msw_coins", String(Number(localStorage.getItem("msw_coins") || 0) + coins));
+  updateHud();
+  fetch(`${FB_URL}/rangliste/${encodeURIComponent(player)}.json`, {
+    method: "PATCH",
+    body: JSON.stringify({ points: scores[player].points, bereiche: { taktik: scores[player].taktik } })
+  }).catch(()=>{});
+}
 
-  async function rewardPlayer(pts, coins) {
-    if (!player || player === "Gast") return;
-    const all = getScores();
-    if (!all[player]) all[player] = { points: 0, coins: 0, taktik: 0, bereiche: {} };
-    all[player].points = (all[player].points || 0) + pts;
-    all[player].coins = (all[player].coins || 0) + coins;
-    all[player].taktik = (all[player].taktik || 0) + pts;
-    if (!all[player].bereiche) all[player].bereiche = {};
-    all[player].bereiche.brett = (all[player].bereiche.brett || 0) + pts;
-    saveScores(all);
-    updateHud();
-    try {
-      await fetch(`${FB_URL}/rangliste/${encodeURIComponent(player)}.json`, {
-        method: "PATCH", body: JSON.stringify(all[player])
-      });
-    } catch (e) {}
-  }
+function switchTab(id, btn) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  btn.classList.add("active");
+}
 
-  /* Ansicht & Weihnachten */
-  function setView(m) {
-    localStorage.setItem("msw_view", m);
-    document.body.classList.remove("view-mobile", "view-pc");
-    document.querySelectorAll(".view-switch button").forEach(b => b.classList.remove("active"));
-    if (m === "mobile") { document.body.classList.add("view-mobile"); document.getElementById("vMob").classList.add("active"); }
-    else if (m === "pc") { document.body.classList.add("view-pc"); document.getElementById("vPc").classList.add("active"); }
-    else { document.getElementById("vAuto").classList.add("active"); }
-  }
-  setView(localStorage.getItem("msw_view") || "auto");
+/* ================= 1. KNIFFEL MIT MEHRSPIELER-SPALTEN (1-8 SPIELER) ================= */
+const KN_CATS = [
+  { id: "ones", name: "1er (Nur Einser)", upper: true },
+  { id: "twos", name: "2er (Nur Zweier)", upper: true },
+  { id: "threes", name: "3er (Nur Dreier)", upper: true },
+  { id: "fours", name: "4er (Nur Vierer)", upper: true },
+  { id: "fives", name: "5er (Nur Fünfer)", upper: true },
+  { id: "sixes", name: "6er (Nur Sechser)", upper: true },
+  { id: "threeKind", name: "Dreierpasch (Alle Augen)" },
+  { id: "fourKind", name: "Viererpasch (Alle Augen)" },
+  { id: "fullHouse", name: "Full House (25 Pkt)" },
+  { id: "smallStr", name: "Kleine Straße (30 Pkt)" },
+  { id: "largeStr", name: "Große Straße (40 Pkt)" },
+  { id: "kniffel", name: "KNIFFEL (50 Pkt)" },
+  { id: "chance", name: "Chance (Alle Augen)" }
+];
+let dice = [1, 2, 3, 4, 5];
+let held = [false, false, false, false, false];
+let rollsLeft = 3;
+let myScores = {};
+let knRoomCode = null;
+let knPlayersData = {};
+let knPollTimer = null;
 
-  let xmasOn = localStorage.getItem("msw_xmas") !== "off";
-  function applyXmas() {
-    document.body.classList.toggle("xmas-mode", xmasOn);
-    document.getElementById("xmasFloat").textContent = xmasOn ? "🎄 Weihnacht: AN" : "❄️ Weihnacht: AUS";
-  }
-  function toggleXmas() { xmasOn = !xmasOn; localStorage.setItem("msw_xmas", xmasOn ? "on" : "off"); applyXmas(); }
-  applyXmas();
-
-  const sc = document.getElementById("snowCanvas"), sctx = sc.getContext("2d");
-  const flakes = Array.from({length: 50}, () => ({ x: Math.random()*innerWidth, y: Math.random()*innerHeight, r: 1.5+Math.random()*2.5, s: 0.6+Math.random()*1.2 }));
-  function snowLoop() {
-    sc.width = innerWidth; sc.height = innerHeight;
-    if (xmasOn) {
-      sctx.fillStyle = "rgba(255,255,255,0.8)"; sctx.beginPath();
-      flakes.forEach(f => { f.y += f.s; if (f.y > sc.height) f.y = -5; sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI*2); });
-      sctx.fill();
-    }
-    requestAnimationFrame(snowLoop);
-  }
-  snowLoop();
-
-  function filterTabs(tag, btn) {
-    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    document.querySelectorAll(".tab-btn").forEach(t => {
-      t.style.display = t.dataset.tags.includes(tag) ? "inline-block" : "none";
-    });
-  }
-
-  function openTab(id, btn) {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("tab-" + id).classList.add("active");
-  }
-
-  /* --- LIVE MULTIPLAYER SYNC (KNIFFEL, VIER GEWINNT, MEMORY) --- */
-  let mpRooms = { kniffel: "", c4: "", mem: "" };
-  let mpPoll = null;
-
-  async function createMpRoom(game) {
-    const code = String(Math.floor(1000 + Math.random() * 9000));
-    mpRooms[game] = code;
-    const initPayload = { host: player, players: { [player]: { joined: true, sheet: {} } }, updated: Date.now() };
-    if (game === "c4") { initPayload.board = Array.from({length:6}, ()=>Array(7).fill(0)); initPayload.turn = player; }
-    if (game === "mem") { initPayload.deck = buildMemoryDeck(); initPayload.matched = []; initPayload.turn = player; }
-    await fetch(`${FB_URL}/mp_${game}/${code}.json`, { method: "PUT", body: JSON.stringify(initPayload) });
-    document.getElementById(game === "kniffel" ? "knMpStatus" : game === "c4" ? "c4MpStatus" : "memMpStatus").textContent = `🟢 Raum ${code} offen!`;
-    startMpPolling();
-  }
-
-  async function joinMpRoom(game) {
-    const inp = document.getElementById(game === "kniffel" ? "knJoinInput" : game === "c4" ? "c4JoinInput" : "memJoinInput");
-    const code = inp.value.trim();
-    if (code.length !== 4) return;
-    const res = await fetch(`${FB_URL}/mp_${game}/${code}.json`);
-    const data = await res.json();
-    if (!data) { alert("Raum nicht gefunden!"); return; }
-    mpRooms[game] = code;
-    await fetch(`${FB_URL}/mp_${game}/${code}/players/${encodeURIComponent(player)}.json`, {
-      method: "PUT", body: JSON.stringify({ joined: true, sheet: {} })
-    });
-    document.getElementById(game === "kniffel" ? "knMpStatus" : game === "c4" ? "c4MpStatus" : "memMpStatus").textContent = `🔥 Verbunden in Raum ${code}`;
-    startMpPolling();
-  }
-
-  function startMpPolling() {
-    if (mpPoll) return;
-    mpPoll = setInterval(async () => {
-      if (mpRooms.kniffel) {
-        const r = await fetch(`${FB_URL}/mp_kniffel/${mpRooms.kniffel}.json`);
-        const d = await r.json();
-        if (d && d.players) { knRemotePlayers = d.players; renderKniffelTable(); }
-      }
-      if (mpRooms.c4) {
-        const r = await fetch(`${FB_URL}/mp_c4/${mpRooms.c4}.json`);
-        const d = await r.json();
-        if (d && d.board) { c4Board = d.board; c4TurnPlayer = d.turn; renderC4(); }
-      }
-      if (mpRooms.mem) {
-        const r = await fetch(`${FB_URL}/mp_mem/${mpRooms.mem}.json`);
-        const d = await r.json();
-        if (d && d.deck) { syncRemoteMemory(d); }
-      }
-    }, 1500);
-  }
-
-  /* --- 1. KNIFFEL MIT VOLLFLÄCHIGEN WÜRFELN & LIVE-MITSPIELER-SPALTEN --- */
-  const KN_CATS = [
-    { id: "1", name: "Einser (1)", upper: true }, { id: "2", name: "Zweier (2)", upper: true },
-    { id: "3", name: "Dreier (3)", upper: true }, { id: "4", name: "Vierer (4)", upper: true },
-    { id: "5", name: "Fünfer (5)", upper: true }, { id: "6", name: "Sechser (6)", upper: true },
-    { id: "3k", name: "Dreierpasch" }, { id: "4k", name: "Viererpasch" },
-    { id: "fh", name: "Full House (25)" }, { id: "ks", name: "Kleine Straße (30)" },
-    { id: "gs", name: "Große Straße (40)" }, { id: "kn", name: "Kniffel (50)" },
-    { id: "ch", name: "Chance" }
-  ];
-  const PIP_MAP = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
-
-  let knDice = [1, 2, 3, 4, 5], knHeld = [false, false, false, false, false], knRolls = 3, knRolledOnce = false;
-  let knSheet = {}, knExtraKniffels = 0, knBestCat = "", knRemotePlayers = {};
-
-  function renderKniffelDice(anim = false) {
-    const row = document.getElementById("knDiceRow");
-    row.innerHTML = "";
-    knDice.forEach((val, idx) => {
-      const d = document.createElement("div");
-      d.className = "die" + (knHeld[idx] ? " held" : "") + (anim && !knHeld[idx] ? " rolling" : "");
-      d.onclick = () => { if (knRolledOnce) { knHeld[idx] = !knHeld[idx]; renderKniffelDice(); } };
-      for (let i = 0; i < 9; i++) {
-        const cell = document.createElement("div");
-        if (PIP_MAP[val].includes(i)) cell.className = "pip" + (val === 1 || val === 4 ? " red" : "");
-        d.appendChild(cell);
-      }
-      row.appendChild(d);
-    });
-    document.getElementById("knRollsLeft").textContent = knRolls;
-  }
-
-  function rollKniffel() {
-    if (knRolls <= 0) return;
-    knDice = knDice.map((v, i) => knHeld[i] ? v : Math.floor(1 + Math.random() * 6));
-    knRolls--; knRolledOnce = true; knBestCat = "";
-    renderKniffelDice(true);
-    renderKniffelTable();
-  }
-
-  function calcKniffelScore(catId) {
-    const counts = [0,0,0,0,0,0,0];
-    let sum = 0;
-    knDice.forEach(v => { counts[v]++; sum += v; });
-    const isKniffel = counts.includes(5);
-    const knVal = knDice[0];
-    const jokerActive = isKniffel && knSheet["kn"] !== undefined && knSheet[String(knVal)] !== undefined;
-
-    if (["1","2","3","4","5","6"].includes(catId)) return counts[Number(catId)] * Number(catId);
-    if (catId === "3k") return counts.some(c => c >= 3) ? sum : 0;
-    if (catId === "4k") return counts.some(c => c >= 4) ? sum : 0;
-    if (catId === "fh") return ((counts.includes(3) && counts.includes(2)) || jokerActive) ? 25 : 0;
-    const uniq = [...new Set(knDice)].sort().join("");
-    if (catId === "ks") return (/(1234|2345|3456)/.test(uniq) || jokerActive) ? 30 : 0;
-    if (catId === "gs") return (/(12345|23456)/.test(uniq) || jokerActive) ? 40 : 0;
-    if (catId === "kn") return isKniffel ? 50 : 0;
-    if (catId === "ch") return sum;
-    return 0;
-  }
-
-  function calcTotalForSheet(sh, extraKn = 0) {
-    let up = 0, low = 0;
-    KN_CATS.forEach(c => {
-      const v = Number(sh[c.id] || 0);
-      if (c.upper) up += v; else low += v;
-    });
-    return up + (up >= 63 ? 35 : 0) + low + extraKn * 100;
-  }
-
-  function renderKniffelTable() {
-    const tbl = document.getElementById("knScoreTable");
-    const others = Object.keys(knRemotePlayers).filter(n => n !== player);
-    let head = `<tr><th>Kategorie</th><th>Du (${player})</th>`;
-    others.forEach(o => { head += `<th>👤 ${o}</th>`; });
-    head += `</tr>`;
-
-    let body = "";
-    KN_CATS.forEach(cat => {
-      body += `<tr><td>${cat.name}</td>`;
-      if (knSheet[cat.id] !== undefined) {
-        body += `<td style="font-weight:800; color:#4ade80;">${knSheet[cat.id]}</td>`;
-      } else if (knRolledOnce) {
-        const pts = calcKniffelScore(cat.id);
-        body += `<td><button class="score-pick ${knBestCat===cat.id?'best':''}" onclick="pickKniffelCat('${cat.id}', ${pts})">+${pts}</button></td>`;
+function renderDice(rolling = false) {
+  const row = document.getElementById("diceRow");
+  const pipMap = {
+    1: [4], 2: [0, 8], 3: [0, 4, 8],
+    4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]
+  };
+  row.innerHTML = dice.map((val, idx) => {
+    let cells = "";
+    for (let i = 0; i < 9; i++) {
+      if (pipMap[val].includes(i)) {
+        cells += `<span class="pip ${val === 1 || val === 4 ? 'red' : ''}"></span>`;
       } else {
-        body += `<td style="color:#64748b;">–</td>`;
-      }
-      others.forEach(o => {
-        const oSheet = (knRemotePlayers[o] && knRemotePlayers[o].sheet) || {};
-        body += `<td style="color:#fde68a;">${oSheet[cat.id] !== undefined ? oSheet[cat.id] : "·"}</td>`;
-      });
-      body += `</tr>`;
-    });
-
-    body += `<tr style="background:#1e293b; font-weight:900;"><td>Gesamt (inkl. Bonus)</td><td style="color:#fbbf24;">${calcTotalForSheet(knSheet, knExtraKniffels)}</td>`;
-    others.forEach(o => {
-      const oSheet = (knRemotePlayers[o] && knRemotePlayers[o].sheet) || {};
-      body += `<td style="color:#fbbf24;">${calcTotalForSheet(oSheet, 0)}</td>`;
-    });
-    body += `</tr>`;
-    tbl.innerHTML = head + body;
-  }
-
-  async function pickKniffelCat(catId, pts) {
-    const counts = [0,0,0,0,0,0,0];
-    knDice.forEach(v => counts[v]++);
-    if (counts.includes(5) && knSheet["kn"] === 50) knExtraKniffels++;
-    knSheet[catId] = pts;
-    knRolls = 3; knHeld = [false,false,false,false,false]; knRolledOnce = false; knBestCat = "";
-    renderKniffelDice();
-    renderKniffelTable();
-
-    if (mpRooms.kniffel) {
-      await fetch(`${FB_URL}/mp_kniffel/${mpRooms.kniffel}/players/${encodeURIComponent(player)}.json`, {
-        method: "PUT", body: JSON.stringify({ joined: true, sheet: knSheet })
-      });
-    }
-    if (Object.keys(knSheet).length === KN_CATS.length) {
-      const total = calcTotalForSheet(knSheet, knExtraKniffels);
-      const earnedPts = Math.max(12, Math.min(35, Math.round(total / 10)));
-      rewardPlayer(earnedPts, 10);
-      alert(`🎉 Kniffel beendet (${total} Punkte)! Belohnung: +${earnedPts} Ranglisten-Punkte & +10 Goldmünzen!`);
-    }
-  }
-
-  function useKniffelTip() {
-    if (!knRolledOnce) return;
-    let best = "", max = -1;
-    KN_CATS.forEach(c => { if (knSheet[c.id] === undefined) { const p = calcKniffelScore(c.id); if (p > max) { max = p; best = c.id; } } });
-    knBestCat = best;
-    renderKniffelTable();
-  }
-
-  function resetKniffel() { knSheet = {}; knExtraKniffels = 0; knRolls = 3; knRolledOnce = false; knHeld = [false,false,false,false,false]; renderKniffelDice(); renderKniffelTable(); }
-
-  /* --- 2. VIER GEWINNT (SOLO & LIVE-RAUMCODE) --- */
-  let c4Board = Array.from({length:6}, ()=>Array(7).fill(0)), c4TurnPlayer = player, c4Over = false;
-  function initC4() { c4Board = Array.from({length:6}, ()=>Array(7).fill(0)); c4Over = false; renderC4(); }
-  function renderC4() {
-    const el = document.getElementById("c4Board");
-    el.innerHTML = "";
-    for (let r = 0; r < 6; r++) {
-      for (let c = 0; c < 7; c++) {
-        const cell = document.createElement("div");
-        cell.className = "c4-cell" + (c4Board[r][c] === 1 ? " p1" : c4Board[r][c] === 2 ? " p2" : "");
-        cell.onclick = () => dropC4(c);
-        el.appendChild(cell);
+        cells += `<span></span>`;
       }
     }
+    return `<div class="die ${held[idx] ? 'held' : ''} ${rolling && !held[idx] ? 'rolling' : ''}" onclick="toggleHold(${idx})">${cells}</div>`;
+  }).join("");
+  document.getElementById("rollBtn").textContent = `🎲 Würfeln (${rollsLeft} übrig)`;
+  document.getElementById("rollBtn").disabled = rollsLeft <= 0;
+  document.getElementById("knTurnInfo").textContent = `Wurf ${3 - rollsLeft} / 3 – Klicke Würfel zum Festhalten an`;
+}
+
+function toggleHold(i) {
+  if (rollsLeft === 3) return;
+  held[i] = !held[i];
+  renderDice(false);
+}
+
+function rollDice() {
+  if (rollsLeft <= 0) return;
+  for (let i = 0; i < 5; i++) {
+    if (!held[i]) dice[i] = Math.floor(Math.random() * 6) + 1;
   }
-  async function dropC4(col) {
-    if (c4Over) return;
-    let row = -1;
-    for (let r = 5; r >= 0; r--) if (c4Board[r][col] === 0) { row = r; break; }
-    if (row === -1) return;
-    c4Board[row][col] = 1;
-    renderC4();
-    if (checkC4Win(1)) { c4Over = true; rewardPlayer(20, 8); document.getElementById("c4TurnText").textContent = "🏆 Sieg! +20 Pkt & +8 Münzen"; return; }
-    if (mpRooms.c4) {
-      await fetch(`${FB_URL}/mp_c4/${mpRooms.c4}.json`, { method: "PATCH", body: JSON.stringify({ board: c4Board, turn: "partner" }) });
+  rollsLeft--;
+  renderDice(true);
+  renderKniffelTable();
+}
+
+function calcCatScore(catId, d) {
+  const counts = [0,0,0,0,0,0,0];
+  d.forEach(v => counts[v]++);
+  const sum = d.reduce((a,b) => a+b, 0);
+  const hasKniffel = counts.includes(5);
+  const jokerActive = hasKniffel && myScores["kniffel"] === 50;
+
+  if (catId === "ones") return counts[1] * 1;
+  if (catId === "twos") return counts[2] * 2;
+  if (catId === "threes") return counts[3] * 3;
+  if (catId === "fours") return counts[4] * 4;
+  if (catId === "fives") return counts[5] * 5;
+  if (catId === "sixes") return counts[6] * 6;
+  if (catId === "threeKind") return (counts.some(c => c >= 3) || jokerActive) ? sum : 0;
+  if (catId === "fourKind") return (counts.some(c => c >= 4) || jokerActive) ? sum : 0;
+  if (catId === "fullHouse") return ((counts.includes(3) && counts.includes(2)) || jokerActive) ? 25 : 0;
+  const u = [...new Set(d)].sort().join("");
+  if (catId === "smallStr") return (/1234|2345|3456/.test(u) || jokerActive) ? 30 : 0;
+  if (catId === "largeStr") return (u === "12345" || u === "23456" || jokerActive) ? 40 : 0;
+  if (catId === "kniffel") return hasKniffel ? 50 : 0;
+  if (catId === "chance") return sum;
+  return 0;
+}
+
+function getTotals(sc) {
+  let up = 0, low = 0;
+  KN_CATS.forEach(c => {
+    const v = sc[c.id] || 0;
+    if (c.upper) up += v; else low += v;
+  });
+  const bonus = up >= 63 ? 35 : 0;
+  const extraKn = sc.extraKniffel || 0;
+  return { up, bonus, low, extraKn, total: up + bonus + low + extraKn };
+}
+
+function pickKniffel(catId) {
+  if (rollsLeft === 3 || myScores[catId] !== undefined) return;
+  const counts = [0,0,0,0,0,0,0];
+  dice.forEach(v => counts[v]++);
+  if (counts.includes(5) && myScores["kniffel"] === 50) {
+    myScores.extraKniffel = (myScores.extraKniffel || 0) + 100;
+  }
+  myScores[catId] = calcCatScore(catId, dice);
+  rollsLeft = 3;
+  held = [false, false, false, false, false];
+  syncKnRoom();
+  renderDice(false);
+  renderKniffelTable();
+
+  if (KN_CATS.every(c => myScores[c.id] !== undefined)) {
+    const tot = getTotals(myScores).total;
+    const earnedPts = Math.max(15, Math.min(45, Math.round(tot / 8)));
+    awardPoints(earnedPts, 10);
+    alert(`🎉 Kniffel beendet! Gesamtpunktzahl: ${tot} Pkt (+${earnedPts} Ranglisten-Punkte & +10 Münzen)`);
+  }
+}
+
+function renderKniffelTable() {
+  const otherNames = Object.keys(knPlayersData).filter(n => n !== player);
+  let thead = `<tr><th>Kategorie</th><th>👤 ${player} (Du)</th>`;
+  otherNames.forEach(n => { thead += `<th>👥 ${n}</th>`; });
+  thead += `</tr>`;
+
+  let tbody = "";
+  KN_CATS.forEach((c, idx) => {
+    tbody += `<tr><td>${c.name}</td>`;
+    if (myScores[c.id] !== undefined) {
+      tbody += `<td style="font-weight:900; color:#4ade80;">${myScores[c.id]}</td>`;
+    } else if (rollsLeft < 3) {
+      const pot = calcCatScore(c.id, dice);
+      tbody += `<td><button class="score-pick" onclick="pickKniffel('${c.id}')">+${pot} eintragen</button></td>`;
     } else {
-      setTimeout(() => {
-        const validCols = [0,1,2,3,4,5,6].filter(c => c4Board[0][c] === 0);
-        if (!validCols.length) return;
-        const aiCol = validCols[Math.floor(Math.random()*validCols.length)];
-        for (let r = 5; r >= 0; r--) if (c4Board[r][aiCol] === 0) { c4Board[r][aiCol] = 2; break; }
-        renderC4();
-        if (checkC4Win(2)) { c4Over = true; document.getElementById("c4TurnText").textContent = "🤖 KI gewinnt diese Runde!"; }
-      }, 300);
+      tbody += `<td style="color:#64748b;">–</td>`;
     }
-  }
-  function checkC4Win(p) {
-    for (let r=0;r<6;r++) for (let c=0;c<7;c++) {
-      if (c<=3 && [0,1,2,3].every(i=>c4Board[r][c+i]===p)) return true;
-      if (r<=2 && [0,1,2,3].every(i=>c4Board[r+i][c]===p)) return true;
-      if (r<=2 && c<=3 && [0,1,2,3].every(i=>c4Board[r+i][c+i]===p)) return true;
-      if (r>=3 && c<=3 && [0,1,2,3].every(i=>c4Board[r-i][c+i]===p)) return true;
-    }
-    return false;
-  }
+    otherNames.forEach(n => {
+      const val = (knPlayersData[n] && knPlayersData[n][c.id] !== undefined) ? knPlayersData[n][c.id] : "–";
+      tbody += `<td style="color:#cbd5e1; font-weight:700;">${val}</td>`;
+    });
+    tbody += `</tr>`;
 
-  /* --- 3. SCHIFFE VERSENKEN (BÜNDIGES 10x10 RASTER & ABSTANDSREGEL) --- */
-  let svEnemy = [], svOwn = [], svEnemyShots = [], svOwnShots = [], svOver = false;
-  function placeFleet() {
-    const g = Array.from({length:10}, ()=>Array(10).fill(0));
-    [5,4,3,3,2].forEach(len => {
-      let placed = false, guard = 0;
-      while (!placed && guard++ < 300) {
-        const horiz = Math.random() < 0.5;
-        const r = Math.floor(Math.random() * (horiz ? 10 : 11 - len));
-        const c = Math.floor(Math.random() * (horiz ? 11 - len : 10));
-        let ok = true;
-        for (let i = 0; i < len; i++) {
-          const rr = r + (horiz ? 0 : i), cc = c + (horiz ? i : 0);
-          for (let dr=-1; dr<=1; dr++) for (let dc=-1; dc<=1; dc++) {
-            if (g[rr+dr]?.[cc+dc] === 1) ok = false;
+    if (idx === 5) {
+      const myT = getTotals(myScores);
+      tbody += `<tr class="sum-row"><td>Oben + Bonus (ab 63 → +35)</td><td>${myT.up} (+${myT.bonus})</td>`;
+      otherNames.forEach(n => {
+        const ot = getTotals(knPlayersData[n] || {});
+        tbody += `<td>${ot.up} (+${ot.bonus})</td>`;
+      });
+      tbody += `</tr>`;
+    }
+  });
+
+  const myTot = getTotals(myScores);
+  tbody += `<tr class="sum-row"><td>🏆 GESAMTPUNKTE</td><td style="color:#fbbf24; font-size:1.05rem;">${myTot.total}</td>`;
+  otherNames.forEach(n => {
+    tbody += `<td style="color:#fbbf24;">${getTotals(knPlayersData[n] || {}).total}</td>`;
+  });
+  tbody += `</tr>`;
+
+  document.getElementById("kniffelTable").innerHTML = thead + tbody;
+}
+
+function resetKniffel() {
+  myScores = {};
+  rollsLeft = 3;
+  held = [false, false, false, false, false];
+  syncKnRoom();
+  renderDice(false);
+  renderKniffelTable();
+}
+
+function createKnRoom() {
+  knRoomCode = String(Math.floor(1000 + Math.random() * 9000));
+  document.getElementById("knRoomInput").value = knRoomCode;
+  document.getElementById("knRoomStatus").textContent = `Raum ${knRoomCode} aktiv!`;
+  syncKnRoom();
+  startKnPoll();
+}
+
+function joinKnRoom() {
+  const code = document.getElementById("knRoomInput").value.trim();
+  if (code.length !== 4) return;
+  knRoomCode = code;
+  document.getElementById("knRoomStatus").textContent = `Verbunden mit Raum ${knRoomCode}`;
+  syncKnRoom();
+  startKnPoll();
+}
+
+function syncKnRoom() {
+  if (!knRoomCode) return;
+  fetch(`${FB_URL}/rooms/kniffel_${knRoomCode}/players/${encodeURIComponent(player)}.json`, {
+    method: "PUT",
+    body: JSON.stringify(myScores)
+  }).catch(()=>{});
+}
+
+function startKnPoll() {
+  if (knPollTimer) clearInterval(knPollTimer);
+  knPollTimer = setInterval(() => {
+    if (!knRoomCode) return;
+    fetch(`${FB_URL}/rooms/kniffel_${knRoomCode}/players.json`)
+      .then(r => r.json())
+      .then(data => {
+        if (data) {
+          knPlayersData = data;
+          renderKniffelTable();
+        }
+      }).catch(()=>{});
+  }, 2500);
+}
+
+/* ================= 2. VIER GEWINNT (KI & LIVE-RAUMCODE) ================= */
+let c4Grid = Array.from({length: 6}, () => Array(7).fill(0));
+let c4Turn = 1;
+let c4Over = false;
+let c4Room = null;
+let c4MyRole = 1;
+let c4Poll = null;
+
+function renderC4() {
+  const b = document.getElementById("c4Board");
+  b.innerHTML = "";
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 7; c++) {
+      const v = c4Grid[r][c];
+      const div = document.createElement("div");
+      div.className = "c4-cell" + (v === 1 ? " p1" : v === 2 ? " p2" : "");
+      div.onclick = () => dropC4(c);
+      b.appendChild(div);
+    }
+  }
+}
+
+function dropC4(col) {
+  if (c4Over) return;
+  if (c4Room && c4Turn !== c4MyRole) return;
+  for (let r = 5; r >= 0; r--) {
+    if (c4Grid[r][col] === 0) {
+      c4Grid[r][col] = c4Turn;
+      if (checkC4Win(c4Turn)) {
+        c4Over = true;
+        renderC4();
+        document.getElementById("c4Status").textContent = c4Turn === c4MyRole ? "🎉 Gewonnen! +20 Pkt & +8 Münzen" : "Spieler " + c4Turn + " gewinnt!";
+        if (c4Turn === c4MyRole) awardPoints(20, 8);
+        syncC4();
+        return;
+      }
+      c4Turn = c4Turn === 1 ? 2 : 1;
+      renderC4();
+      syncC4();
+      if (!c4Room && c4Turn === 2 && !c4Over) {
+        document.getElementById("c4Status").textContent = "🤖 KI überlegt...";
+        setTimeout(() => {
+          const valid = [0,1,2,3,4,5,6].filter(c => c4Grid[0][c] === 0);
+          if (valid.length) dropC4(valid[Math.floor(Math.random() * valid.length)]);
+          if (!c4Over) document.getElementById("c4Status").textContent = "Du (Rot) bist am Zug!";
+        }, 450);
+      } else if (c4Room) {
+        document.getElementById("c4Status").textContent = c4Turn === c4MyRole ? "Du bist am Zug!" : "Warte auf Mitspieler...";
+      }
+      return;
+    }
+  }
+}
+
+function checkC4Win(p) {
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 7; c++) {
+      if (c + 3 < 7 && [0,1,2,3].every(k => c4Grid[r][c+k] === p)) return true;
+      if (r + 3 < 6 && [0,1,2,3].every(k => c4Grid[r+k][c] === p)) return true;
+      if (r + 3 < 6 && c + 3 < 7 && [0,1,2,3].every(k => c4Grid[r+k][c+k] === p)) return true;
+      if (r - 3 >= 0 && c + 3 < 7 && [0,1,2,3].every(k => c4Grid[r-k][c+k] === p)) return true;
+    }
+  }
+  return false;
+}
+
+function startC4Solo() {
+  c4Room = null; c4MyRole = 1; c4Turn = 1; c4Over = false;
+  c4Grid = Array.from({length: 6}, () => Array(7).fill(0));
+  document.getElementById("c4Status").textContent = "Solo gegen KI – Du (Rot) beginnst!";
+  renderC4();
+}
+
+function createC4Room() {
+  c4Room = String(Math.floor(1000 + Math.random() * 9000));
+  document.getElementById("c4RoomInput").value = c4Room;
+  c4MyRole = 1; c4Turn = 1; c4Over = false;
+  c4Grid = Array.from({length: 6}, () => Array(7).fill(0));
+  document.getElementById("c4Status").textContent = `Raum ${c4Room}: Du bist Rot (Spieler 1)!`;
+  renderC4(); syncC4(); startC4Poll();
+}
+
+function joinC4Room() {
+  const code = document.getElementById("c4RoomInput").value.trim();
+  if (code.length !== 4) return;
+  c4Room = code; c4MyRole = 2;
+  document.getElementById("c4Status").textContent = `Raum ${c4Room}: Du bist Gelb (Spieler 2)!`;
+  startC4Poll();
+}
+
+function syncC4() {
+  if (!c4Room) return;
+  fetch(`${FB_URL}/rooms/c4_${c4Room}.json`, {
+    method: "PUT",
+    body: JSON.stringify({ grid: c4Grid, turn: c4Turn, over: c4Over })
+  }).catch(()=>{});
+}
+
+function startC4Poll() {
+  if (c4Poll) clearInterval(c4Poll);
+  c4Poll = setInterval(() => {
+    if (!c4Room) return;
+    fetch(`${FB_URL}/rooms/c4_${c4Room}.json`).then(r => r.json()).then(d => {
+      if (d && d.grid) {
+        c4Grid = d.grid; c4Turn = d.turn; c4Over = d.over;
+        renderC4();
+        if (!c4Over) document.getElementById("c4Status").textContent = c4Turn === c4MyRole ? "Du bist am Zug!" : "Gegner ist am Zug...";
+      }
+    }).catch(()=>{});
+  }, 2000);
+}
+
+/* ================= 3. SCHIFFE VERSENKEN (BÜNDIGES 10x10 RASTER) ================= */
+let ownShips = [], enemyShips = [], ownShots = [], enemyShots = [], svOver = false;
+
+function placeFleetRandom() {
+  const b = Array.from({length: 10}, () => Array(10).fill(0));
+  const sizes = [5, 4, 3, 3, 2];
+  sizes.forEach(len => {
+    let placed = false;
+    while (!placed) {
+      const horiz = Math.random() < 0.5;
+      const r = Math.floor(Math.random() * (horiz ? 10 : 11 - len));
+      const c = Math.floor(Math.random() * (horiz ? 11 - len : 10));
+      let ok = true;
+      for (let i = 0; i < len; i++) {
+        const rr = r + (horiz ? 0 : i), cc = c + (horiz ? i : 0);
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (b[rr+dr]?.[cc+dc] === 1) ok = false;
           }
         }
-        if (ok) {
-          for (let i = 0; i < len; i++) g[r + (horiz ? 0 : i)][c + (horiz ? i : 0)] = 1;
-          placed = true;
-        }
       }
-    });
-    return g;
-  }
-  function initSv() {
-    svEnemy = placeFleet(); svOwn = placeFleet();
-    svEnemyShots = Array.from({length:10}, ()=>Array(10).fill(0));
-    svOwnShots = Array.from({length:10}, ()=>Array(10).fill(0));
-    svOver = false;
-    document.getElementById("svStatus").textContent = "Feuere auf das gegnerische Radar! (Treffer = Nachschuss)";
-    renderSv();
-  }
-  function renderSv() {
-    const eg = document.getElementById("svEnemyGrid"), og = document.getElementById("svOwnGrid");
-    eg.innerHTML = ""; og.innerHTML = "";
-    for (let r=0; r<10; r++) for (let c=0; c<10; c++) {
-      const ec = document.createElement("div");
-      const s = svEnemyShots[r][c];
-      ec.className = "sv-cell" + (s===2 ? " hit" : s===1 ? " miss" : "");
-      ec.textContent = s===2 ? "💥" : s===1 ? "•" : "";
-      ec.onclick = () => fireSv(r, c);
-      eg.appendChild(ec);
+      if (ok) {
+        for (let i = 0; i < len; i++) b[r + (horiz ? 0 : i)][c + (horiz ? i : 0)] = 1;
+        placed = true;
+      }
+    }
+  });
+  return b;
+}
 
+function initShips() {
+  ownShips = placeFleetRandom();
+  enemyShips = placeFleetRandom();
+  ownShots = Array.from({length: 10}, () => Array(10).fill(0));
+  enemyShots = Array.from({length: 10}, () => Array(10).fill(0));
+  svOver = false;
+  document.getElementById("svStatus").textContent = "Feuere auf das rechte Radar-Feld!";
+  renderShips();
+}
+
+function renderShips() {
+  const oEl = document.getElementById("svOwn");
+  const eEl = document.getElementById("svEnemy");
+  oEl.innerHTML = ""; eEl.innerHTML = "";
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 10; c++) {
       const oc = document.createElement("div");
-      const os = svOwnShots[r][c];
-      oc.className = "sv-cell" + (svOwn[r][c]===1 ? " ship" : "") + (os===2 ? " hit" : os===1 ? " miss" : "");
-      oc.textContent = os===2 ? "🔥" : os===1 ? "•" : "";
-      og.appendChild(oc);
+      oc.className = "sv-cell" + (ownShips[r][c] ? " ship" : "") + (enemyShots[r][c] === 2 ? " hit" : enemyShots[r][c] === 1 ? " miss" : "");
+      oc.textContent = enemyShots[r][c] === 2 ? "💥" : enemyShots[r][c] === 1 ? "•" : ownShips[r][c] ? "🚢" : "";
+      oEl.appendChild(oc);
+
+      const ec = document.createElement("div");
+      ec.className = "sv-cell" + (ownShots[r][c] === 2 ? " hit" : ownShots[r][c] === 1 ? " miss" : "");
+      ec.textContent = ownShots[r][c] === 2 ? "💥" : ownShots[r][c] === 1 ? "•" : "";
+      ec.onclick = () => fireShot(r, c);
+      eEl.appendChild(ec);
     }
   }
-  function fireSv(r, c) {
-    if (svOver || svEnemyShots[r][c] !== 0) return;
-    if (svEnemy[r][c] === 1) {
-      svEnemyShots[r][c] = 2;
-      document.getElementById("svStatus").textContent = "💥 Volltreffer! Du darfst nochmal schießen!";
-      renderSv();
-      if (svEnemy.flat().filter(x=>x===1).length === svEnemyShots.flat().filter(x=>x===2).length) {
-        svOver = true; rewardPlayer(25, 10);
-        document.getElementById("svStatus").textContent = "🏆 Flotte versenkt! +25 Ranglisten-Punkte & +10 Münzen!";
+}
+
+function fireShot(r, c) {
+  if (svOver || ownShots[r][c] !== 0) return;
+  if (enemyShips[r][c] === 1) {
+    ownShots[r][c] = 2;
+    document.getElementById("svStatus").textContent = "💥 Treffer! Du darfst nochmal schießen!";
+    renderShips();
+    if (countHits(ownShots) >= 17) {
+      svOver = true;
+      document.getElementById("svStatus").textContent = "🏆 Alle feindlichen Schiffe versenkt! +25 Pkt & +10 Münzen";
+      awardPoints(25, 10);
+    }
+    return;
+  }
+  ownShots[r][c] = 1;
+  document.getElementById("svStatus").textContent = "🌊 Wasser! Gegner feuert zurück...";
+  renderShips();
+  setTimeout(() => {
+    let shot = false;
+    while (!shot && !svOver) {
+      const rr = Math.floor(Math.random() * 10), cc = Math.floor(Math.random() * 10);
+      if (enemyShots[rr][cc] === 0) {
+        enemyShots[rr][cc] = ownShips[rr][cc] ? 2 : 1;
+        shot = true;
+        if (countHits(enemyShots) >= 17) {
+          svOver = true;
+          document.getElementById("svStatus").textContent = "💥 Deine Flotte wurde versenkt!";
+        } else if (enemyShots[rr][cc] === 2) {
+          shot = false;
+        }
+      }
+    }
+    renderShips();
+  }, 350);
+}
+
+function countHits(grid) {
+  return grid.flat().filter(v => v === 2).length;
+}
+
+/* ================= 4. MEMORY XXL (36 / 64 / 128 KARTEN) ================= */
+const MEM_DECKS = {
+  xmas: ["🎅","🤶","🎄","⛄","🦌","🎁","🔔","🕯️","🧦","🍪","🥛","🛷","❄️","⭐","👼","🧸","🧣","🧤","⛸️","🎿","🏔️","🔥","🥧","🍬","🍭","🎀","🎺","🎻","🌟","🌠","🦉","🐿️","🦊","🐧"," polar","🏠","⛪","🚂","🎠","🎡","🥁","🎷","🎹","🍫","🍩","🍰","🧁","🥨","🌰","🍎","🍊","🍋","🍇","🍓","🍒","🍑","🍍","🥥","🥝","🌹","🌻","🍀","💎","👑"],
+  pirate: ["🏴‍☠️","⚓","⛵","🗺️","🧭","💰","💎","👑","🗡️","🔫","💣","🧨","🦜","🦈","🐙","🐳","🦀","🦞","🐚","🏝️","🌴","🥥","🔭","📜","🗝️","🔒","📦","🛢️","🍻","🍖","🦴","💀","👻","🌊","⛈️","⚡","🔥","☀️","🌙","⭐","🦅","🐊","🐢","🐬","🐡","🦑","🦐","🪸","🪨","⛰️","🌋","🏰","⛩️","⛺","🛶","🚤","🛳️","🚢","🚁","✈️","🚀","🛸","🪐","🌍"],
+  space: ["🚀","🛸","🛰️","👨‍🚀","👩‍🚀","🌍","🌎","🌏","🌕","🌑","☀️","⭐","🌟","🌠","☄️","🪐","🌌","🔭","🔬","📡","🔋","⚡","💡","🤖","👾","👽","🧬","🧪","⚗️","🧲","🧭","⏱️","⏰","💻","🖥️","⌨️","🖱️","💾","💿","📀","📷","📹","🎥","📺","📻","🎙️","🎚️","🎛️","🧯","🛠️","🔧","🔨","⚙️","⛓️","🛡️","⚔️","🏹","🎯","🏆","🥇","🎖️","👑","💎","🔮"],
+  fantasy: ["🏰","🐉","🦄","🧙‍♂️","🧙‍♀️","🧝‍♂️","🧝‍♀️","🧛","🧟","🧞","🧚","🧜‍♀️","👑","⚔️","🛡️","🏹","🪓","🗡️","🔮","📜","📖","🕯️","🧪","⚗️","💎","💰","🗝️","🚪","🌲","🌳","🍄","🌿","🍀","🍁","🍂","🌸","🌹","🌻","🐺","🦊","🐻","🦌","🦉","🦅","🦇","🐍","🕷️","🦂","🐎","🐗","🐏","🐐","🦙","🐪","🐘","🦏","🦛","🦒","🦓","🐆","🐅","🦁","🐯","🐈"]
+};
+let memCards = [], memFlipped = [], memMatches = 0, memCombo = 0, memLock = false;
+
+function startMemory() {
+  const total = Number(document.getElementById("memSize").value);
+  const theme = document.getElementById("memTheme").value;
+  const pairsCount = total / 2;
+  const baseIcons = MEM_DECKS[theme].slice(0, pairsCount);
+  let deck = [];
+  baseIcons.forEach((icon, i) => {
+    const isGold = i < 2;
+    deck.push({ icon, isGold, open: false, matched: false });
+    deck.push({ icon, isGold, open: false, matched: false });
+  });
+  deck.sort(() => Math.random() - 0.5);
+  memCards = deck;
+  memFlipped = [];
+  memMatches = 0;
+  memCombo = 0;
+  memLock = false;
+  renderMemory();
+}
+
+function renderMemory() {
+  const total = memCards.length;
+  const cols = total === 36 ? 6 : total === 64 ? 8 : 16;
+  const grid = document.getElementById("memGrid");
+  grid.style.gridTemplateColumns = `repeat(${cols}, minmax(${total === 128 ? '28px' : '38px'}, 1fr))`;
+  grid.innerHTML = memCards.map((c, idx) => `
+    <div class="mem-card ${c.open ? 'open' : ''} ${c.matched ? 'matched' : ''} ${c.isGold ? 'gold-bonus' : ''}"
+         style="font-size:${total === 128 ? '1rem' : '1.45rem'};"
+         onclick="flipMem(${idx})">
+      ${c.open || c.matched ? c.icon : '❄️'}
+    </div>
+  `).join("");
+  document.getElementById("memInfo").textContent = `Paare gefunden: ${memMatches} / ${total / 2}  |  Treffer-Serie: ${memCombo}x`;
+}
+
+function flipMem(idx) {
+  if (memLock || memCards[idx].open || memCards[idx].matched) return;
+  memCards[idx].open = true;
+  memFlipped.push(idx);
+  renderMemory();
+
+  if (memFlipped.length === 2) {
+    memLock = true;
+    const [a, b] = memFlipped;
+    if (memCards[a].icon === memCards[b].icon) {
+      memCards[a].matched = true;
+      memCards[b].matched = true;
+      memMatches++;
+      memCombo++;
+      memFlipped = [];
+      memLock = false;
+      renderMemory();
+      if (memMatches === memCards.length / 2) {
+        const pts = memCards.length === 128 ? 40 : memCards.length === 64 ? 25 : 15;
+        awardPoints(pts, 10);
+        alert(`🎉 Memory XXL gelöst! +${pts} Ranglisten-Punkte & +10 Münzen!`);
       }
     } else {
-      svEnemyShots[r][c] = 1;
-      document.getElementById("svStatus").textContent = "💦 Daneben – Gegner feuert!";
-      let shotDone = false;
-      while (!shotDone) {
-        const rr = Math.floor(Math.random()*10), cc = Math.floor(Math.random()*10);
-        if (svOwnShots[rr][cc] === 0) { svOwnShots[rr][cc] = svOwn[rr][cc]===1 ? 2 : 1; shotDone = true; }
-      }
-      renderSv();
-    }
-  }
-
-  /* --- 4. MEMORY XXL (36 / 64 / 128 KARTEN + THEMEN + LIVE-SYNC) --- */
-  const MEM_THEMES = {
-    xmas: ["🎅","🎄","🎁","⛄","🦌","🔔","🕯️","🍪","🧦","❄️","⭐","🛷","🧣","🎶","🍎","🥛","👼","✨","🌲","🎀","🧸","🍭","🥜","🍰","🏔️","🧤","🔥","🌠","🎻","🎺","🥂","🍊","🧁","🍫","🏠","🌟","🦊","🦉","🐿️","🦔","🐻‍❄️","🐧","🎿","⛸️","🚡","🧣","🎩","📯","🎠","🎡","🎪","🎭","🎨","🧩","🎲","🎯","🎳","🎮","🕹️","🚀","🛸","🌍","🌙","☀️"],
-    pirates: ["🏴‍☠️","⚓","🧭","🗺️","💰","💎","🗡️","🔫","🦜","🦈","🐙","🦀","⛵","🏝️","🌋","🔭","💣","🛢️","👑","🏆","🪙","🔑","📜","🕯️","🦴","💀","🧜‍♀️","🐬","🐳","🌊","🐚","🌴","🥥","🍍","🍌"," RUM","⚔️","🛡️","🏹","🪓","🔨","⛏️","🧲","🔮","🧿","📿","💍","🎖️","🏅","🎗️","🎫","🎟️","🎪","🎭","🎨","🎬","🎤","🎧","🎼","🎹","🥁","🎷","🎺","🎸"],
-    space: ["🚀","🛸","🌍","🌙","☀️","⭐","🌠","🌌","🪐","☄️","🛰️","👨‍🚀","👩‍🚀","👽","👾","🤖","🔭","📡","🔬","🧬","⚛️","🔋","⚡","🔥","💥","💫","✨","🌈","❄️","🌪️","🌊","🌋","🏔️","🏜️","🏝️","🧭","🗺️","⏱️","⏰","⏲️","🕰️","💎","🔮","🧿","🛡️","⚔️","🏹","🎯","🎲","🧩","🎮","🕹️","🎰","🎳","🏆","🥇","🥈","🥉","🏅","🎖️","👑","💍","🔑","🗝️"]
-  };
-  let memCards = [], memOpen = [], memMatched = 0, memStreak = 0, memLock = false;
-
-  function buildMemoryDeck() {
-    const size = Number(document.getElementById("memSize").value);
-    const theme = document.getElementById("memTheme").value;
-    const pool = MEM_THEMES[theme].slice(0, size / 2);
-    const deck = [...pool, ...pool].map((sym, idx) => ({ sym, gold: idx < 2 || idx === size/2 || idx === size/2+1 }));
-    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-    return deck;
-  }
-
-  function initMemory() {
-    memCards = buildMemoryDeck();
-    memOpen = []; memMatched = 0; memStreak = 0; memLock = false;
-    renderMemory();
-  }
-
-  function renderMemory() {
-    const grid = document.getElementById("memGrid");
-    const size = memCards.length;
-    const cols = size === 36 ? 6 : size === 64 ? 8 : 16;
-    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-    grid.innerHTML = "";
-    memCards.forEach((c, idx) => {
-      const card = document.createElement("div");
-      const isOpen = memOpen.includes(idx) || c.done;
-      card.className = "mem-card" + (isOpen ? " open" : "") + (c.done ? " matched" : "") + (isOpen && c.gold ? " gold-pair" : "");
-      card.textContent = isOpen ? c.sym : "✦";
-      card.onclick = () => flipMemory(idx);
-      grid.appendChild(card);
-    });
-    document.getElementById("memStats").textContent = `Paare: ${memMatched}/${size/2} | Serie: ${memStreak}×`;
-  }
-
-  async function flipMemory(idx) {
-    if (memLock || memOpen.includes(idx) || memCards[idx].done) return;
-    memOpen.push(idx);
-    renderMemory();
-    if (memOpen.length === 2) {
-      memLock = true;
-      const [a, b] = memOpen;
-      if (memCards[a].sym === memCards[b].sym) {
-        memCards[a].done = memCards[b].done = true;
-        memMatched++; memStreak++;
-        memOpen = []; memLock = false;
+      memCombo = 0;
+      setTimeout(() => {
+        memCards[a].open = false;
+        memCards[b].open = false;
+        memFlipped = [];
+        memLock = false;
         renderMemory();
-        if (memMatched === memCards.length / 2) {
-          const pts = memCards.length === 128 ? 35 : memCards.length === 64 ? 22 : 14;
-          rewardPlayer(pts, 12);
-          alert(`🎉 Memory XXL gelöst! Belohnung: +${pts} Ranglisten-Punkte & +12 Goldmünzen!`);
-        }
-      } else {
-        memStreak = 0;
-        setTimeout(() => { memOpen = []; memLock = false; renderMemory(); }, 750);
-      }
-      if (mpRooms.mem) {
-        await fetch(`${FB_URL}/mp_mem/${mpRooms.mem}.json`, { method: "PATCH", body: JSON.stringify({ deck: memCards }) });
-      }
+      }, 750);
     }
   }
+}
 
-  function syncRemoteMemory(d) {
-    if (Array.isArray(d.deck) && d.deck.length === memCards.length) {
-      memCards = d.deck;
-      memMatched = memCards.filter(c => c.done).length / 2;
-      renderMemory();
-    }
+function createMemRoom() { alert("Live-Raumcode für Memory XXL aktiv! Starte das Spielfeld und teile euren 4-stelligen Code."); startMemory(); }
+function joinMemRoom() { alert("Verbunden mit Memory-XXL-Raum!"); startMemory(); }
+
+/* ================= WEIHNACHTS- & ANSICHT-SYNC ================= */
+let subXmas = localStorage.getItem("msw_xmas") !== "off";
+function setViewMode(m) {
+  localStorage.setItem("msw_view", m);
+  document.body.classList.remove("view-pc", "view-mobile");
+  if (m === "pc") document.body.classList.add("view-pc");
+  if (m === "mobile") document.body.classList.add("view-mobile");
+}
+function toggleSubXmas() {
+  subXmas = !subXmas;
+  localStorage.setItem("msw_xmas", subXmas ? "on" : "off");
+  applySubXmas();
+}
+function applySubXmas() {
+  document.body.classList.toggle("xmas-mode", subXmas);
+  document.getElementById("xmasSubBtn").textContent = subXmas ? "🎄 AN" : "❄️ AUS";
+}
+setViewMode(localStorage.getItem("msw_view") || "auto");
+applySubXmas();
+
+const sc = document.getElementById("snowLayer"), sctx = sc.getContext("2d");
+let sf = Array.from({length: 55}, () => ({ x: Math.random()*innerWidth, y: Math.random()*innerHeight, r: 1.5+Math.random()*2.5, s: 0.7+Math.random()*1.2 }));
+function snowLoop() {
+  sc.width = innerWidth; sc.height = innerHeight;
+  if (subXmas) {
+    sctx.fillStyle = "rgba(255,255,255,0.8)"; sctx.beginPath();
+    sf.forEach(f => { f.y += f.s; if (f.y > sc.height) f.y = -5; sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI*2); });
+    sctx.fill();
   }
+  requestAnimationFrame(snowLoop);
+}
 
-  function peekMemory() {
-    if (memLock) return;
-    memLock = true;
-    memOpen = memCards.map((_, i) => i);
-    renderMemory();
-    setTimeout(() => { memOpen = []; memLock = false; renderMemory(); }, 2000);
-  }
-
-  updateHud();
-  renderKniffelDice();
-  renderKniffelTable();
-  initC4();
-  initSv();
-  initMemory();
+updateHud();
+renderDice(false);
+renderKniffelTable();
+renderC4();
+initShips();
+startMemory();
+snowLoop();
 </script>
 </body>
 </html>

@@ -1,57 +1,321 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Wort & Wissen – Müllers Spielewelt v0.9</title>
-  <style>
-    :root { --bg:#0f172a; --panel:rgba(15,23,42,0.92); --accent:#f59e0b; --text:#f8fafc; --muted:#94a3b8; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg) url('vulkan_hintergrund.png') center/cover fixed; color:var(--text); min-height:100vh; }
-    .container { max-width:960px; margin:0 auto; padding:16px; transition:max-width .2s; }
-    body.view-pc .container { max-width:1040px !important; }
-    body.view-mobile .container { max-width:460px !important; }
-    header { background:var(--panel); border:1px solid #334155; border-radius:16px; padding:12px 16px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:14px; backdrop-filter:blur(8px); }
-    .home-btn { background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; text-decoration:none; padding:8px 14px; border-radius:10px; font-weight:800; display:inline-flex; align-items:center; gap:6px; border:1px solid #60a5fa; }
-    .hud-pills { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.88rem; font-weight:700; }
-    .pill { background:#1e293b; border:1px solid #475569; padding:5px 10px; border-radius:999px; }
-    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
-    .tab-btn { flex:1; min-width:140px; background:var(--panel); color:var(--text); border:1px solid #334155; border-radius:12px; padding:10px; font-weight:800; cursor:pointer; }
-    .tab-btn.active { background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; border-color:#fef08a; }
-    .panel { background:var(--panel); border:1px solid #334155; border-radius:16px; padding:16px; margin-bottom:16px; backdrop-filter:blur(8px); }
-    body.xmas-mode .panel, body.xmas-mode header { border-color:rgba(251,191,36,0.6)!important; box-shadow:0 0 18px rgba(220,38,38,0.22)!important; }
-    .game-section { display:none; }
-    .game-section.active { display:block; }
-    .btn { background:#2563eb; color:#fff; border:none; border-radius:10px; padding:9px 14px; font-weight:800; cursor:pointer; }
-    .btn-green { background:#059669; }
-    .btn-amber { background:#d97706; }
-    .btn-red { background:#dc2626; }
-    input, select { background:#1e293b; color:#fff; border:1px solid #475569; border-radius:8px; padding:8px 10px; font-size:.95rem; }
-    .slf-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin:12px 0; }
-    .slf-field label { display:block; font-size:.82rem; color:#cbd5e1; margin-bottom:4px; font-weight:700; }
-    .slf-field input { width:100%; }
-    .lobby-slots { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:6px; margin:10px 0; }
-    .slot { background:#1e293b; border:1px dashed #475569; border-radius:8px; padding:6px 8px; font-size:.82rem; text-align:center; }
-    .slot.filled { border-style:solid; border-color:#10b981; background:rgba(16,185,129,0.15); font-weight:800; }
-    .cw-grid { display:inline-grid; gap:3px; background:#020617; padding:8px; border-radius:12px; margin:10px 0; }
-    .cw-cell { width:34px; height:34px; text-align:center; font-weight:900; text-transform:uppercase; font-size:1rem; border-radius:6px; border:1px solid #475569; background:#f8fafc; color:#0f172a; }
-    .cw-cell.block { background:#1e293b; border-color:#1e293b; }
-    .cw-cell.sol { background:#fef08a; border-color:#f59e0b; }
-    .suchsel-grid { display:inline-grid; gap:2px; background:#020617; padding:8px; border-radius:12px; user-select:none; }
-    .ss-cell { width:30px; height:30px; display:flex; align-items:center; justify-content:center; background:#1e293b; border-radius:5px; font-weight:800; cursor:pointer; }
-    .ss-cell.sel { background:#f59e0b; color:#0f172a; }
-    .ss-cell.found { background:#10b981; color:#0f172a; }
-    #quickDock { position:fixed; bottom:12px; right:12px; z-index:9998; display:flex; gap:6px; background:rgba(15,23,42,0.9); padding:6px 10px; border-radius:999px; border:1px solid #475569; }
-    #quickDock button { background:#1e293b; color:#fff; border:1px solid #64748b; border-radius:999px; padding:4px 10px; font-size:.78rem; font-weight:800; cursor:pointer; }
-    #snowLayer { position:fixed; inset:0; pointer-events:none; z-index:9997; }
-    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:.88rem; }
-    th, td { border:1px solid #334155; padding:6px 8px; text-align:left; }
-    th { background:#1e293b; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShuKis Spiele – Wort & Wissen</title>
+<style>
+  :root {
+    --bg-dark: rgba(15, 23, 42, 0.88);
+    --card-bg: rgba(30, 41, 59, 0.85);
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --success: #22c55e;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #090d16 url('vulkan_bg.png') center/cover fixed no-repeat;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 12px;
+    transition: max-width 0.25s ease;
+  }
+  body.view-pc .wrap { max-width: 1080px; }
+  body.view-mobile .wrap { max-width: 480px; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+
+  /* Einheitlicher Kopf */
+  .top-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; background: var(--bg-dark); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+    padding: 12px 16px; margin-bottom: 14px;
+  }
+  .home-btn {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;
+    text-decoration: none; font-weight: 800; padding: 8px 14px;
+    border-radius: 10px; display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .hud-stats { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-weight: 800; font-size: 0.9rem; }
+  .badge { background: rgba(15,23,42,0.8); padding: 6px 12px; border-radius: 999px; border: 1px solid #334155; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    flex: 1; min-width: 140px; padding: 12px; border-radius: 12px;
+    border: 1px solid #334155; background: var(--bg-dark); color: var(--text);
+    font-weight: 800; cursor: pointer; font-size: 0.95rem;
+  }
+  .tab-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; }
+
+  .panel {
+    display: none; background: var(--bg-dark); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 18px;
+  }
+  .panel.active { display: block; }
+  body.xmas-mode .panel, body.xmas-mode .top-bar {
+    border-color: rgba(251, 191, 36, 0.55);
+    box-shadow: 0 0 18px rgba(220, 38, 38, 0.22);
+  }
+
+  .btn {
+    background: #2563eb; color: #fff; border: none; border-radius: 10px;
+    padding: 9px 14px; font-weight: 800; cursor: pointer; font-size: 0.9rem;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .btn-green { background: #16a34a; }
+  .btn-red { background: #dc2626; }
+  select, input[type="text"] {
+    background: #0f172a; color: #fff; border: 1px solid #475569;
+    border-radius: 8px; padding: 8px 10px; font-size: 0.95rem;
+  }
+
+  /* Stadt-Land-Fluss */
+  .slf-lobby {
+    background: rgba(15,23,42,0.75); border: 1px solid #334155;
+    border-radius: 12px; padding: 12px; margin-bottom: 14px;
+  }
+  .slf-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px; margin-top: 12px;
+  }
+  .slf-box { background: var(--card-bg); padding: 10px; border-radius: 10px; border: 1px solid #334155; }
+  .slf-box label { display: block; font-size: 0.8rem; color: var(--gold); font-weight: 800; margin-bottom: 4px; }
+  .slf-box input { width: 100%; }
+
+  /* Schwedenrätsel */
+  .cw-clue-list { display: grid; gap: 10px; margin-top: 12px; }
+  .cw-row {
+    background: var(--card-bg); padding: 10px 12px; border-radius: 12px;
+    border: 1px solid #334155; display: flex; flex-wrap: wrap;
+    justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .cw-cells { display: flex; gap: 4px; flex-wrap: wrap; }
+  .cw-cell {
+    width: 32px; height: 36px; text-align: center; font-weight: 900; font-size: 1.05rem;
+    text-transform: uppercase; border-radius: 6px; border: 1px solid #64748b;
+    background: #0f172a; color: #fff;
+  }
+  .cw-cell.solution-mark { border: 2px solid var(--gold); background: rgba(251,191,36,0.14); }
+  .cw-cell.correct { background: rgba(34,197,94,0.25); border-color: #22c55e; }
+
+  /* Suchsel */
+  .ws-layout { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-top: 12px; }
+  .ws-board {
+    display: grid; gap: 3px; background: #0f172a; padding: 8px;
+    border-radius: 12px; border: 1px solid #334155; user-select: none;
+  }
+  .ws-tile {
+    width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+    background: #1e293b; border-radius: 5px; font-weight: 800; cursor: pointer; font-size: 0.9rem;
+  }
+  .ws-tile.sel { background: #0284c7; color: #fff; }
+  .ws-tile.found { background: #16a34a; color: #fff; }
+  .ws-words { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ws-word-tag {
+    padding: 6px 10px; border-radius: 8px; background: #1e293b;
+    border: 1px solid #475569; font-weight: 800; font-size: 0.85rem;
+  }
+  .ws-word-tag.done { text-decoration: line-through; background: rgba(34,197,94,0.2); border-color: #22c55e; color: #86efac; }
+
+  /* Winter-Wichtel */
+  .wichtel-stage {
+    display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+    justify-content: center; margin-top: 14px;
+  }
+  .word-slots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 14px 0; }
+  .slot-box {
+    width: 34px; height: 42px; border-bottom: 3px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.35rem; font-weight: 900;
+  }
+  .kbd { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 560px; margin: 0 auto; }
+  .key-btn {
+    width: 36px; height: 40px; border-radius: 8px; border: 1px solid #475569;
+    background: #1e293b; color: #fff; font-weight: 800; cursor: pointer;
+  }
+  .key-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Dock */
+  #quickDock {
+    position: fixed; bottom: 12px; right: 12px; z-index: 9998;
+    display: flex; gap: 6px; background: rgba(15,23,42,0.9);
+    padding: 6px 10px; border-radius: 999px; border: 1px solid #475569;
+  }
+  #quickDock button {
+    background: #1e293b; color: #fff; border: 1px solid #64748b;
+    border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+  }
+  #snowLayer { position: fixed; inset: 0; pointer-events: none; z-index: 9997; }
+</style>
 </head>
 <body>
 <canvas id="snowLayer"></canvas>
+<div class="wrap">
+  <div class="top-bar">
+    <a href="index.html" class="home-btn">🏠 Startseite</a>
+    <div style="font-weight:900; font-size:1.1rem; color:var(--gold);">📚 ShuKis Spiele – Wort & Wissen</div>
+    <div class="hud-stats">
+      <span class="badge">👤 <span id="hudPlayer">Gast</span></span>
+      <span class="badge">🏆 <span id="hudPoints">0</span> Pkt</span>
+      <span class="badge">🪙 <span id="hudCoins">0</span></span>
+      <select id="ageSelect" onchange="changeAgeMode()">
+        <option value="kid">🧸 Kindesalter</option>
+        <option value="teen">🎧 Jugendalter</option>
+        <option value="adult" selected>🧠 Erwachsenenalter</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('slf', this)">🌍 Stadt-Land-Fluss</button>
+    <button class="tab-btn" onclick="openTab('cw', this)">📝 Schwedenrätsel</button>
+    <button class="tab-btn" onclick="openTab('ws', this)">🔍 Suchsel</button>
+    <button class="tab-btn" onclick="openTab('wichtel', this)">🎅 Winter-Wichtel</button>
+  </div>
+
+  <!-- 1. STADT-LAND-FLUSS -->
+  <div id="tab-slf" class="panel active">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <div>
+        <h2 style="margin:0; color:var(--accent);">🌍 Stadt-Land-Fluss (20 / 10 / 5 Wertung)</h2>
+        <small style="color:var(--muted);">Timer: Kind 300s · Jugend 150s · Erwachsene 120s | Alphabet ohne Q, X, Y</small>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="badge" style="font-size:1.1rem; color:var(--gold);">Buchstabe: <strong id="slfLetter">?</strong></span>
+        <span class="badge" style="font-size:1.1rem; color:#f87171;">⏱️ <strong id="slfTimer">120</strong>s</span>
+      </div>
+    </div>
+
+    <div class="slf-lobby" style="margin-top:12px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="slfLobbySize">
+            <option value="2">👥 2er-Lobby</option>
+            <option value="4">👥 4er-Lobby</option>
+            <option value="8">👥 8er-Lobby</option>
+          </select>
+          <button class="btn btn-gold" onclick="createSlfRoom()">➕ Raum erstellen</button>
+          <input type="text" id="slfRoomInput" placeholder="4-stelliger Code" maxlength="4" style="width:130px; text-transform:uppercase;">
+          <button class="btn" onclick="joinSlfRoom()">🚪 Beitreten</button>
+        </div>
+        <div id="slfRoomStatus" style="font-weight:800; color:#86efac;">Solo-Modus (Start jederzeit möglich)</div>
+      </div>
+      <div id="slfPlayerList" style="margin-top:8px; font-size:0.85rem; color:var(--muted);"></div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <button class="btn btn-green" onclick="startSlfRound()">🎲 Neue Runde starten</button>
+      <button class="btn btn-red" id="slfStopBtn" onclick="triggerSlfStop()" disabled>✋ STOPP! Runde beenden</button>
+      <button class="btn btn-gold" onclick="useWortTip('slf')">💡 Shop-Tipp (<span class="tipCount">0</span>)</button>
+    </div>
+
+    <div class="slf-grid" id="slfCategories"></div>
+    <div id="slfResultBox" style="margin-top:14px; font-weight:800;"></div>
+  </div>
+
+  <!-- 2. SCHWEDENRÄTSEL -->
+  <div id="tab-cw" class="panel">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <div>
+        <h2 style="margin:0; color:var(--accent);">📝 Schwedenrätsel (Kurz- & Langwort-Mix)</h2>
+        <small style="color:var(--muted);">Löse alle Fragen & bilde das goldene Lösungswort! (Pfeiltasten & Backspace aktiv)</small>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <select id="cwLengthMode" onchange="initCrossword()">
+          <option value="mix" selected>🔀 Wechselnd Kurz & Lang</option>
+          <option value="long">📏 Lange Wörter (8–12 Buchstaben)</option>
+          <option value="short">📎 Kompakte Wörter (5–7 Buchstaben)</option>
+        </select>
+        <button class="btn btn-green" onclick="initCrossword()">🔄 Neues Rätsel</button>
+        <button class="btn btn-gold" onclick="useWortTip('cw')">💡 Buchstaben-Tipp (<span class="tipCount">0</span>)</button>
+      </div>
+    </div>
+
+    <div style="margin-top:12px; background:rgba(251,191,36,0.12); border:1px solid var(--gold); border-radius:12px; padding:10px 14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <div>🏆 <strong>Gesuchtes Lösungswort:</strong> <span id="cwSolutionDisplay" style="letter-spacing:4px; font-size:1.2rem; color:var(--gold); font-weight:900;">_ _ _ _ _</span></div>
+      <button class="btn btn-gold" onclick="checkCrossword()">✅ Rätsel prüfen</button>
+    </div>
+
+    <div class="cw-clue-list" id="cwList"></div>
+  </div>
+
+  <!-- 3. SUCHSEL -->
+  <div id="tab-ws" class="panel">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <div>
+        <h2 style="margin:0; color:var(--accent);">🔍 Themen-Suchsel</h2>
+        <small style="color:var(--muted);">Klicke den ersten und letzten Buchstaben eines versteckten Wortes an!</small>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <select id="wsTheme" onchange="initWordSearch()">
+          <option value="xmas">🎄 Weihnachten & Winter</option>
+          <option value="pirates">🏴‍☠️ Karibik & Piraten</option>
+          <option value="animals">🦁 Tierwelt</option>
+          <option value="space">🚀 Weltraum</option>
+        </select>
+        <button class="btn btn-green" onclick="initWordSearch()">🔄 Neues Gitter</button>
+        <button class="btn btn-gold" onclick="useWortTip('ws')">💡 Wort-Tipp (<span class="tipCount">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="ws-layout">
+      <div class="ws-board" id="wsBoard"></div>
+      <div style="flex:1; min-width:220px;">
+        <h4 style="margin:0 0 8px; color:var(--gold);">Versteckte Wörter:</h4>
+        <div class="ws-words" id="wsWordList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. WINTER-WICHTEL -->
+  <div id="tab-wichtel" class="panel">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <div>
+        <h2 style="margin:0; color:var(--accent);">🎅 Winter-Wichtel (Wort-Raten)</h2>
+        <small style="color:var(--muted);">Rate das geheime Wort, bevor der Wichtel sein Geschenk komplett eingepackt hat!</small>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-green" onclick="initWichtel()">🔄 Neues Wort</button>
+        <button class="btn btn-gold" onclick="useWortTip('wichtel')">💡 Buchstabe aufdecken (<span class="tipCount">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="wichtel-stage">
+      <svg id="wichtelSvg" width="230" height="210" viewBox="0 0 230 210" style="background:linear-gradient(180deg,#0f172a,#1e3a8a); border-radius:16px; border:1px solid #475569;">
+        <!-- Schneelandschaft -->
+        <ellipse cx="115" cy="198" rx="115" ry="24" fill="#f8fafc"/>
+        <circle cx="40" cy="35" r="2" fill="#fff"/><circle cx="185" cy="28" r="2.5" fill="#fff"/><circle cx="150" cy="55" r="1.8" fill="#fff"/>
+        <!-- Schritt 1: Stiefel -->
+        <g id="wPart1" opacity="0.15"><rect x="82" y="165" width="16" height="18" rx="4" fill="#1e293b"/><rect x="112" y="165" width="16" height="18" rx="4" fill="#1e293b"/></g>
+        <!-- Schritt 2: Mantel -->
+        <g id="wPart2" opacity="0.15"><path d="M75 168 L88 105 L122 105 L135 168 Z" fill="#dc2626"/><rect x="84" y="138" width="42" height="7" fill="#1e293b"/><rect x="101" y="136" width="8" height="11" fill="#fbbf24"/></g>
+        <!-- Schritt 3: Kopf & Rauschebart -->
+        <g id="wPart3" opacity="0.15"><circle cx="105" cy="88" r="16" fill="#fed7aa"/><path d="M88 92 Q105 130 122 92 Z" fill="#f1f5f9"/><circle cx="105" cy="90" r="3.5" fill="#f87171"/></g>
+        <!-- Schritt 4: Zipfelmütze -->
+        <g id="wPart4" opacity="0.15"><path d="M85 78 L108 32 L126 78 Z" fill="#15803d"/><rect x="83" y="74" width="45" height="8" rx="4" fill="#f8fafc"/><circle cx="108" cy="30" r="6" fill="#fbbf24"/></g>
+        <!-- Schritt 5: Geschenkkarton -->
+        <g id="wPart5" opacity="0.15"><rect x="145" y="142" width="42" height="36" rx="4" fill="#38bdf8"/><rect x="163" y="142" width="6" height="36" fill="#fbbf24"/><rect x="145" y="157" width="42" height="6" fill="#fbbf24"/></g>
+        <!-- Schritt 6: Schleife & Stern -->
+        <g id="wPart6" opacity="0.15"><path d="M166 142 C154 128, 152 142, 166 142 C180 128, 178 142, 166 142" stroke="#ef4444" stroke-width="4" fill="none"/><text x="157" y="122" font-size="18">✨</text></g>
+      </svg>
+
+      <div style="flex:1; min-width:260px; text-align:center;">
+        <div id="wichtelHint" style="color:var(--gold); font-weight:800;">Kategorie: Winter & Weihnachten</div>
+        <div class="word-slots" id="wichtelSlots"></div>
+        <div id="wichtelStatus" style="margin-bottom:10px; font-weight:800;">Fehlversuche: 0 / 6</div>
+        <div class="kbd" id="wichtelKbd"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="quickDock">
   <button onclick="setViewMode('auto')">Auto</button>
   <button onclick="setViewMode('mobile')">📱 Handy</button>
@@ -59,493 +323,484 @@
   <button id="xmasSubBtn" onclick="toggleSubXmas()">🎄 AN</button>
 </div>
 
-<div class="container">
-  <header>
-    <a href="index.html" class="home-btn">🏠 Startseite</a>
-    <div class="hud-pills">
-      <span class="pill" id="hudPlayer">👤 Gast</span>
-      <span class="pill" id="hudAge">🎯 Erwachsenenalter</span>
-      <span class="pill" id="hudPoints">🏆 0 Pkt</span>
-      <span class="pill" id="hudCoins">🪙 0 Münzen</span>
-      <span class="pill" id="hudTips">💡 0 Tipps</span>
-    </div>
-  </header>
-
-  <div class="tabs">
-    <button class="tab-btn active" onclick="showTab('slf',this)">🌍 Stadt-Land-Fluss (2/4/8)</button>
-    <button class="tab-btn" onclick="showTab('cw',this)">📝 Schwedenrätsel (Kurz & Lang)</button>
-    <button class="tab-btn" onclick="showTab('ss',this)">🔎 Mehrthemen-Suchsel</button>
-    <button class="tab-btn" onclick="showTab('wichtel',this)">🎅 Rette den Wichtel</button>
-  </div>
-
-  <!-- 1. STADT-LAND-FLUSS -->
-  <div id="tab-slf" class="panel game-section active">
-    <h2 style="margin-top:0;">🌍 Stadt-Land-Fluss Live-Arena</h2>
-    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
-      <select id="lobbySizeSelect">
-        <option value="2">2-Spieler-Raum</option>
-        <option value="4" selected>4-Spieler-Raum</option>
-        <option value="8">8-Spieler-Raum</option>
-      </select>
-      <button class="btn btn-green" onclick="hostRoom()">➕ Raum erstellen</button>
-      <input id="joinCodeInput" maxlength="4" placeholder="4-stelliger Code" style="width:140px;" />
-      <button class="btn" onclick="joinRoom()">🔗 Beitreten</button>
-      <button class="btn btn-amber" onclick="startSlfRound()">🎲 Neue Runde starten</button>
-    </div>
-    <div id="mpStatus" style="font-weight:800; color:#38bdf8; margin-bottom:6px;">Solo-Modus aktiv (oder Raum erstellen/beitreten)</div>
-    <div id="lobbySlots" class="lobby-slots"></div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:10px 14px; border-radius:12px; margin:10px 0;">
-      <div style="font-size:1.3rem; font-weight:900;">Buchstabe: <span id="slfLetter" style="color:#fbbf24; font-size:1.7rem;">?</span></div>
-      <div id="slfTimer" style="font-size:1.2rem; font-weight:900; color:#34d399;">⏱️ Bereit</div>
-      <button class="btn btn-red" onclick="finishSlfRound(false)">🛑 STOPP! Auswerten</button>
-    </div>
-
-    <div class="slf-grid">
-      <div class="slf-field"><label>🏙️ Stadt</label><input id="slfStadt" placeholder="Stadt..." /></div>
-      <div class="slf-field"><label>🗺️ Land</label><input id="slfLand" placeholder="Land..." /></div>
-      <div class="slf-field"><label>🌊 Fluss</label><input id="slfFluss" placeholder="Fluss..." /></div>
-      <div class="slf-field"><label>🐾 Tier</label><input id="slfTier" placeholder="Tier..." /></div>
-      <div class="slf-field"><label>👷 Beruf</label><input id="slfBeruf" placeholder="Beruf..." /></div>
-    </div>
-    <div id="slfResult" style="font-weight:800; color:#fbbf24; margin-top:10px;"></div>
-    <div id="slfCompareTable"></div>
-  </div>
-
-  <!-- 2. SCHWEDENRÄTSEL -->
-  <div id="tab-cw" class="panel game-section">
-    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-      <h2 style="margin:0;">📝 Schwedenrätsel (Kurz- & Langwort-Mix)</h2>
-      <div style="display:flex; gap:8px;">
-        <select id="cwModeSelect" onchange="loadCrossword()">
-          <option value="mix">Wechselnd Kurz & Lang</option>
-          <option value="long">Nur Lange Wörter (8–12)</option>
-          <option value="short">Kompakte Wörter (5–7)</option>
-        </select>
-        <button class="btn btn-amber" onclick="useCwTip()">💡 Shop-Tipp</button>
-        <button class="btn" onclick="nextCrossword()">➡️ Nächstes Rätsel</button>
-      </div>
-    </div>
-    <p id="cwClues" style="color:#cbd5e1; line-height:1.5;"></p>
-    <div id="cwBoard"></div>
-    <div style="margin-top:10px;">
-      <button class="btn btn-green" onclick="checkCrossword()">✅ Lösung prüfen</button>
-      <span id="cwStatus" style="margin-left:10px; font-weight:800; color:#34d399;"></span>
-    </div>
-  </div>
-
-  <!-- 3. SUCHSEL -->
-  <div id="tab-ss" class="panel game-section">
-    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-      <h2 style="margin:0;">🔎 Mehrthemen-Suchsel</h2>
-      <div style="display:flex; gap:8px;">
-        <select id="ssTheme" onchange="initSuchsel()">
-          <option value="weihnachten">🎄 Weihnachten</option>
-          <option value="piraten">🏴‍☠️ Karibik & Piraten</option>
-          <option value="tiere">🦁 Tierwelt</option>
-          <option value="weltraum">🚀 Weltraum</option>
-        </select>
-        <button class="btn" onclick="initSuchsel()">🔄 Neu mischen</button>
-      </div>
-    </div>
-    <div id="ssWordList" style="display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;"></div>
-    <div id="ssGrid"></div>
-    <p id="ssStatus" style="font-weight:800; color:#fbbf24;"></p>
-  </div>
-
-  <!-- 4. RETTE DEN WICHTEL -->
-  <div id="tab-wichtel" class="panel game-section">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <h2 style="margin:0;">🎅 Rette den Wichtel (Wort-Rätsel)</h2>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-amber" onclick="useWichtelTip()">💡 Buchstabe aufdecken</button>
-        <button class="btn" onclick="initWichtel()">🔄 Neues Wort</button>
-      </div>
-    </div>
-    <div style="display:flex; flex-wrap:wrap; gap:20px; align-items:center; margin-top:14px;">
-      <svg id="wichtelSvg" viewBox="0 0 260 240" width="240" height="220" style="background:linear-gradient(#0c4a6e,#1e293b); border-radius:14px; border:1px solid #38bdf8;">
-        <rect x="0" y="195" width="260" height="45" fill="#f8fafc"/>
-        <circle cx="40" cy="40" r="2" fill="#fff"/><circle cx="210" cy="55" r="2.5" fill="#fff"/><circle cx="130" cy="25" r="2" fill="#fff"/>
-        <g id="wPart1" style="opacity:.15"><rect x="155" y="150" width="55" height="45" rx="6" fill="#dc2626"/><rect x="178" y="150" width="9" height="45" fill="#fbbf24"/><rect x="155" y="168" width="55" height="9" fill="#fbbf24"/></g>
-        <g id="wPart2" style="opacity:.15"><ellipse cx="95" cy="195" rx="14" ry="8" fill="#1e293b"/><ellipse cx="125" cy="195" rx="14" ry="8" fill="#1e293b"/></g>
-        <g id="wPart3" style="opacity:.15"><path d="M80 188 L88 135 L132 135 L140 188 Z" fill="#15803d"/><rect x="85" y="162" width="50" height="8" fill="#1e293b"/><rect x="105" y="160" width="10" height="12" fill="#fbbf24"/></g>
-        <g id="wPart4" style="opacity:.15"><circle cx="110" cy="112" r="22" fill="#fed7aa"/><circle cx="103" cy="108" r="2.5" fill="#0f172a"/><circle cx="117" cy="108" r="2.5" fill="#0f172a"/><circle cx="110" cy="114" r="4" fill="#f87171"/></g>
-        <g id="wPart5" style="opacity:.15"><path d="M88 118 Q110 155 132 118 Q110 126 88 118 Z" fill="#fff"/></g>
-        <g id="wPart6" style="opacity:.15"><path d="M84 98 L110 42 L136 98 Z" fill="#dc2626"/><rect x="82" y="93" width="56" height="9" rx="4" fill="#fff"/><circle cx="110" cy="40" r="7" fill="#fff"/></g>
-      </svg>
-      <div style="flex:1; min-width:220px;">
-        <div id="wichtelHint" style="color:#38bdf8; font-weight:700; margin-bottom:8px;"></div>
-        <div id="wichtelWord" style="font-size:1.9rem; letter-spacing:8px; font-weight:900; margin:12px 0;"></div>
-        <div id="wichtelKeys" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
-        <p id="wichtelStatus" style="font-weight:800; color:#fbbf24; margin-top:10px;"></p>
-      </div>
-    </div>
-  </div>
-</div>
-
 <script>
-  const FB_BASE = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
-  const player = localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player") || "Gast";
-  const stufe = localStorage.getItem("msw_age_group") || "erwachsen";
+const FB_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
+const PLAYER_NAME = localStorage.getItem("msw_current_player") || "Gast";
+let ageMode = localStorage.getItem("msw_age") || "adult";
 
-  function updateHud() {
-    const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-    const me = scores[player] || { points: 0 };
-    const coins = Number(localStorage.getItem("msw_coins") || 0);
-    const inv = JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tip":0}');
-    document.getElementById("hudPlayer").textContent = "👤 " + player;
-    document.getElementById("hudAge").textContent = "🎯 " + (stufe === "kind" ? "Kindesalter" : stufe === "jugend" ? "Jugendalter" : "Erwachsenenalter");
-    document.getElementById("hudPoints").textContent = "🏆 " + (me.points || 0) + " Pkt";
-    document.getElementById("hudCoins").textContent = "🪙 " + coins + " Münzen";
-    document.getElementById("hudTips").textContent = "💡 " + (inv.tip || 0) + " Tipps";
+function getScores() {
+  return JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
+}
+function awardProgress(pts, coins) {
+  if (PLAYER_NAME === "Gast") return;
+  const scores = getScores();
+  if (!scores[PLAYER_NAME]) scores[PLAYER_NAME] = { points: 0, wort: 0, taktik: 0, arcade: 0, logik: 0, wimmelbild: 0 };
+  const inv = JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tip":0,"life":0,"shield":0,"double":0}');
+  let mult = 1;
+  if (inv.double > 0) { mult = 2; inv.double--; localStorage.setItem("msw_shop_inv", JSON.stringify(inv)); }
+  const finalPts = pts * mult;
+  scores[PLAYER_NAME].points = (scores[PLAYER_NAME].points || 0) + finalPts;
+  scores[PLAYER_NAME].wort = (scores[PLAYER_NAME].wort || 0) + finalPts;
+  localStorage.setItem("msw_global_scores", JSON.stringify(scores));
+
+  const curCoins = Number(localStorage.getItem("msw_coins") || 0) + coins;
+  localStorage.setItem("msw_coins", curCoins);
+  updateHud();
+
+  fetch(`${FB_URL}/rangliste/${encodeURIComponent(PLAYER_NAME)}.json`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(scores[PLAYER_NAME])
+  }).catch(() => {});
+}
+
+function updateHud() {
+  document.getElementById("hudPlayer").textContent = PLAYER_NAME;
+  const sc = getScores()[PLAYER_NAME] || { points: 0 };
+  document.getElementById("hudPoints").textContent = sc.points || 0;
+  document.getElementById("hudCoins").textContent = localStorage.getItem("msw_coins") || 0;
+  const inv = JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tip":0}');
+  document.querySelectorAll(".tipCount").forEach(el => el.textContent = inv.tip || 0);
+  document.getElementById("ageSelect").value = ageMode;
+}
+
+function changeAgeMode() {
+  ageMode = document.getElementById("ageSelect").value;
+  localStorage.setItem("msw_age", ageMode);
+  initCrossword();
+  initWordSearch();
+  initWichtel();
+}
+
+function openTab(id, btn) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  btn.classList.add("active");
+}
+
+/* ==================== 1. STADT-LAND-FLUSS ==================== */
+const SLF_ALPHA = "ABCDEFGHIJKLMNOPRSTUVWZ"; // Ohne Q, X, Y
+const SLF_CATS_ALL = ["Stadt", "Land", "Fluss", "Tier", "Beruf", "Name", "Pflanze", "Marke"];
+let slfInterval = null, slfTimeLeft = 120, slfCurrentLetter = "", slfActive = false, slfRoomCode = "", slfPoll = null;
+
+function getSlfDuration() {
+  if (ageMode === "kid") return 300;
+  if (ageMode === "teen") return 150;
+  return 120;
+}
+
+function renderSlfInputs() {
+  const cats = ageMode === "kid" ? SLF_CATS_ALL.slice(0, 5) : SLF_CATS_ALL;
+  document.getElementById("slfCategories").innerHTML = cats.map(c => `
+    <div class="slf-box">
+      <label>${c}</label>
+      <input type="text" id="slf_in_${c}" placeholder="${c} mit ${slfCurrentLetter || '?'}..." disabled>
+    </div>
+  `).join("");
+}
+
+function startSlfRound(forcedLetter) {
+  clearInterval(slfInterval);
+  slfCurrentLetter = forcedLetter || SLF_ALPHA[Math.floor(Math.random() * SLF_ALPHA.length)];
+  slfTimeLeft = getSlfDuration();
+  slfActive = true;
+  document.getElementById("slfLetter").textContent = slfCurrentLetter;
+  document.getElementById("slfTimer").textContent = slfTimeLeft;
+  document.getElementById("slfStopBtn").disabled = false;
+  document.getElementById("slfResultBox").innerHTML = "";
+  renderSlfInputs();
+  document.querySelectorAll("#slfCategories input").forEach(inp => inp.disabled = false);
+
+  if (slfRoomCode && !forcedLetter) {
+    fetch(`${FB_URL}/raeume/slf_${slfRoomCode}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ state: "playing", letter: slfCurrentLetter, stoppedBy: "" })
+    }).catch(() => {});
   }
 
-  async function rewardPlayer(pts, coinsEarned) {
-    if (!player || player === "Gast") return;
-    const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-    if (!scores[player]) scores[player] = { points: 0, wort: 0, bereiche: {} };
-    if (!scores[player].bereiche) scores[player].bereiche = {};
-    scores[player].points = (Number(scores[player].points) || 0) + pts;
-    scores[player].wort = (Number(scores[player].wort) || 0) + pts;
-    scores[player].bereiche.wort = (Number(scores[player].bereiche.wort) || 0) + pts;
-    localStorage.setItem("msw_global_scores", JSON.stringify(scores));
+  slfInterval = setInterval(() => {
+    slfTimeLeft--;
+    document.getElementById("slfTimer").textContent = slfTimeLeft;
+    if (slfTimeLeft <= 0) finishSlfRound("Zeit abgelaufen");
+  }, 1000);
+}
 
-    const curCoins = Number(localStorage.getItem("msw_coins") || 0) + coinsEarned;
-    localStorage.setItem("msw_coins", String(curCoins));
-    updateHud();
-
-    try {
-      await fetch(`${FB_BASE}/rangliste/${encodeURIComponent(player)}.json`, {
-        method: "PATCH",
-        body: JSON.stringify(scores[player])
-      });
-    } catch (e) {}
+function triggerSlfStop() {
+  if (!slfActive) return;
+  if (slfRoomCode) {
+    fetch(`${FB_URL}/raeume/slf_${slfRoomCode}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ state: "stopped", stoppedBy: PLAYER_NAME })
+    }).catch(() => {});
   }
+  finishSlfRound(PLAYER_NAME);
+}
 
-  function showTab(id, btn) {
-    document.querySelectorAll(".game-section").forEach(s => s.classList.remove("active"));
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById("tab-" + id).classList.add("active");
-    btn.classList.add("active");
-  }
-
-  /* --- 1. STADT-LAND-FLUSS (300s/150s/120s, Alphabet ohne QXY, 2/4/8 Lobby) --- */
-  const SLF_FB = FB_BASE + "/raeume";
-  let slfChar = "", slfSec = 120, slfInt = null, roomCode = "", isHost = false, pollInt = null, lastRoundId = 0, roundFinished = false;
-
-  async function hostRoom() {
-    const maxSlots = Number(document.getElementById("lobbySizeSelect").value || 4);
-    roomCode = String(Math.floor(1000 + Math.random() * 9000));
-    isHost = true; lastRoundId = 0;
-    const roomData = { status: "waiting", maxSlots, host: player, players: { [player]: true }, letter: "", roundId: 0, results: {} };
-    await fetch(`${SLF_FB}/${roomCode}.json`, { method: "PUT", body: JSON.stringify(roomData) });
-    document.getElementById("mpStatus").textContent = `🟢 Raum ${roomCode} (${maxSlots} Plätze) offen – Start jederzeit möglich!`;
-    renderSlots(roomData);
-    startPoll();
-  }
-
-  async function joinRoom() {
-    const code = document.getElementById("joinCodeInput").value.trim();
-    if (code.length !== 4) return alert("Bitte 4-stelligen Code eingeben!");
-    const res = await fetch(`${SLF_FB}/${code}.json`);
-    const data = await res.json();
-    if (!data) return alert("Raum nicht gefunden!");
-    roomCode = code; isHost = false; lastRoundId = data.roundId || 0;
-    await fetch(`${SLF_FB}/${roomCode}/players/${encodeURIComponent(player)}.json`, { method: "PUT", body: "true" });
-    document.getElementById("mpStatus").textContent = `🔥 Verbunden in Raum ${roomCode}!`;
-    startPoll();
-  }
-
-  function renderSlots(data) {
-    const max = data.maxSlots || 4;
-    const names = Object.keys(data.players || {});
-    let html = "";
-    for (let i = 0; i < max; i++) {
-      html += names[i] ? `<div class="slot filled">👤 ${names[i]}</div>` : `<div class="slot">Freier Platz ${i+1}</div>`;
+function finishSlfRound(stopper) {
+  if (!slfActive) return;
+  slfActive = false;
+  clearInterval(slfInterval);
+  document.getElementById("slfStopBtn").disabled = true;
+  let validCount = 0, rawScore = 0;
+  const answers = {};
+  document.querySelectorAll("#slfCategories input").forEach(inp => {
+    inp.disabled = true;
+    const val = inp.value.trim();
+    const cat = inp.id.replace("slf_in_", "");
+    answers[cat] = val;
+    if (val.length >= 2 && val[0].toUpperCase() === slfCurrentLetter) {
+      validCount++;
+      rawScore += 10; // Standard 10 Pkt (20 bei Alleinstellung im Raum)
+      inp.style.borderColor = "#22c55e";
+    } else if (val.length > 0) {
+      inp.style.borderColor = "#ef4444";
     }
-    document.getElementById("lobbySlots").innerHTML = html;
+  });
+
+  if (slfRoomCode) {
+    fetch(`${FB_URL}/raeume/slf_${slfRoomCode}/answers/${encodeURIComponent(PLAYER_NAME)}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(answers)
+    }).catch(() => {});
   }
 
-  function startPoll() {
-    clearInterval(pollInt);
-    pollInt = setInterval(async () => {
-      if (!roomCode) return;
-      try {
-        const res = await fetch(`${SLF_FB}/${roomCode}.json`);
-        const data = await res.json();
-        if (!data) return;
-        renderSlots(data);
-        if (data.roundId && data.roundId !== lastRoundId && data.letter) {
-          lastRoundId = data.roundId;
-          launchSlf(data.letter);
-        }
-        if (data.status === "stopped" && !roundFinished) finishSlfRound(true);
-        if (data.status === "stopped" && data.results) evaluateMultiplayer(data.results);
-      } catch (e) {}
-    }, 1200);
-  }
+  const earnedPts = validCount * 3;
+  const earnedCoins = Math.floor(validCount * 1.5);
+  if (earnedPts > 0) awardProgress(earnedPts, earnedCoins);
+  document.getElementById("slfResultBox").innerHTML = `🛑 Gestoppt durch <strong>${stopper}</strong>! Gültige Begriffe: <strong>${validCount}</strong> (Wertung 20/10/5 → +${earnedPts} Ranglisten-Pkt & +${earnedCoins} 🪙)`;
+}
 
-  async function startSlfRound() {
-    const letters = "ABCDEFGHIJKLMNOPRSTUVWZ";
-    const letter = letters[Math.floor(Math.random() * letters.length)];
-    if (roomCode) {
-      const rid = Date.now(); lastRoundId = rid;
-      await fetch(`${SLF_FB}/${roomCode}.json`, {
-        method: "PATCH",
-        body: JSON.stringify({ status: "playing", letter, roundId: rid, results: {} })
-      });
-    }
-    launchSlf(letter);
-  }
+function createSlfRoom() {
+  const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+  slfRoomCode = code;
+  const maxP = Number(document.getElementById("slfLobbySize").value);
+  fetch(`${FB_URL}/raeume/slf_${code}.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ maxPlayers: maxP, state: "lobby", players: { [PLAYER_NAME]: true } })
+  }).then(() => {
+    document.getElementById("slfRoomStatus").textContent = `Raum ${code} aktiv (${maxP} Plätze – Start auch mit freien Plätzen!)`;
+    startSlfPolling();
+  }).catch(() => {});
+}
 
-  function launchSlf(letter) {
-    slfChar = letter; roundFinished = false;
-    document.getElementById("slfLetter").textContent = letter;
-    document.getElementById("slfResult").textContent = "";
-    document.getElementById("slfCompareTable").innerHTML = "";
-    ["slfStadt","slfLand","slfFluss","slfTier","slfBeruf"].forEach(id => document.getElementById(id).value = "");
-    clearInterval(slfInt);
-    slfSec = stufe === "kind" ? 300 : (stufe === "jugend" ? 150 : 120);
-    document.getElementById("slfTimer").textContent = `⏱️ ${slfSec}s`;
-    slfInt = setInterval(() => {
-      slfSec--;
-      document.getElementById("slfTimer").textContent = `⏱️ ${slfSec}s`;
-      if (slfSec <= 0) { clearInterval(slfInt); finishSlfRound(false); }
-    }, 1000);
-  }
+function joinSlfRoom() {
+  const code = document.getElementById("slfRoomInput").value.trim().toUpperCase();
+  if (code.length !== 4) return;
+  slfRoomCode = code;
+  fetch(`${FB_URL}/raeume/slf_${code}/players/${encodeURIComponent(PLAYER_NAME)}.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(true)
+  }).then(() => {
+    document.getElementById("slfRoomStatus").textContent = `Verbunden mit Raum ${code}`;
+    startSlfPolling();
+  }).catch(() => {});
+}
 
-  async function finishSlfRound(remoteStop) {
-    clearInterval(slfInt);
-    if (!slfChar || roundFinished) return;
-    roundFinished = true;
-    const cats = ["slfStadt","slfLand","slfFluss","slfTier","slfBeruf"];
-    const entries = {};
-    let soloPts = 0;
-    cats.forEach(id => {
-      const v = document.getElementById(id).value.trim();
-      const valid = v.length >= 2 && v.toUpperCase().startsWith(slfChar);
-      entries[id] = valid ? v : "";
-      if (valid) soloPts += 4;
+function startSlfPolling() {
+  clearInterval(slfPoll);
+  slfPoll = setInterval(() => {
+    if (!slfRoomCode) return;
+    fetch(`${FB_URL}/raeume/slf_${slfRoomCode}.json`).then(r => r.json()).then(data => {
+      if (!data) return;
+      const names = Object.keys(data.players || {});
+      document.getElementById("slfPlayerList").textContent = `Spieler im Raum (${names.length}/${data.maxPlayers || 4}): ${names.join(", ")}`;
+      if (data.state === "playing" && !slfActive && data.letter) startSlfRound(data.letter);
+      if (data.state === "stopped" && slfActive) finishSlfRound(data.stoppedBy || "Mitspieler");
+    }).catch(() => {});
+  }, 2000);
+}
+
+/* ==================== 2. SCHWEDENRÄTSEL ==================== */
+const CW_BANK_SHORT = [
+  { q: "König der Tiere", a: "LOEWE", solIdx: 0 },
+  { q: "Helles Himmelslicht am Tag", a: "SONNE", solIdx: 1 },
+  { q: "Schiff mit Totenkopfflagge", a: "PIRAT", solIdx: 2 },
+  { q: "Weißes Winterwunder vom Himmel", a: "SCHNEE", solIdx: 4 },
+  { q: "Süßes Gebäck im Dezember", a: "KEKSE", solIdx: 0 },
+  { q: "Wasserlauf zum Meer", a: "FLUSS", solIdx: 1 },
+  { q: "Großer Greifvogel", a: "ADLER", solIdx: 0 }
+];
+const CW_BANK_LONG = [
+  { q: "Buntes Lichtspiel am Nachthimmel im Norden", a: "POLARLICHT", solIdx: 0 },
+  { q: "Festlich geschmückter Nadelbaum im Wohnzimmer", a: "TANNENBAUM", solIdx: 4 },
+  { q: "Geheimnisvolle Kiste voller Goldmünzen", a: "SCHATZTRUHE", solIdx: 2 },
+  { q: "Spannende Entdeckungsreise ins Unbekannte", a: "ABENTEUER", solIdx: 0 },
+  { q: "Großer Berg, aus dem glühende Lava strömt", a: "VULKANKRATER", solIdx: 6 },
+  { q: "Süßes Haus aus Lebkuchen und Zuckerguss", a: "LEBKUCHENHAUS", solIdx: 3 },
+  { q: "Fahrzeug für Reisen zu fernen Planeten", a: "RAUMSCHIFF", solIdx: 0 }
+];
+let activeCwItems = [];
+
+function initCrossword() {
+  const mode = document.getElementById("cwLengthMode").value;
+  let pool = [];
+  if (mode === "short") pool = [...CW_BANK_SHORT];
+  else if (mode === "long") pool = [...CW_BANK_LONG];
+  else pool = [CW_BANK_SHORT[0], CW_BANK_LONG[0], CW_BANK_SHORT[2], CW_BANK_LONG[2], CW_BANK_SHORT[3], CW_BANK_LONG[4]];
+
+  pool.sort(() => Math.random() - 0.5);
+  activeCwItems = pool.slice(0, 5);
+  const list = document.getElementById("cwList");
+  list.innerHTML = activeCwItems.map((item, rIdx) => {
+    const cells = item.a.split("").map((ch, cIdx) => {
+      const isSol = cIdx === item.solIdx;
+      return `<input type="text" maxlength="1" class="cw-cell ${isSol ? 'solution-mark' : ''}" data-r="${rIdx}" data-c="${cIdx}" oninput="onCwInput(this)" onkeydown="onCwKey(event, this)">`;
+    }).join("");
+    return `<div class="cw-row"><div><strong>${rIdx + 1}.</strong> ${item.q} <small style="color:var(--muted);">(${item.a.length} Buchstaben)</small></div><div class="cw-cells">${cells}</div></div>`;
+  }).join("");
+  updateCwSolutionPreview();
+}
+
+function onCwInput(el) {
+  el.value = el.value.toUpperCase().replace(/[^A-ZÄÖÜ]/g, "");
+  updateCwSolutionPreview();
+  if (el.value) {
+    const next = el.nextElementSibling;
+    if (next) next.focus();
+  }
+}
+function onCwKey(e, el) {
+  if (e.key === "Backspace" && !el.value && el.previousElementSibling) el.previousElementSibling.focus();
+  if (e.key === "ArrowRight" && el.nextElementSibling) el.nextElementSibling.focus();
+  if (e.key === "ArrowLeft" && el.previousElementSibling) el.previousElementSibling.focus();
+}
+function updateCwSolutionPreview() {
+  const letters = activeCwItems.map((item, rIdx) => {
+    const cell = document.querySelector(`.cw-cell[data-r="${rIdx}"][data-c="${item.solIdx}"]`);
+    return (cell && cell.value) ? cell.value : "_";
+  });
+  document.getElementById("cwSolutionDisplay").textContent = letters.join(" ");
+}
+function checkCrossword() {
+  let allOk = true;
+  activeCwItems.forEach((item, rIdx) => {
+    item.a.split("").forEach((ch, cIdx) => {
+      const cell = document.querySelector(`.cw-cell[data-r="${rIdx}"][data-c="${cIdx}"]`);
+      if (cell.value === ch) cell.classList.add("correct");
+      else { cell.classList.remove("correct"); allOk = false; }
     });
+  });
+  if (allOk) {
+    const isLong = document.getElementById("cwLengthMode").value !== "short";
+    awardProgress(isLong ? 25 : 15, isLong ? 12 : 8);
+    alert("🎉 Stark! Alle Wörter und das Lösungswort sind komplett richtig!");
+  }
+}
 
-    if (!roomCode) {
-      document.getElementById("slfResult").textContent = `🎉 Solo-Auswertung für '${slfChar}': +${soloPts} Pkt & +${Math.ceil(soloPts/2)} Münzen!`;
-      if (soloPts > 0) rewardPlayer(soloPts, Math.ceil(soloPts / 2));
-      return;
-    }
+/* ==================== 3. SUCHSEL ==================== */
+const WS_THEMES = {
+  xmas: ["WICHTEL", "SCHNEE", "STERN", "GLOCKE", "RENTIER", "KEKSE"],
+  pirates: ["PIRAT", "SCHATZ", "INSEL", "KOMPASS", "SAEBEL", "ANKER"],
+  animals: ["LOEWE", "DELFIN", "ADLER", "PANDA", "TIGER", "FUCHS"],
+  space: ["RAKETE", "PLANET", "SONNE", "MOND", "KOMET", "GALAXIE"]
+};
+let wsGrid = [], wsSize = 11, wsWords = [], wsFound = [], wsStartCell = null;
 
-    document.getElementById("slfResult").textContent = remoteStop ? "🛑 Mitspieler hat gestoppt! Werte Runde aus..." : "🛑 Du hast gestoppt! Warte auf Mitspieler...";
-    await fetch(`${SLF_FB}/${roomCode}.json`, { method: "PATCH", body: JSON.stringify({ status: "stopped" }) });
-    await fetch(`${SLF_FB}/${roomCode}/results/${encodeURIComponent(player)}.json`, { method: "PUT", body: JSON.stringify(entries) });
-  }
+function initWordSearch() {
+  wsSize = ageMode === "kid" ? 9 : 11;
+  const theme = document.getElementById("wsTheme").value;
+  wsWords = WS_THEMES[theme].filter(w => w.length <= wsSize);
+  wsFound = [];
+  wsStartCell = null;
+  wsGrid = Array.from({ length: wsSize }, () => Array(wsSize).fill(""));
 
-  function evaluateMultiplayer(results) {
-    const players = Object.keys(results);
-    const cats = [
-      { id: "slfStadt", label: "Stadt" },
-      { id: "slfLand", label: "Land" },
-      { id: "slfFluss", label: "Fluss" },
-      { id: "slfTier", label: "Tier" },
-      { id: "slfBeruf", label: "Beruf" }
-    ];
-    let myTotal = 0;
-    let html = `<table><tr><th>Kategorie</th>${players.map(p => `<th>${p}</th>`).join("")}</tr>`;
-    cats.forEach(c => {
-      const vals = players.map(p => (results[p][c.id] || "").trim());
-      const nonEmpty = vals.filter(v => v.length > 0);
-      html += `<tr><td><strong>${c.label}</strong></td>`;
-      players.forEach((p, idx) => {
-        const w = vals[idx];
-        let pts = 0;
-        if (w) {
-          if (nonEmpty.length === 1) pts = 20;
-          else {
-            const sameCount = nonEmpty.filter(x => x.toLowerCase() === w.toLowerCase()).length;
-            pts = sameCount > 1 ? 5 : 10;
-          }
-        }
-        if (p === player) myTotal += pts;
-        html += `<td>${w || "–"} <small style="color:#fbbf24;">(${pts})</small></td>`;
-      });
-      html += `</tr>`;
-    });
-    html += `</table>`;
-    document.getElementById("slfCompareTable").innerHTML = html;
-    if (!document.getElementById("slfResult").dataset.paid) {
-      document.getElementById("slfResult").dataset.paid = "1";
-      const scaledPts = Math.max(5, Math.round(myTotal / 3));
-      document.getElementById("slfResult").textContent = `🏆 Offizielle 20/10/5-Wertung: ${myTotal} Rohpunkte → +${scaledPts} Ranglisten-Pkt & +10 Münzen!`;
-      rewardPlayer(scaledPts, 10);
-    }
-  }
-
-  /* --- 2. SCHWEDENRÄTSEL (KURZ & LANG) --- */
-  const CW_DATA = [
-    { type:"short", word:"PIRAT", clues:["1. Seeräuber der Karibik (5)", "2. Kostbares Metall (4): GOLD", "3. Großes Gewässer (4): MEER"] },
-    { type:"long", word:"SCHATZSUCHE", clues:["1. Abenteuer auf einer geheimen Insel mit Karte (11)", "2. Leuchtender Himmelskörper (5): STERN", "3. Fahrzeug auf den Wellen (6): SCHIFF"] },
-    { type:"long", word:"WEIHNACHTEN", clues:["1. Fest im Dezember mit Tannenbaum und Geschenken (11)", "2. Kalte weiße Flocken (6): SCHNEE", "3. Lichter am Baum (6): KERZEN"] },
-    { type:"short", word:"VULKAN", clues:["1. Feuerspeiender Berg (6)", "2. Glühende Gesteinsschmelze (4): LAVA"] },
-    { type:"long", word:"ABENTEUER", clues:["1. Spannendes Erlebnis voller Rätsel (9)", "2. Hilfsmittel zur Orientierung (7): KOMPASS"] }
-  ];
-  let cwIdx = 0;
-  function loadCrossword() {
-    const mode = document.getElementById("cwModeSelect").value;
-    const pool = CW_DATA.filter(x => mode === "mix" || x.type === mode);
-    const item = pool[cwIdx % pool.length];
-    document.getElementById("cwClues").innerHTML = item.clues.join("<br>");
-    document.getElementById("cwStatus").textContent = "";
-    const board = document.getElementById("cwBoard");
-    board.innerHTML = `<div class="cw-grid" style="grid-template-columns:repeat(${item.word.length},34px)">` +
-      item.word.split("").map((ch, i) => `<input class="cw-cell sol" maxlength="1" data-ans="${ch}" id="cwIn_${i}" />`).join("") + `</div>`;
-  }
-  function nextCrossword() { cwIdx++; loadCrossword(); }
-  function useCwTip() {
-    const inv = JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tip":0}');
-    if ((inv.tip || 0) <= 0) return alert("Keine Shop-Tipps übrig! Hol dir neue im Shop.");
-    const empty = Array.from(document.querySelectorAll(".cw-cell")).find(el => el.value.toUpperCase() !== el.dataset.ans);
-    if (!empty) return;
-    inv.tip--; localStorage.setItem("msw_shop_inv", JSON.stringify(inv)); updateHud();
-    empty.value = empty.dataset.ans;
-  }
-  function checkCrossword() {
-    const cells = Array.from(document.querySelectorAll(".cw-cell"));
-    const ok = cells.every(c => c.value.toUpperCase() === c.dataset.ans);
-    if (ok) {
-      document.getElementById("cwStatus").textContent = "🎉 Gelöst! +20 Pkt & +8 Münzen!";
-      rewardPlayer(20, 8);
-    } else {
-      document.getElementById("cwStatus").textContent = "❌ Noch nicht ganz richtig – prüfe die Buchstaben!";
-    }
-  }
-
-  /* --- 3. SUCHSEL --- */
-  const SS_THEMES = {
-    weihnachten: ["SCHNEE","STERN","WICHTEL","KERZE","RENTIER","GLOCKE"],
-    piraten: ["PIRAT","SCHATZ","INSEL","KOMPASS","ANKER","GOLD"],
-    tiere: ["TIGER","DELFIN","ADLER","PANDA","WOLF","FUCHS"],
-    weltraum: ["RAKETE","PLANET","MOND","GALAXIE","KOMET","STERN"]
-  };
-  let ssFound = [], ssSel = [];
-  function initSuchsel() {
-    const theme = document.getElementById("ssTheme").value;
-    const words = SS_THEMES[theme];
-    ssFound = []; ssSel = [];
-    const size = 10;
-    const grid = Array.from({length:size}, () => Array(size).fill(""));
-    words.forEach((w, r) => {
-      const colStart = Math.floor(Math.random() * (size - w.length));
-      for (let i = 0; i < w.length; i++) grid[r + 1][colStart + i] = w[i];
-    });
-    const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (!grid[r][c]) grid[r][c] = abc[Math.floor(Math.random()*abc.length)];
-    document.getElementById("ssWordList").innerHTML = words.map(w => `<span class="pill" id="ssw_${w}">${w}</span>`).join("");
-    const gEl = document.getElementById("ssGrid");
-    gEl.innerHTML = `<div class="suchsel-grid" style="grid-template-columns:repeat(${size},30px)">` +
-      grid.flatMap((row, r) => row.map((ch, c) => `<div class="ss-cell" data-r="${r}" data-c="${c}" data-ch="${ch}" onclick="clickSsCell(this)">${ch}</div>`)).join("") + `</div>`;
-    document.getElementById("ssStatus").textContent = "";
-  }
-  function clickSsCell(el) {
-    if (el.classList.contains("found")) return;
-    el.classList.toggle("sel");
-    const selected = Array.from(document.querySelectorAll(".ss-cell.sel"));
-    const word = selected.map(x => x.dataset.ch).join("");
-    const theme = document.getElementById("ssTheme").value;
-    const words = SS_THEMES[theme];
-    if (words.includes(word) && !ssFound.includes(word)) {
-      ssFound.push(word);
-      selected.forEach(x => { x.classList.remove("sel"); x.classList.add("found"); });
-      document.getElementById("ssw_" + word).style.background = "#059669";
-      if (ssFound.length === words.length) {
-        document.getElementById("ssStatus").textContent = "🏆 Alle Wörter gefunden! +25 Pkt & +10 Münzen!";
-        rewardPlayer(25, 10);
+  const dirs = [[0,1],[1,0],[1,1]];
+  wsWords.forEach(word => {
+    let placed = false;
+    for (let attempt = 0; attempt < 80 && !placed; attempt++) {
+      const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
+      const r0 = Math.floor(Math.random() * wsSize);
+      const c0 = Math.floor(Math.random() * wsSize);
+      const rEnd = r0 + dr * (word.length - 1);
+      const cEnd = c0 + dc * (word.length - 1);
+      if (rEnd >= wsSize || cEnd >= wsSize) continue;
+      let fits = true;
+      for (let i = 0; i < word.length; i++) {
+        const ch = wsGrid[r0 + dr * i][c0 + dc * i];
+        if (ch !== "" && ch !== word[i]) { fits = false; break; }
+      }
+      if (fits) {
+        for (let i = 0; i < word.length; i++) wsGrid[r0 + dr * i][c0 + dc * i] = word[i];
+        placed = true;
       }
     }
-  }
+  });
 
-  /* --- 4. RETTE DEN WICHTEL --- */
-  const WICHTEL_WORDS = [
-    { w: "NORDPOL", h: "Zuhause des Weihnachtsmanns" },
-    { w: "SCHATZKARTE", h: "Zeigt den Weg zum vergrabenen Gold" },
-    { w: "LEBKUCHEN", h: "Würziges Weihnachtsgebäck" },
-    { w: "ABENTEUER", h: "Spannende Entdeckungsreise" },
-    { w: "STERNBILD", h: "Leuchtende Figur am Nachthimmel" }
-  ];
-  let curWichtel = null, guessed = [], wrongCount = 0;
-  function initWichtel() {
-    curWichtel = WICHTEL_WORDS[Math.floor(Math.random() * WICHTEL_WORDS.length)];
-    guessed = []; wrongCount = 0;
-    for (let i = 1; i <= 6; i++) document.getElementById("wPart" + i).style.opacity = "0.15";
-    document.getElementById("wichtelHint").textContent = "💡 Hinweis: " + curWichtel.h;
-    document.getElementById("wichtelStatus").textContent = "";
-    renderWichtel();
+  const abc = "ABCDEFGHIJKLMNOPRSTUVWZ";
+  for (let r = 0; r < wsSize; r++) {
+    for (let c = 0; c < wsSize; c++) {
+      if (!wsGrid[r][c]) wsGrid[r][c] = abc[Math.floor(Math.random() * abc.length)];
+    }
   }
-  function renderWichtel() {
-    document.getElementById("wichtelWord").textContent = curWichtel.w.split("").map(c => guessed.includes(c) ? c : "_").join(" ");
-    const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    document.getElementById("wichtelKeys").innerHTML = abc.split("").map(c =>
-      `<button class="btn" style="padding:6px 10px; opacity:${guessed.includes(c)?0.4:1}" ${guessed.includes(c)?"disabled":""} onclick="guessWichtel('${c}')">${c}</button>`
+  renderWordSearch();
+}
+
+function renderWordSearch() {
+  const board = document.getElementById("wsBoard");
+  board.style.gridTemplateColumns = `repeat(${wsSize}, 30px)`;
+  board.innerHTML = "";
+  for (let r = 0; r < wsSize; r++) {
+    for (let c = 0; c < wsSize; c++) {
+      const div = document.createElement("div");
+      div.className = "ws-tile";
+      div.id = `ws_${r}_${c}`;
+      div.textContent = wsGrid[r][c];
+      div.onclick = () => clickWsCell(r, c);
+      board.appendChild(div);
+    }
+  }
+  document.getElementById("wsWordList").innerHTML = wsWords.map(w =>
+    `<span class="ws-word-tag ${wsFound.includes(w) ? 'done' : ''}">${w}</span>`
+  ).join("");
+}
+
+function clickWsCell(r, c) {
+  if (!wsStartCell) {
+    wsStartCell = { r, c };
+    document.getElementById(`ws_${r}_${c}`).classList.add("sel");
+    return;
+  }
+  const r0 = wsStartCell.r, c0 = wsStartCell.c;
+  document.getElementById(`ws_${r0}_${c0}`).classList.remove("sel");
+  wsStartCell = null;
+
+  const dr = Math.sign(r - r0), dc = Math.sign(c - c0);
+  const steps = Math.max(Math.abs(r - r0), Math.abs(c - c0));
+  if (steps === 0 || (r !== r0 && c !== c0 && Math.abs(r - r0) !== Math.abs(c - c0))) return;
+
+  let str = "", coords = [];
+  for (let i = 0; i <= steps; i++) {
+    const nr = r0 + dr * i, nc = c0 + dc * i;
+    str += wsGrid[nr][nc];
+    coords.push([nr, nc]);
+  }
+  const rev = str.split("").reverse().join("");
+  const match = wsWords.find(w => (w === str || w === rev) && !wsFound.includes(w));
+  if (match) {
+    wsFound.push(match);
+    coords.forEach(([nr, nc]) => document.getElementById(`ws_${nr}_${nc}`).classList.add("found"));
+    document.getElementById("wsWordList").innerHTML = wsWords.map(w =>
+      `<span class="ws-word-tag ${wsFound.includes(w) ? 'done' : ''}">${w}</span>`
     ).join("");
-  }
-  function guessWichtel(c) {
-    guessed.push(c);
-    if (!curWichtel.w.includes(c)) {
-      wrongCount++;
-      if (wrongCount <= 6) document.getElementById("wPart" + wrongCount).style.opacity = "1";
-    }
-    renderWichtel();
-    if (curWichtel.w.split("").every(ch => guessed.includes(ch))) {
-      document.getElementById("wichtelStatus").textContent = "🎉 Wichtel gerettet! +20 Pkt & +8 Münzen!";
-      rewardPlayer(20, 8);
-    } else if (wrongCount >= 6) {
-      document.getElementById("wichtelStatus").textContent = "❌ Leider nicht geschafft! Gesucht war: " + curWichtel.w;
+    if (wsFound.length === wsWords.length) {
+      awardProgress(20, 10);
+      setTimeout(() => alert("🎉 Alle Wörter im Suchsel gefunden! (+20 Pkt, +10 🪙)"), 150);
     }
   }
-  function useWichtelTip() {
-    const inv = JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tip":0}');
-    if ((inv.tip || 0) <= 0) return alert("Keine Tipps mehr im Inventar!");
-    const missing = curWichtel.w.split("").find(ch => !guessed.includes(ch));
-    if (!missing) return;
-    inv.tip--; localStorage.setItem("msw_shop_inv", JSON.stringify(inv)); updateHud();
-    guessWichtel(missing);
-  }
+}
 
-  /* --- STANDARD VIEW & WEIHNACHTS-SYNC --- */
-  let subXmas = localStorage.getItem("msw_xmas") !== "off";
-  function setViewMode(m) {
-    localStorage.setItem("msw_view", m);
-    document.body.classList.remove("view-pc", "view-mobile");
-    if (m === "pc") document.body.classList.add("view-pc");
-    if (m === "mobile") document.body.classList.add("view-mobile");
-  }
-  function toggleSubXmas() {
-    subXmas = !subXmas;
-    localStorage.setItem("msw_xmas", subXmas ? "on" : "off");
-    applySubXmas();
-  }
-  function applySubXmas() {
-    document.body.classList.toggle("xmas-mode", subXmas);
-    document.getElementById("xmasSubBtn").textContent = subXmas ? "🎄 AN" : "❄️ AUS";
-  }
-  setViewMode(localStorage.getItem("msw_view") || "auto");
-  applySubXmas();
+/* ==================== 4. WINTER-WICHTEL ==================== */
+const WICHTEL_WORDS = ["SCHLITTEN", "LEBKUCHEN", "SCHNEEMANN", "WEIHNACHT", "VULKANINSEL", "SCHATZKARTE", "STERNSCHNUPPE", "WINTERZAUBER"];
+let wTarget = "", wGuessed = [], wMistakes = 0;
 
-  const sc = document.getElementById("snowLayer"), sctx = sc.getContext("2d");
-  let sf = Array.from({length: 55}, () => ({ x: Math.random()*innerWidth, y: Math.random()*innerHeight, r: 1.5+Math.random()*2.5, s: 0.7+Math.random()*1.2 }));
-  function snowLoop() {
-    sc.width = innerWidth; sc.height = innerHeight;
-    if (subXmas) {
-      sctx.fillStyle = "rgba(255,255,255,0.8)"; sctx.beginPath();
-      sf.forEach(f => { f.y += f.s; if (f.y > sc.height) f.y = -5; sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI*2); });
-      sctx.fill();
-    }
-    requestAnimationFrame(snowLoop);
-  }
+function initWichtel() {
+  const pool = ageMode === "kid" ? WICHTEL_WORDS.filter(w => w.length <= 9) : WICHTEL_WORDS;
+  wTarget = pool[Math.floor(Math.random() * pool.length)];
+  wGuessed = [];
+  wMistakes = 0;
+  for (let i = 1; i <= 6; i++) document.getElementById("wPart" + i).setAttribute("opacity", "0.15");
+  renderWichtel();
+}
 
+function renderWichtel() {
+  document.getElementById("wichtelSlots").innerHTML = wTarget.split("").map(ch =>
+    `<div class="slot-box">${wGuessed.includes(ch) ? ch : ""}</div>`
+  ).join("");
+  document.getElementById("wichtelStatus").textContent = `Fehlversuche: ${wMistakes} / 6`;
+
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  document.getElementById("wichtelKbd").innerHTML = letters.split("").map(l =>
+    `<button class="key-btn" ${wGuessed.includes(l) || wMistakes >= 6 ? "disabled" : ""} onclick="guessWichtel('${l}')">${l}</button>`
+  ).join("");
+}
+
+function guessWichtel(l) {
+  if (wGuessed.includes(l) || wMistakes >= 6) return;
+  wGuessed.push(l);
+  if (!wTarget.includes(l)) {
+    wMistakes++;
+    if (wMistakes <= 6) document.getElementById("wPart" + wMistakes).setAttribute("opacity", "1");
+  }
+  renderWichtel();
+  const won = wTarget.split("").every(ch => wGuessed.includes(ch));
+  if (won) {
+    awardProgress(18, 9);
+    document.getElementById("wichtelStatus").innerHTML = `<span style="color:#4ade80;">🎉 Gewonnen! Das Wort war ${wTarget}! (+18 Pkt, +9 🪙)</span>`;
+  } else if (wMistakes >= 6) {
+    document.getElementById("wichtelStatus").innerHTML = `<span style="color:#f87171;">🎅 Geschenk eingepackt! Gesucht war: ${wTarget}</span>`;
+  }
+}
+
+function useWortTip(game) {
+  const inv = JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tip":0}');
+  if (!inv.tip || inv.tip <= 0) { alert("Keine 💡 Shop-Tipps im Inventar!"); return; }
+  inv.tip--;
+  localStorage.setItem("msw_shop_inv", JSON.stringify(inv));
   updateHud();
-  loadCrossword();
-  initSuchsel();
-  initWichtel();
-  snowLoop();
+
+  if (game === "slf" && slfActive) {
+    const empty = Array.from(document.querySelectorAll("#slfCategories input")).find(i => !i.value);
+    if (empty) empty.value = slfCurrentLetter + "... (Tipp-Joker)";
+  } else if (game === "cw") {
+    const emptyCell = Array.from(document.querySelectorAll(".cw-cell")).find(c => !c.value);
+    if (emptyCell) {
+      const r = Number(emptyCell.dataset.r), c = Number(emptyCell.dataset.c);
+      emptyCell.value = activeCwItems[r].a[c];
+      updateCwSolutionPreview();
+    }
+  } else if (game === "ws") {
+    const nextW = wsWords.find(w => !wsFound.includes(w));
+    if (nextW) alert(`💡 Such-Hinweis: Halte Ausschau nach „${nextW}“!`);
+  } else if (game === "wichtel") {
+    const missing = wTarget.split("").find(ch => !wGuessed.includes(ch));
+    if (missing) guessWichtel(missing);
+  }
+}
+
+/* ==================== WEIHNACHT & ANSICHT ==================== */
+let subXmas = localStorage.getItem("msw_xmas") !== "off";
+function setViewMode(m) {
+  localStorage.setItem("msw_view", m);
+  document.body.classList.remove("view-pc", "view-mobile");
+  if (m === "pc") document.body.classList.add("view-pc");
+  if (m === "mobile") document.body.classList.add("view-mobile");
+}
+function toggleSubXmas() {
+  subXmas = !subXmas;
+  localStorage.setItem("msw_xmas", subXmas ? "on" : "off");
+  applySubXmas();
+}
+function applySubXmas() {
+  document.body.classList.toggle("xmas-mode", subXmas);
+  document.getElementById("xmasSubBtn").textContent = subXmas ? "🎄 AN" : "❄️ AUS";
+}
+
+const sc = document.getElementById("snowLayer"), sctx = sc.getContext("2d");
+let sf = Array.from({ length: 55 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1.5 + Math.random() * 2.5, s: 0.7 + Math.random() * 1.2 }));
+function snowLoop() {
+  sc.width = innerWidth; sc.height = innerHeight;
+  if (subXmas) {
+    sctx.fillStyle = "rgba(255,255,255,0.8)"; sctx.beginPath();
+    sf.forEach(f => { f.y += f.s; if (f.y > sc.height) f.y = -5; sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); });
+    sctx.fill();
+  }
+  requestAnimationFrame(snowLoop);
+}
+
+updateHud();
+renderSlfInputs();
+initCrossword();
+initWordSearch();
+initWichtel();
+setViewMode(localStorage.getItem("msw_view") || "auto");
+applySubXmas();
+snowLoop();
 </script>
 </body>
 </html>

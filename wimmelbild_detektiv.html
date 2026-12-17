@@ -5,137 +5,120 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ShuKis Spiele – Kreativ, Wimmelbild & Detektiv</title>
 <style>
-  :root {
-    --bg: #090d16;
-    --panel: rgba(15, 23, 42, 0.86);
-    --card: rgba(30, 41, 59, 0.85);
-    --gold: #fbbf24;
-    --accent: #38bdf8;
-    --green: #22c55e;
-    --red: #ef4444;
-    --text: #f8fafc;
-  }
-  * { box-sizing: border-box; user-select: none; }
+  * { box-sizing: border-box; }
   body {
-    margin: 0; font-family: system-ui, -apple-system, sans-serif;
-    background: var(--bg) url('vulkan_bg.png') center/cover fixed no-repeat;
-    color: var(--text); min-height: 100vh; padding-bottom: 65px;
+    margin: 0; font-family: system-ui, -apple-system, sans-serif; color: #f8fafc;
+    background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 70%);
+    min-height: 100vh; padding-bottom: 70px;
   }
-  body.view-pc .wrap { max-width: 1040px; }
-  body.view-mobile .wrap { max-width: 470px; }
-  body.xmas-mode .panel { border-color: rgba(251, 191, 36, 0.55); box-shadow: 0 0 22px rgba(220, 38, 38, 0.25); }
-  body.xmas-mode h1::after { content: " 🎄✨"; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 14px; transition: max-width 0.25s; }
+  body.view-pc .wrap { max-width: 1180px !important; }
+  body.view-mobile .wrap { max-width: 460px !important; }
 
-  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; transition: max-width 0.25s; }
   .topbar {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-    background: var(--panel); backdrop-filter: blur(12px);
-    border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 16px; padding: 12px 16px; margin-bottom: 14px;
+    background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px);
+    border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 16px; padding: 12px 16px;
+    margin-bottom: 14px; box-shadow: 0 8px 25px rgba(0,0,0,0.45);
   }
-  .home-btn {
+  .btn-home {
     background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; text-decoration: none;
-    padding: 9px 15px; border-radius: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
-    border: 1px solid rgba(147, 197, 253, 0.4);
+    padding: 8px 14px; border-radius: 10px; font-weight: 800; font-size: 0.9rem;
+    border: 1px solid #93c5fd; display: inline-flex; align-items: center; gap: 6px;
   }
-  .hud-pills { display: flex; flex-wrap: wrap; gap: 8px; font-weight: 800; font-size: 0.88rem; }
-  .pill { background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; }
+  .hud-stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 800; font-size: 0.85rem; }
+  .pill { background: #1e293b; border: 1px solid #475569; padding: 6px 11px; border-radius: 999px; }
+  .pill.gold { border-color: #fbbf24; color: #fde047; }
 
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
   .tab-btn {
-    flex: 1; min-width: 145px; padding: 11px 12px; border-radius: 13px; border: 1px solid #334155;
-    background: var(--panel); color: #cbd5e1; font-weight: 800; cursor: pointer; font-size: 0.92rem;
+    flex: 1 1 200px; background: rgba(30, 41, 59, 0.85); color: #cbd5e1;
+    border: 1px solid #475569; border-radius: 12px; padding: 11px 14px;
+    font-weight: 800; font-size: 0.92rem; cursor: pointer; transition: all 0.2s;
   }
   .tab-btn.active {
-    background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border-color: #fef08a;
+    background: linear-gradient(135deg, #d97706, #b45309); color: #fff;
+    border-color: #fde047; box-shadow: 0 4px 15px rgba(217, 119, 6, 0.4);
   }
 
   .panel {
-    display: none; background: var(--panel); backdrop-filter: blur(12px);
-    border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 18px; padding: 16px;
+    display: none; background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(12px);
+    border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 18px; padding: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
   }
   .panel.active { display: block; }
+  body.xmas-mode .panel { border-color: rgba(251, 191, 36, 0.55) !important; box-shadow: 0 0 20px rgba(220, 38, 38, 0.25) !important; }
 
-  .toolbar {
-    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-    background: rgba(15, 23, 42, 0.75); padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;
-  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
   .btn {
-    background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 10px;
-    padding: 8px 13px; font-weight: 800; cursor: pointer; font-size: 0.86rem;
+    background: #334155; color: #fff; border: 1px solid #64748b; border-radius: 10px;
+    padding: 8px 13px; font-weight: 800; font-size: 0.85rem; cursor: pointer;
   }
-  .btn:hover { border-color: var(--gold); }
-  .btn-gold { background: linear-gradient(135deg, #f59e0b, #b45309); border-color: #fde68a; }
-  .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #86efac; }
-  .btn-blue { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #7dd3fc; }
+  .btn.primary { background: linear-gradient(135deg, #059669, #047857); border-color: #6ee7b7; }
+  .btn.warn { background: linear-gradient(135deg, #d97706, #b45309); border-color: #fde047; }
+  select, input[type="file"] {
+    background: #1e293b; color: #fff; border: 1px solid #64748b; border-radius: 10px;
+    padding: 7px 10px; font-weight: 700; font-size: 0.85rem;
+  }
 
   /* WIMMELBILD */
   .hog-stage {
-    position: relative; width: 100%; max-width: 820px; margin: 0 auto; aspect-ratio: 16 / 10;
-    border-radius: 14px; overflow: hidden; border: 2px solid #475569; background: #1e1b18; cursor: crosshair;
+    position: relative; width: 100%; max-width: 860px; margin: 0 auto;
+    border-radius: 14px; overflow: hidden; border: 2px solid #fbbf24;
+    background: #0c192c; user-select: none;
   }
-  .hog-stage img, .hog-stage svg.bg-art {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+  .hog-stage img, .hog-stage svg.bg-art { width: 100%; display: block; }
+  .hog-pin {
+    position: absolute; transform: translate(-50%, -50%);
+    cursor: pointer; transition: transform 0.15s, opacity 0.25s;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.65));
+  }
+  .hog-pin:hover { transform: translate(-50%, -50%) scale(1.12); }
+  .hog-pin.found { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(1.6); }
+  .hog-pin.hint-glow { filter: drop-shadow(0 0 12px #fde047) drop-shadow(0 0 20px #f59e0b); transform: translate(-50%, -50%) scale(1.25); }
+  .hog-list {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px;
   }
   .hog-item {
-    position: absolute; transform: translate(-50%, -50%); cursor: pointer;
-    font-size: clamp(20px, 3vw, 30px); line-height: 1;
-    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.85));
-    transition: transform 0.2s, opacity 0.3s;
-    background: transparent; border: none; padding: 2px;
+    background: #1e293b; border: 1px solid #475569; border-radius: 10px;
+    padding: 6px 12px; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; gap: 6px;
   }
-  .hog-item:hover { transform: translate(-50%, -50%) scale(1.12); }
-  .hog-item.found { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(1.6); }
-  .hog-item.hint-pulse { animation: pulseHint 0.9s infinite alternate; }
-  @keyframes pulseHint { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.35); } }
-
-  .hog-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
-  .hog-chip {
-    background: #1e293b; border: 1px solid #475569; padding: 6px 12px; border-radius: 999px;
-    font-weight: 800; font-size: 0.88rem; display: flex; align-items: center; gap: 6px;
-  }
-  .hog-chip.done { background: rgba(22, 163, 74, 0.25); border-color: #22c55e; text-decoration: line-through; color: #86efac; }
+  .hog-item.done { background: #064e3b; border-color: #34d399; color: #a7f3d0; text-decoration: line-through; }
 
   /* 10 UNTERSCHIEDE */
-  .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 680px) { .diff-grid { grid-template-columns: 1fr; } }
-  .diff-box {
-    position: relative; background: #0f172a; border: 2px solid #475569; border-radius: 14px; overflow: hidden;
-  }
+  .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 720px) { .diff-grid { grid-template-columns: 1fr; } }
+  .diff-box { position: relative; border: 2px solid #475569; border-radius: 12px; overflow: hidden; cursor: crosshair; background: #0f172a; }
   .diff-label {
-    position: absolute; top: 8px; left: 8px; z-index: 5; background: rgba(15,23,42,0.85);
-    padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; border: 1px solid #475569;
+    position: absolute; top: 8px; left: 8px; background: rgba(15,23,42,0.85);
+    padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; border: 1px solid #64748b; pointer-events: none;
   }
-  .diff-box svg { display: block; width: 100%; height: auto; cursor: crosshair; }
 
   /* MALEN NACH ZAHLEN */
-  .pbn-layout { display: grid; grid-template-columns: 1fr 220px; gap: 14px; align-items: start; }
-  @media (max-width: 720px) { .pbn-layout { grid-template-columns: 1fr; } }
-  .pbn-canvas-wrap {
-    background: #fff; border-radius: 14px; padding: 6px; border: 2px solid #475569;
-    display: flex; justify-content: center; align-items: center; overflow: auto;
-  }
-  #pbnCanvas { max-width: 100%; height: auto; cursor: pointer; touch-action: none; }
+  .pbn-layout { display: grid; grid-template-columns: 1fr 250px; gap: 16px; align-items: start; }
+  @media (max-width: 780px) { .pbn-layout { grid-template-columns: 1fr; } }
+  .pbn-canvas-wrap { background: #fff; border-radius: 12px; padding: 6px; border: 2px solid #fbbf24; overflow: auto; text-align: center; }
+  #pbnCanvas { max-width: 100%; height: auto; cursor: pointer; touch-action: none; display: inline-block; }
   .palette-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .pal-swatch {
+  .swatch-btn {
     display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 10px;
-    border: 2px solid #334155; background: #1e293b; color: #fff; font-weight: 900; cursor: pointer;
+    border: 2px solid #475569; background: #1e293b; color: #fff; font-weight: 800; cursor: pointer;
   }
-  .pal-swatch.active { border-color: #fbbf24; box-shadow: 0 0 10px rgba(251,191,36,0.5); }
-  .pal-dot { width: 24px; height: 24px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.4); flex-shrink: 0; }
+  .swatch-btn.active { border-color: #fde047; box-shadow: 0 0 12px rgba(250, 204, 21, 0.5); transform: scale(1.03); }
+  .swatch-dot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #000; flex-shrink: 0; }
 
-  /* FREIES PAINT-STUDIO */
+  /* FREIES PAINT */
   .paint-colors { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-  .kid-color {
-    width: 38px; height: 38px; border-radius: 12px; border: 3px solid #334155; cursor: pointer; transition: transform 0.15s;
+  .p-color {
+    width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff; cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4); transition: transform 0.15s;
   }
-  .kid-color.active { border-color: #fff; transform: scale(1.15); box-shadow: 0 0 12px rgba(255,255,255,0.6); }
-  .stamp-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .p-color.active { transform: scale(1.18); border-color: #fde047; }
   #freePaintCanvas {
-    width: 100%; max-width: 820px; height: 420px; background: #ffffff; border-radius: 14px;
-    border: 3px solid #475569; display: block; margin: 0 auto; touch-action: none; cursor: crosshair;
+    width: 100%; max-width: 860px; height: 460px; background: #ffffff;
+    border-radius: 14px; border: 3px solid #38bdf8; cursor: crosshair; touch-action: none; display: block; margin: 0 auto;
   }
 
-  /* QUICK DOCK & SCHNEE */
   #quickDock {
     position: fixed; bottom: 12px; right: 12px; z-index: 9998;
     display: flex; gap: 6px; background: rgba(15,23,42,0.9);
@@ -149,16 +132,15 @@
 </style>
 </head>
 <body>
-<canvas id="snowLayer"></canvas>
-
 <div class="wrap">
   <div class="topbar">
-    <a href="index.html" class="home-btn">🏠 Startseite</a>
-    <h1 style="margin:0; font-size:1.2rem; color:var(--gold);">🔍 ShuKis Spiele – Kreativ & Detektiv</h1>
-    <div class="hud-pills">
-      <div class="pill">👤 <span id="hudPlayer">Gast</span></div>
-      <div class="pill">🏆 <span id="hudPoints">0</span> Pkt</div>
-      <div class="pill">🪙 <span id="hudCoins">0</span></div>
+    <a href="index.html" class="btn-home">🏠 Startseite</a>
+    <div style="font-weight:900; font-size:1.05rem; color:#fde047;">🔍 ShuKis Spiele – Kreativ & Detektiv</div>
+    <div class="hud-stats">
+      <span class="pill" id="hudPlayer">👤 Gast</span>
+      <span class="pill gold" id="hudPoints">🏆 0 Pkt</span>
+      <span class="pill gold" id="hudCoins">🪙 0</span>
+      <span class="pill" id="hudTips">💡 0 Tipps</span>
     </div>
   </div>
 
@@ -169,135 +151,128 @@
     <button class="tab-btn" onclick="switchTab('paint', this)">🖌️ Freies Paint-Studio</button>
   </div>
 
-  <!-- 1. KARIBIK-WIMMELBILD (OHNE RINGE!) -->
+  <!-- 1. WIMMELBILD -->
   <div id="tab-hog" class="panel active">
     <div class="toolbar">
-      <div>
-        <strong>Finde alle versteckten Schätze</strong> (ohne verräterische Ringe!)
-        <span id="hogStatus" style="margin-left:10px; color:var(--gold); font-weight:800;">0 / 8 gefunden</span>
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn btn-gold" onclick="useHogHint()">💡 Lupe (Tipp)</button>
-        <label class="btn btn-blue" style="margin:0;">
-          📷 Eigenes Foto laden <input type="file" accept="image/*" style="display:none" onchange="loadCustomHogPhoto(event)">
-        </label>
-        <button class="btn" onclick="initHog()">🔄 Neu mischen</button>
-      </div>
+      <button class="btn primary" onclick="initHog()">🔄 Neue Suchrunde</button>
+      <button class="btn warn" onclick="useHogHint()">💡 Shop-Lupe einsetzen</button>
+      <label class="btn" style="display:inline-flex; align-items:center; gap:6px;">
+        📷 Eigenes Wimmelbild-Foto
+        <input type="file" accept="image/*" style="display:none;" onchange="loadCustomHog(event)">
+      </label>
+      <span id="hogStatus" style="font-weight:800; color:#38bdf8; margin-left:auto;">Finde alle 10 Schätze!</span>
     </div>
-    <div class="hog-stage" id="hogStage" onclick="hogMissClick(event)">
-      <img id="hogCustomImg" src="kapitaenskajuete_wimmelbild.png" alt="Kapitänskajüte" onerror="this.style.display='none'; document.getElementById('hogFallbackSvg').style.display='block';">
+    <div class="hog-stage" id="hogStage">
+      <img id="hogBgImg" src="kapitaenskajuete_wimmelbild.png" alt="Kapitänskajüte" onerror="this.style.display='none'; document.getElementById('hogFallbackSvg').style.display='block';">
       <svg id="hogFallbackSvg" class="bg-art" viewBox="0 0 800 500" style="display:none;">
         <defs>
-          <linearGradient id="woodWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="100%" stop-color="#1c0a00"/></linearGradient>
-          <radialGradient id="lanternGlow" cx="50%" cy="35%" r="55%"><stop offset="0%" stop-color="#fbbf24" stop-opacity="0.35"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+          <linearGradient id="cabinWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="100%" stop-color="#1c0a00"/></linearGradient>
+          <linearGradient id="seaView" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0369a1"/></linearGradient>
         </defs>
-        <rect width="800" height="500" fill="url(#woodWall)"/>
-        <g stroke="#290f02" stroke-width="3">
-          <line x1="0" y1="90" x2="800" y2="90"/><line x1="0" y1="180" x2="800" y2="180"/>
-          <line x1="0" y1="270" x2="800" y2="270"/><line x1="0" y1="360" x2="800" y2="360"/>
-        </g>
-        <rect x="60" y="340" width="680" height="160" fill="#5c280a" stroke="#290f02" stroke-width="4"/>
-        <circle cx="640" cy="145" r="72" fill="#0ea5e9" stroke="#92400e" stroke-width="12"/>
-        <path d="M570 165 Q640 140 710 165 L710 215 L570 215 Z" fill="#0369a1"/>
-        <rect x="110" y="110" width="230" height="150" rx="6" fill="#fef3c7" stroke="#78350f" stroke-width="6"/>
-        <path d="M135 140 Q190 195 250 155 T315 225" fill="none" stroke="#b91c1c" stroke-width="4" stroke-dasharray="7 5"/>
-        <rect x="420" y="275" width="140" height="85" rx="8" fill="#78350f" stroke="#fbbf24" stroke-width="4"/>
-        <rect width="800" height="500" fill="url(#lanternGlow)"/>
+        <rect width="800" height="500" fill="url(#cabinWall)"/>
+        <rect x="60" y="50" width="260" height="170" rx="14" fill="url(#seaView)" stroke="#92400e" stroke-width="10"/>
+        <circle cx="250" cy="100" r="24" fill="#fde047"/>
+        <path d="M60 175 Q130 160 190 175 T320 175 L320 220 L60 220 Z" fill="#0ea5e9"/>
+        <rect x="0" y="340" width="800" height="160" fill="#291202"/>
+        <rect x="380" y="250" width="340" height="130" rx="8" fill="#78350f" stroke="#451a03" stroke-width="5"/>
+        <rect x="420" y="70" width="310" height="130" fill="#5c2809" stroke="#291202" stroke-width="6"/>
+        <rect x="80" y="290" width="160" height="110" rx="10" fill="#854d0e" stroke="#fbbf24" stroke-width="4"/>
       </svg>
-      <div id="hogObjectsLayer"></div>
+      <div id="hogPinsLayer"></div>
     </div>
     <div class="hog-list" id="hogList"></div>
   </div>
 
-  <!-- 2. 10 UNTERSCHIEDE (DIREKTVERGLEICH ORIGINAL VS. FÄLSCHUNG) -->
+  <!-- 2. 10 UNTERSCHIEDE -->
   <div id="tab-diff" class="panel">
     <div class="toolbar">
-      <div>
-        <strong>Finde alle 10 Bildabweichungen</strong> im Direktvergleich!
-        <span id="diffStatus" style="margin-left:10px; color:var(--gold); font-weight:800;">0 / 10 gefunden</span>
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <select id="diffSceneSelect" class="btn" onchange="initDiffScene()">
-          <option value="0">🎄 Szene 1: Weihnachtsdorf</option>
-          <option value="1">🏴‍☠️ Szene 2: Pirateninsel</option>
-        </select>
-        <button class="btn btn-gold" onclick="useDiffHint()">💡 Unterschied zeigen</button>
-        <button class="btn" onclick="initDiffScene()">🔄 Zurücksetzen</button>
-      </div>
+      <select id="diffSceneSelect" onchange="initDiffScene()">
+        <option value="xmas">🎄 Szene 1: Weihnachtsdorf & Schlitten</option>
+        <option value="pirate">🏴‍☠️ Szene 2: Piratenbucht & Schatzinsel</option>
+      </select>
+      <button class="btn primary" onclick="initDiffScene()">🔄 Szene neu starten</button>
+      <button class="btn warn" onclick="useDiffHint()">💡 Unterschied zeigen</button>
+      <span id="diffStatus" style="font-weight:800; color:#fde047; margin-left:auto;">Gefunden: 0 / 10</span>
     </div>
+    <p style="margin:0 0 10px; font-size:0.86rem; color:#cbd5e1;">Vergleiche <strong>Original (links)</strong> und <strong>Fälschung (rechts)</strong> – klicke auf eine der 10 Abweichungen!</p>
     <div class="diff-grid">
-      <div class="diff-box">
-        <div class="diff-label">✅ ORIGINAL</div>
-        <svg id="diffSvgLeft" viewBox="0 0 500 360" onclick="handleDiffClick(event, 'left')"></svg>
+      <div class="diff-box" id="diffLeftBox" onclick="handleDiffClick(event, this)">
+        <span class="diff-label">🖼️ ORIGINAL</span>
+        <svg id="diffSvgLeft" viewBox="0 0 500 360" style="width:100%; display:block;"></svg>
       </div>
-      <div class="diff-box">
-        <div class="diff-label">🕵️ FÄLSCHUNG (10 Fehler)</div>
-        <svg id="diffSvgRight" viewBox="0 0 500 360" onclick="handleDiffClick(event, 'right')"></svg>
+      <div class="diff-box" id="diffRightBox" onclick="handleDiffClick(event, this)">
+        <span class="diff-label">🔍 FÄLSCHUNG (10 Fehler)</span>
+        <svg id="diffSvgRight" viewBox="0 0 500 360" style="width:100%; display:block;"></svg>
       </div>
     </div>
   </div>
 
-  <!-- 3. MALEN NACH ZAHLEN (ALTERSSTUFEN 7–30+ & EIGENE FOTOS UMWANDELN) -->
+  <!-- 3. MALEN NACH ZAHLEN -->
   <div id="tab-pbn" class="panel">
     <div class="toolbar">
-      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-        <strong>Altersstufe:</strong>
-        <select id="pbnAgeSelect" class="btn" onchange="buildPbnFromPreset()">
-          <option value="kid">🧒 Kind (7–12 J. – Große Felder, 6 Farben)</option>
-          <option value="teen" selected>🧑 Jugend (13–17 J. – Mittel, 10 Farben)</option>
-          <option value="adult">🧔 Erwachsene (18–30+ J. – Fein, 14 Farben)</option>
-        </select>
-        <select id="pbnPresetSelect" class="btn" onchange="buildPbnFromPreset()">
-          <option value="xmas">🎄 Weihnachtsbaum & Geschenke</option>
-          <option value="vulkan">🌋 Vulkan & Schatzinsel</option>
-          <option value="rocket">🚀 Weltraum-Rakete</option>
-          <option value="castle">🏰 Ritterburg</option>
-        </select>
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <label class="btn btn-blue" style="margin:0;">
-          📷 Eigenes Bild einfügen <input type="file" accept="image/*" style="display:none" onchange="loadCustomPbnImage(event)">
-        </label>
-        <button class="btn btn-gold" onclick="pbnAutoFillHint()">🪄 Zahl ausfüllen</button>
-      </div>
+      <select id="pbnAgeSelect" onchange="initPbnPreset()">
+        <option value="kid">🧒 Kind (7–12 J. – Große Felder, 6 Farben)</option>
+        <option value="teen" selected>🧑 Jugend (13–17 J. – Mittel, 10 Farben)</option>
+        <option value="adult">🧔 Erwachsene (18–30+ J. – Fein, 14 Farben)</option>
+      </select>
+      <select id="pbnPresetSelect" onchange="initPbnPreset()">
+        <option value="xmas">🎄 Motiv: Weihnachtsbaum & Geschenke</option>
+        <option value="rocket">🚀 Motiv: Weltraum-Rakete</option>
+        <option value="pirate">🏴‍☠️ Motiv: Piratenschiff</option>
+        <option value="castle">🏰 Motiv: Märchenschloss</option>
+      </select>
+      <label class="btn warn" style="display:inline-flex; align-items:center; gap:6px;">
+        📷 Eigenes Bild einfügen
+        <input type="file" accept="image/*" style="display:none;" onchange="loadCustomPbnImage(event)">
+      </label>
+      <button class="btn primary" onclick="autoFillOneNumber()">✨ Zahl-Hilfe</button>
+      <span id="pbnProgress" style="font-weight:800; color:#34d399; margin-left:auto;">0% ausgemalt</span>
     </div>
     <div class="pbn-layout">
       <div class="pbn-canvas-wrap">
         <canvas id="pbnCanvas" width="480" height="480"></canvas>
       </div>
       <div>
-        <div style="margin-bottom:8px; font-weight:800; color:var(--gold);" id="pbnProgress">Fortschritt: 0%</div>
+        <div style="font-weight:800; margin-bottom:8px; color:#fde047;">🎨 Farbpalette (Zahl wählen):</div>
         <div class="palette-grid" id="pbnPalette"></div>
       </div>
     </div>
   </div>
 
-  <!-- 4. FREIES PAINT-STUDIO (KINDERFREUNDLICH + STEMPEL) -->
+  <!-- 4. FREIES PAINT-STUDIO -->
   <div id="tab-paint" class="panel">
     <div class="toolbar">
-      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-        <button class="btn btn-blue" id="toolBrushBtn" onclick="setPaintTool('brush')">🖌️ Pinsel</button>
-        <button class="btn" id="toolRainbowBtn" onclick="setPaintTool('rainbow')">🌈 Zauberpinsel</button>
-        <button class="btn" id="toolEraserBtn" onclick="setPaintTool('eraser')">🧽 Radierer</button>
-        <select id="brushSizeSel" class="btn">
-          <option value="4">Dünn (4px)</option>
-          <option value="10" selected>Mittel (10px)</option>
-          <option value="22">Dick (22px)</option>
-          <option value="38">XXL (38px)</option>
-        </select>
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn" onclick="undoPaint()">↩️ Rückgängig</button>
-        <button class="btn" onclick="clearFreePaint()">🗑️ Neu</button>
-        <button class="btn btn-green" onclick="saveFreePaint()">💾 Bild speichern (+10 Pkt)</button>
-      </div>
+      <button class="btn primary" onclick="setPaintTool('brush')">🖌️ Pinsel</button>
+      <button class="btn warn" onclick="setPaintTool('rainbow')">🌈 Zauberpinsel</button>
+      <button class="btn" onclick="setPaintTool('eraser')">🧽 Radierer</button>
+      <select id="paintSize" title="Pinselgröße">
+        <option value="4">Dünn (4px)</option>
+        <option value="10" selected>Mittel (10px)</option>
+        <option value="22">Dick (22px)</option>
+        <option value="40">XXL-Roller (40px)</option>
+      </select>
+      <select id="stampSelect" onchange="if(this.value) setPaintTool('stamp')">
+        <option value="">✨ Stempel wählen...</option>
+        <option value="⭐">⭐ Goldstern</option>
+        <option value="❤️">❤️ Herz</option>
+        <option value="🎄">🎄 Tannenbaum</option>
+        <option value="🎅">🎅 Weihnachtsmann</option>
+        <option value="❄️">❄️ Schneeflocke</option>
+        <option value="🏴‍☠️">🏴‍☠️ Piratenflagge</option>
+        <option value="🚀">🚀 Rakete</option>
+        <option value="🦄">🦄 Einhorn</option>
+        <option value="🦕">🦕 Dino</option>
+      </select>
+      <button class="btn" onclick="undoPaint()">↩️ Rückgängig</button>
+      <button class="btn" style="background:#991b1b;" onclick="clearPaint()">🗑️ Neu</button>
+      <button class="btn primary" onclick="downloadPaint()">💾 Bild speichern</button>
     </div>
-    <div class="paint-colors" id="kidColorBar"></div>
-    <div class="stamp-bar" id="stampBar"></div>
-    <canvas id="freePaintCanvas" width="820" height="420"></canvas>
+    <div class="paint-colors" id="paintColors"></div>
+    <canvas id="freePaintCanvas" width="860" height="460"></canvas>
   </div>
 </div>
 
+<canvas id="snowLayer"></canvas>
 <div id="quickDock">
   <button onclick="setViewMode('auto')">Auto</button>
   <button onclick="setViewMode('mobile')">📱 Handy</button>
@@ -306,32 +281,38 @@
 </div>
 
 <script>
-const DB_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app/rangliste";
-let currentPlayer = localStorage.getItem("msw_current_player") || "Gast";
+const FB_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
+
+function getPlayer() { return localStorage.getItem("msw_current_player") || "Gast"; }
+function getScores() { return JSON.parse(localStorage.getItem("msw_global_scores") || "{}"); }
+function getCoins() { return Number(localStorage.getItem("msw_coins") || 0); }
+function getInv() { return JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tip":1,"life":0,"shield":0,"double":0}'); }
 
 function updateHud() {
-  document.getElementById("hudPlayer").textContent = currentPlayer;
-  const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-  const p = scores[currentPlayer] || { points: 0 };
-  document.getElementById("hudPoints").textContent = p.points || 0;
-  document.getElementById("hudCoins").textContent = localStorage.getItem("msw_coins") || 0;
+  const p = getPlayer();
+  const s = getScores()[p] || { points: 0 };
+  document.getElementById("hudPlayer").textContent = "👤 " + p;
+  document.getElementById("hudPoints").textContent = "🏆 " + (s.points || 0) + " Pkt";
+  document.getElementById("hudCoins").textContent = "🪙 " + getCoins();
+  document.getElementById("hudTips").textContent = "💡 " + (getInv().tip || 0) + " Tipps";
 }
 
-function awardPoints(pts, coins) {
-  if (currentPlayer === "Gast") return;
-  const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-  if (!scores[currentPlayer]) scores[currentPlayer] = { points: 0, wort: 0, taktik: 0, arcade: 0, logik: 0, wimmelbild: 0, bereiche: {} };
-  scores[currentPlayer].points = (scores[currentPlayer].points || 0) + pts;
-  scores[currentPlayer].wimmelbild = (scores[currentPlayer].wimmelbild || 0) + pts;
-  if (!scores[currentPlayer].bereiche) scores[currentPlayer].bereiche = {};
-  scores[currentPlayer].bereiche.wimmelbild = (scores[currentPlayer].bereiche.wimmelbild || 0) + pts;
-  localStorage.setItem("msw_global_scores", JSON.stringify(scores));
-  localStorage.setItem("msw_coins", Number(localStorage.getItem("msw_coins") || 0) + coins);
+function awardReward(pts, coins) {
+  const p = getPlayer();
+  const all = getScores();
+  if (!all[p]) all[p] = { points: 0, wort: 0, taktik: 0, arcade: 0, logik: 0, wimmelbild: 0 };
+  all[p].points = (all[p].points || 0) + pts;
+  all[p].wimmelbild = (all[p].wimmelbild || 0) + pts;
+  localStorage.setItem("msw_global_scores", JSON.stringify(all));
+  localStorage.setItem("msw_coins", String(getCoins() + coins));
   updateHud();
-  fetch(`${DB_URL}/${encodeURIComponent(currentPlayer)}.json`, {
-    method: "PATCH", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(scores[currentPlayer])
-  }).catch(() => {});
+  if (p !== "Gast") {
+    fetch(`${FB_URL}/rangliste/${encodeURIComponent(p)}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(all[p])
+    }).catch(() => {});
+  }
 }
 
 function switchTab(id, btn) {
@@ -341,328 +322,349 @@ function switchTab(id, btn) {
   document.getElementById("tab-" + id).classList.add("active");
 }
 
-/* ================= 1. KARIBIK-WIMMELBILD (OHNE RINGE!) ================= */
-const HOG_POOL = [
-  { id: "compass", icon: "🧭", name: "Kompass" },
-  { id: "key", icon: "🗝️", name: "Goldschlüssel" },
-  { id: "crown", icon: "👑", name: "Piratenkrone" },
-  { id: "spyglass", icon: "🔭", name: "Fernrohr" },
-  { id: "parrot", icon: "🦜", name: "Papagei" },
-  { id: "gem", icon: "💎", name: "Diamant" },
-  { id: "scroll", icon: "📜", name: "Schatzkarte" },
-  { id: "anchor", icon: "⚓", name: "Anker" },
-  { id: "candle", icon: "🕯️", name: "Kerze" },
-  { id: "goblet", icon: "🏆", name: "Goldkelch" },
-  { id: "shell", icon: "🐚", name: "Muschel" },
-  { id: "hourglass", icon: "⏳", name: "Sanduhr" }
+/* ================= 1. WIMMELBILD (OHNE RINGE!) ================= */
+const HOG_ITEMS = [
+  { id: "compass", name: "Goldener Kompass", svg: `<circle cx="16" cy="16" r="13" fill="#d97706" stroke="#fef08a" stroke-width="2"/><polygon points="16,5 20,16 16,27 12,16" fill="#dc2626"/>` },
+  { id: "skull", name: "Kristallschädel", svg: `<circle cx="16" cy="13" r="10" fill="#e0f2fe"/><rect x="11" y="20" width="10" height="7" rx="2" fill="#e0f2fe"/><circle cx="12" cy="13" r="2.5" fill="#0f172a"/><circle cx="20" cy="13" r="2.5" fill="#0f172a"/>` },
+  { id: "key", name: "Kajüten-Schlüssel", svg: `<circle cx="10" cy="16" r="6" fill="none" stroke="#fbbf24" stroke-width="3"/><rect x="15" y="14.5" width="13" height="3" fill="#fbbf24"/><rect x="23" y="17" width="3" height="4" fill="#fbbf24"/>` },
+  { id: "ruby", name: "Blutrubin", svg: `<polygon points="16,4 27,13 22,27 10,27 5,13" fill="#e11d48" stroke="#fecdd3" stroke-width="1.5"/>` },
+  { id: "spyglass", name: "Fernrohr", svg: `<polygon points="5,18 27,10 28,15 6,22" fill="#b45309" stroke="#fde047" stroke-width="1.5"/>` },
+  { id: "crown", name: "Piratenkrone", svg: `<polygon points="5,24 7,10 13,17 16,8 19,17 25,10 27,24" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>` },
+  { id: "bottle", name: "Flaschenpost", svg: `<rect x="11" y="11" width="10" height="17" rx="4" fill="#38bdf8" fill-opacity="0.75" stroke="#bae6fd"/><rect x="14" y="6" width="4" height="5" fill="#92400e"/>` },
+  { id: "anchor", name: "Mini-Anker", svg: `<path d="M16,6 V25 M10,11 H22 M8,20 C8,26 24,26 24,20" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>` },
+  { id: "scroll", name: "Schatzkarte", svg: `<rect x="7" y="9" width="18" height="14" rx="2" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><path d="M11,14 L21,19 M21,14 L11,19" stroke="#dc2626" stroke-width="2"/>` },
+  { id: "parrot", name: "Gold-Papagei", svg: `<ellipse cx="16" cy="17" rx="7" ry="10" fill="#ef4444"/><circle cx="16" cy="9" r="5" fill="#facc15"/><polygon points="20,9 26,11 20,13" fill="#1e293b"/>` }
 ];
-let activeHogItems = [];
+let hogFound = new Set();
 
 function initHog() {
-  const shuffled = [...HOG_POOL].sort(() => Math.random() - 0.5).slice(0, 8);
-  const spots = [
-    [14, 24], [28, 62], [44, 34], [58, 74], [74, 28], [84, 65], [36, 82], [66, 46], [20, 46], [49, 18]
-  ].sort(() => Math.random() - 0.5);
-
-  activeHogItems = shuffled.map((item, idx) => ({
-    ...item, x: spots[idx][0], y: spots[idx][1], found: false
-  }));
-  renderHog();
-}
-
-function renderHog() {
-  const layer = document.getElementById("hogObjectsLayer");
-  const list = document.getElementById("hogList");
+  hogFound.clear();
+  const layer = document.getElementById("hogPinsLayer");
   layer.innerHTML = "";
-  list.innerHTML = "";
-  let foundCount = 0;
-
-  activeHogItems.forEach(item => {
-    if (item.found) foundCount++;
-    const el = document.createElement("button");
-    el.className = "hog-item" + (item.found ? " found" : "");
-    el.id = "hog-obj-" + item.id;
-    el.style.left = item.x + "%";
-    el.style.top = item.y + "%";
-    el.textContent = item.icon;
-    el.onclick = (e) => {
-      e.stopPropagation();
-      if (item.found) return;
-      item.found = true;
-      renderHog();
-      if (activeHogItems.every(i => i.found)) {
-        awardPoints(25, 10);
-        setTimeout(() => alert("🎉 Alle Schätze gefunden! +25 Punkte & +10 Münzen!"), 150);
-      }
-    };
-    layer.appendChild(el);
-
-    const chip = document.createElement("div");
-    chip.className = "hog-chip" + (item.found ? " done" : "");
-    chip.innerHTML = `<span>${item.icon}</span><span>${item.name}</span>`;
-    list.appendChild(chip);
+  const used = [];
+  HOG_ITEMS.forEach(item => {
+    let x, y, ok;
+    for (let tries = 0; tries < 40; tries++) {
+      x = 10 + Math.random() * 80;
+      y = 14 + Math.random() * 74;
+      ok = used.every(u => Math.hypot(u.x - x, u.y - y) > 11);
+      if (ok) break;
+    }
+    used.push({ x, y });
+    const pin = document.createElement("div");
+    pin.className = "hog-pin";
+    pin.id = "pin-" + item.id;
+    pin.style.left = x + "%";
+    pin.style.top = y + "%";
+    pin.innerHTML = `<svg width="34" height="34" viewBox="0 0 32 32">${item.svg}</svg>`;
+    pin.onclick = () => findHogItem(item.id);
+    layer.appendChild(pin);
   });
-  document.getElementById("hogStatus").textContent = `${foundCount} / ${activeHogItems.length} gefunden`;
+  renderHogList();
 }
 
-function hogMissClick() {}
-function useHogHint() {
-  const next = activeHogItems.find(i => !i.found);
-  if (!next) return;
-  const el = document.getElementById("hog-obj-" + next.id);
-  if (el) {
-    el.classList.add("hint-pulse");
-    setTimeout(() => el.classList.remove("hint-pulse"), 2500);
+function renderHogList() {
+  document.getElementById("hogStatus").textContent = `Gefunden: ${hogFound.size} / ${HOG_ITEMS.length}`;
+  document.getElementById("hogList").innerHTML = HOG_ITEMS.map(it => `
+    <div class="hog-item ${hogFound.has(it.id) ? 'done' : ''}">
+      <svg width="20" height="20" viewBox="0 0 32 32">${it.svg}</svg>
+      <span>${it.name}</span>
+    </div>
+  `).join("");
+}
+
+function findHogItem(id) {
+  if (hogFound.has(id)) return;
+  hogFound.add(id);
+  const pin = document.getElementById("pin-" + id);
+  if (pin) pin.classList.add("found");
+  renderHogList();
+  if (hogFound.size === HOG_ITEMS.length) {
+    awardReward(25, 10);
+    setTimeout(() => alert("🎉 Alle 10 Schätze entdeckt! +25 Punkte & +10 Goldmünzen!"), 150);
   }
 }
-function loadCustomHogPhoto(ev) {
-  const file = ev.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const img = document.getElementById("hogCustomImg");
-    img.src = e.target.result;
+
+function useHogHint() {
+  const inv = getInv();
+  if ((inv.tip || 0) <= 0) { alert("Keine 💡 Tipps mehr im Inventar! Kaufe neue im Shop auf der Startseite."); return; }
+  const rem = HOG_ITEMS.find(i => !hogFound.has(i.id));
+  if (!rem) return;
+  inv.tip--;
+  localStorage.setItem("msw_shop_inv", JSON.stringify(inv));
+  updateHud();
+  const pin = document.getElementById("pin-" + rem.id);
+  if (pin) {
+    pin.classList.add("hint-glow");
+    setTimeout(() => pin.classList.remove("hint-glow"), 2500);
+  }
+}
+
+function loadCustomHog(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = document.getElementById("hogBgImg");
+    img.src = ev.target.result;
     img.style.display = "block";
     document.getElementById("hogFallbackSvg").style.display = "none";
     initHog();
   };
-  reader.readAsDataURL(file);
+  r.readAsDataURL(f);
 }
 
-/* ================= 2. 10 UNTERSCHIEDE (DIREKTVERGLEICH) ================= */
-const DIFF_SCENES = [
-  {
-    name: "Weihnachtsdorf",
-    drawBase: () => `
-      <defs>
-        <linearGradient id="skyX" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
-      </defs>
-      <rect width="500" height="360" fill="url(#skyX)"/>
-      <path d="M0 250 Q140 225 260 250 T500 240 L500 360 L0 360 Z" fill="#f8fafc"/>
-      <rect x="65" y="165" width="110" height="95" fill="#78350f" stroke="#451a03" stroke-width="3"/>
-      <polygon points="55,165 120,105 185,165" fill="#dc2626"/>
-      <rect x="108" y="210" width="24" height="50" fill="#451a03"/>
-      <polygon points="275,260 325,130 375,260" fill="#15803d"/>
-      <polygon points="285,210 325,105 365,210" fill="#16a34a"/>
-      <rect x="317" y="260" width="16" height="25" fill="#78350f"/>
-    `,
-    diffs: [
-      { id: 1, x: 420, y: 55, r: 26, orig: `<circle cx="420" cy="55" r="22" fill="#fef08a"/>`, fake: `<circle cx="420" cy="55" r="14" fill="#f97316"/>` },
-      { id: 2, x: 145, y: 120, r: 22, orig: `<rect x="138" y="102" width="14" height="28" fill="#991b1b"/>`, fake: `` },
-      { id: 3, x: 88, y: 195, r: 20, orig: `<rect x="80" y="185" width="18" height="18" fill="#fbbf24"/>`, fake: `<rect x="80" y="185" width="18" height="18" fill="#38bdf8"/>` },
-      { id: 4, x: 152, y: 195, r: 20, orig: `<rect x="142" y="185" width="18" height="18" fill="#fbbf24"/>`, fake: `` },
-      { id: 5, x: 325, y: 96, r: 22, orig: `<polygon points="325,82 329,93 340,93 331,100 334,110 325,104 316,110 319,100 310,93 321,93" fill="#fbbf24"/>`, fake: `<circle cx="325" cy="96" r="9" fill="#ef4444"/>` },
-      { id: 6, x: 310, y: 175, r: 18, orig: `<circle cx="310" cy="175" r="7" fill="#ef4444"/>`, fake: `<circle cx="310" cy="175" r="7" fill="#38bdf8"/>` },
-      { id: 7, x: 342, y: 215, r: 18, orig: `<circle cx="342" cy="215" r="7" fill="#fbbf24"/>`, fake: `` },
-      { id: 8, x: 225, y: 275, r: 26, orig: `<circle cx="225" cy="282" r="16" fill="#fff" stroke="#cbd5e1"/><circle cx="225" cy="260" r="11" fill="#fff" stroke="#cbd5e1"/>`, fake: `<circle cx="225" cy="282" r="16" fill="#fff" stroke="#cbd5e1"/>` },
-      { id: 9, x: 425, y: 270, r: 24, orig: `<rect x="410" y="258" width="28" height="24" fill="#ef4444"/><rect x="421" y="258" width="6" height="24" fill="#fbbf24"/>`, fake: `<rect x="410" y="258" width="28" height="24" fill="#22c55e"/><rect x="421" y="258" width="6" height="24" fill="#fbbf24"/>` },
-      { id: 10, x: 65, y: 65, r: 24, orig: `<circle cx="65" cy="65" r="4" fill="#fff"/><circle cx="85" cy="52" r="4" fill="#fff"/>`, fake: `<path d="M50 65 Q65 55 80 65" stroke="#fff" stroke-width="3" fill="none"/>` }
-    ]
-  },
-  {
-    name: "Pirateninsel",
-    drawBase: () => `
-      <rect width="500" height="230" fill="#0284c7"/>
-      <rect y="230" width="500" height="130" fill="#0369a1"/>
-      <path d="M40 270 Q150 215 260 270 Z" fill="#eab308"/>
-      <path d="M135 245 Q125 180 145 145" stroke="#78350f" stroke-width="9" fill="none"/>
-      <path d="M145 145 Q110 135 95 155 M145 145 Q180 135 195 155 M145 145 Q145 115 125 110" stroke="#16a34a" stroke-width="8" fill="none"/>
-      <path d="M300 245 L440 245 L415 280 L320 280 Z" fill="#78350f"/>
-      <line x1="370" y1="245" x2="370" y2="135" stroke="#451a03" stroke-width="6"/>
-    `,
-    diffs: [
-      { id: 1, x: 65, y: 55, r: 28, orig: `<circle cx="65" cy="55" r="24" fill="#fde047"/>`, fake: `<circle cx="65" cy="55" r="16" fill="#fb923c"/>` },
-      { id: 2, x: 230, y: 60, r: 28, orig: `<ellipse cx="230" cy="60" rx="30" ry="14" fill="#fff"/>`, fake: `` },
-      { id: 3, x: 370, y: 185, r: 26, orig: `<polygon points="370,145 425,220 370,220" fill="#f8fafc"/>`, fake: `<polygon points="370,145 425,220 370,220" fill="#ef4444"/>` },
-      { id: 4, x: 355, y: 142, r: 20, orig: `<rect x="342" y="135" width="26" height="16" fill="#0f172a"/>`, fake: `<rect x="342" y="135" width="26" height="16" fill="#fbbf24"/>` },
-      { id: 5, x: 185, y: 252, r: 22, orig: `<rect x="172" y="242" width="26" height="18" fill="#92400e" stroke="#fbbf24" stroke-width="2"/>`, fake: `` },
-      { id: 6, x: 132, y: 162, r: 18, orig: `<circle cx="132" cy="162" r="6" fill="#451a03"/>`, fake: `<circle cx="132" cy="162" r="6" fill="#ef4444"/>` },
-      { id: 7, x: 265, y: 310, r: 24, orig: `<polygon points="245,310 275,300 275,320" fill="#64748b"/>`, fake: `` },
-      { id: 8, x: 345, y: 262, r: 18, orig: `<circle cx="345" cy="262" r="6" fill="#fbbf24"/>`, fake: `<circle cx="345" cy="262" r="6" fill="#38bdf8"/>` },
-      { id: 9, x: 395, y: 262, r: 18, orig: `<circle cx="395" cy="262" r="6" fill="#fbbf24"/>`, fake: `` },
-      { id: 10, x: 445, y: 80, r: 24, orig: `<path d="M430 80 Q440 70 445 80 Q450 70 460 80" stroke="#0f172a" stroke-width="3" fill="none"/>`, fake: `<circle cx="445" cy="80" r="10" fill="#fff"/>` }
-    ]
-  }
-];
-let foundDiffs = [];
+/* ================= 2. 10 UNTERSCHIEDE (ECHTER DIREKTVERGLEICH) ================= */
+let diffSpots = [];
+let diffFound = new Set();
 
 function initDiffScene() {
-  foundDiffs = [];
-  renderDiffScene();
+  diffFound.clear();
+  const scene = document.getElementById("diffSceneSelect").value;
+  const left = document.getElementById("diffSvgLeft");
+  const right = document.getElementById("diffSvgRight");
+
+  if (scene === "xmas") {
+    diffSpots = [
+      { id: 1, x: 90, y: 70 },   // Mondfarbe
+      { id: 2, x: 250, y: 85 },  // Stern auf Baum
+      { id: 3, x: 225, y: 165 }, // Rote Kugel links
+      { id: 4, x: 275, y: 205 }, // Blaue Kugel rechts
+      { id: 5, x: 110, y: 245 }, // Schneemann Schal
+      { id: 6, x: 110, y: 195 }, // Schneemann Hut
+      { id: 7, x: 390, y: 185 }, // Hütte Fensterlicht
+      { id: 8, x: 425, y: 135 }, // Schornstein Rauch
+      { id: 9, x: 320, y: 295 }, // Geschenk Schleife
+      { id: 10, x: 185, y: 310 } // Zuckerstange
+    ];
+    const base = (isFake) => `
+      <rect width="500" height="360" fill="#0f172a"/>
+      <circle cx="90" cy="70" r="26" fill="${isFake ? '#f97316' : '#fef08a'}"/>
+      <rect x="0" y="260" width="500" height="100" fill="#e2e8f0"/>
+      <!-- Baum -->
+      <rect x="238" y="235" width="24" height="35" fill="#78350f"/>
+      <polygon points="250,95 185,180 315,180" fill="#15803d"/>
+      <polygon points="250,140 170,240 330,240" fill="#166534"/>
+      ${isFake ? '' : '<polygon points="250,72 255,84 268,84 258,92 262,104 250,96 238,104 242,92 232,84 245,84" fill="#facc15"/>'}
+      <circle cx="225" cy="165" r="8" fill="${isFake ? '#38bdf8' : '#ef4444'}"/>
+      ${isFake ? '' : '<circle cx="275" cy="205" r="8" fill="#38bdf8"/>'}
+      <!-- Schneemann -->
+      <circle cx="110" cy="265" r="26" fill="#fff" stroke="#cbd5e1"/>
+      <circle cx="110" cy="228" r="19" fill="#fff" stroke="#cbd5e1"/>
+      <rect x="92" y="242" width="36" height="8" rx="4" fill="${isFake ? '#22c55e' : '#ef4444'}"/>
+      ${isFake ? '' : '<rect x="95" y="190" width="30" height="18" fill="#1e293b"/><rect x="88" y="206" width="44" height="4" fill="#1e293b"/>'}
+      <!-- Hütte -->
+      <rect x="355" y="175" width="105" height="90" fill="#7c2d12"/>
+      <polygon points="345,175 407,130 470,175" fill="#991b1b"/>
+      <rect x="425" y="132" width="14" height="25" fill="#451a03"/>
+      ${isFake ? '' : '<circle cx="432" cy="115" r="9" fill="#cbd5e1" opacity="0.7"/>'}
+      <rect x="378" y="195" width="26" height="26" fill="${isFake ? '#1e293b' : '#fde047'}"/>
+      <!-- Geschenk & Zuckerstange -->
+      <rect x="305" y="280" width="34" height="30" fill="#dc2626"/>
+      <rect x="319" y="280" width="6" height="30" fill="${isFake ? '#38bdf8' : '#facc15'}"/>
+      ${isFake ? '' : '<path d="M185,325 V298 A8,8 0 0,1 201,298" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>'}
+      <g id="${isFake ? 'markersR' : 'markersL'}"></g>
+    `;
+    left.innerHTML = base(false);
+    right.innerHTML = base(true);
+  } else {
+    diffSpots = [
+      { id: 1, x: 80, y: 65 },   // Sonne
+      { id: 2, x: 250, y: 80 },  // Piratenflagge
+      { id: 3, x: 210, y: 170 }, // Segel Streifen
+      { id: 4, x: 185, y: 235 }, // Bullauge 1
+      { id: 5, x: 295, y: 235 }, // Bullauge 3
+      { id: 6, x: 410, y: 245 }, // Palme Kokosnuss
+      { id: 7, x: 375, y: 285 }, // Schatztruhe
+      { id: 8, x: 95, y: 295 },  // Wal Fontäne
+      { id: 9, x: 330, y: 95 },  // Möwe
+      { id: 10, x: 445, y: 295 } // Krabbe
+    ];
+    const baseP = (isFake) => `
+      <rect width="500" height="360" fill="#0284c7"/>
+      <circle cx="80" cy="65" r="28" fill="${isFake ? '#fb923c' : '#fde047'}"/>
+      <rect x="0" y="255" width="500" height="105" fill="#0369a1"/>
+      <path d="M330,275 Q415,235 500,275 L500,360 L330,360 Z" fill="#facc15"/>
+      <!-- Schiff -->
+      <polygon points="150,215 330,215 305,260 175,260" fill="#78350f"/>
+      <rect x="246" y="95" width="7" height="120" fill="#451a03"/>
+      <polygon points="246,110 185,195 246,195" fill="${isFake ? '#fecdd3' : '#f8fafc'}"/>
+      ${isFake ? '' : '<rect x="253" y="75" width="34" height="22" fill="#0f172a"/><circle cx="270" cy="86" r="5" fill="#fff"/>'}
+      ${isFake ? '' : '<circle cx="185" cy="235" r="7" fill="#fde047"/>'}
+      <circle cx="240" cy="235" r="7" fill="#fde047"/>
+      <circle cx="295" cy="235" r="7" fill="${isFake ? '#ef4444' : '#fde047'}"/>
+      <!-- Insel & Palme -->
+      <path d="M415,255 Q425,210 410,180" fill="none" stroke="#78350f" stroke-width="9"/>
+      <ellipse cx="410" cy="180" rx="34" ry="10" fill="#16a34a"/>
+      ${isFake ? '' : '<circle cx="408" cy="192" r="6" fill="#451a03"/>'}
+      <rect x="360" y="272" width="32" height="22" fill="${isFake ? '#2563eb' : '#b45309'}" stroke="#fde047" stroke-width="2"/>
+      ${isFake ? '' : '<path d="M320,95 Q330,85 340,95 Q350,85 360,95" fill="none" stroke="#fff" stroke-width="3"/>'}
+      ${isFake ? '' : '<path d="M95,295 V272 M85,278 L95,272 L105,278" fill="none" stroke="#bae6fd" stroke-width="3"/>'}
+      ${isFake ? '' : '<circle cx="445" cy="300" r="9" fill="#ef4444"/>'}
+      <g id="${isFake ? 'markersR' : 'markersL'}"></g>
+    `;
+    left.innerHTML = baseP(false);
+    right.innerHTML = baseP(true);
+  }
+  updateDiffStatus();
 }
 
-function renderDiffScene() {
-  const idx = Number(document.getElementById("diffSceneSelect").value || 0);
-  const scene = DIFF_SCENES[idx];
-  let leftHtml = scene.drawBase();
-  let rightHtml = scene.drawBase();
-
-  scene.diffs.forEach(d => {
-    leftHtml += d.orig;
-    rightHtml += d.fake;
-    if (foundDiffs.includes(d.id)) {
-      const ring = `<circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="none" stroke="#22c55e" stroke-width="4"/>`;
-      leftHtml += ring;
-      rightHtml += ring;
-    }
-  });
-  document.getElementById("diffSvgLeft").innerHTML = leftHtml;
-  document.getElementById("diffSvgRight").innerHTML = rightHtml;
-  document.getElementById("diffStatus").textContent = `${foundDiffs.length} / 10 gefunden`;
-}
-
-function handleDiffClick(ev, side) {
-  const svg = ev.currentTarget;
-  const rect = svg.getBoundingClientRect();
-  const x = ((ev.clientX - rect.left) / rect.width) * 500;
-  const y = ((ev.clientY - rect.top) / rect.height) * 360;
-  const idx = Number(document.getElementById("diffSceneSelect").value || 0);
-  const scene = DIFF_SCENES[idx];
-
-  for (const d of scene.diffs) {
-    if (!foundDiffs.includes(d.id) && Math.hypot(x - d.x, y - d.y) <= d.r + 10) {
-      foundDiffs.push(d.id);
-      renderDiffScene();
-      if (foundDiffs.length === 10) {
-        awardPoints(30, 12);
-        setTimeout(() => alert("🎉 Alle 10 Unterschiede entdeckt! +30 Punkte & +12 Münzen!"), 150);
-      }
-      return;
+function handleDiffClick(e, box) {
+  const rect = box.getBoundingClientRect();
+  const sx = ((e.clientX - rect.left) / rect.width) * 500;
+  const sy = ((e.clientY - rect.top) / rect.height) * 360;
+  const hit = diffSpots.find(s => !diffFound.has(s.id) && Math.hypot(s.x - sx, s.y - sy) < 34);
+  if (hit) {
+    diffFound.add(hit.id);
+    markDiffSpot(hit);
+    updateDiffStatus();
+    if (diffFound.size === 10) {
+      awardReward(30, 12);
+      setTimeout(() => alert("🎉 Alle 10 Unterschiede entlarvt! +30 Punkte & +12 Goldmünzen!"), 150);
     }
   }
+}
+
+function markDiffSpot(spot) {
+  ["markersL", "markersR"].forEach(id => {
+    const g = document.getElementById(id);
+    if (g) g.innerHTML += `<circle cx="${spot.x}" cy="${spot.y}" r="20" fill="none" stroke="#22c55e" stroke-width="4"/>`;
+  });
 }
 
 function useDiffHint() {
-  const idx = Number(document.getElementById("diffSceneSelect").value || 0);
-  const next = DIFF_SCENES[idx].diffs.find(d => !foundDiffs.includes(d.id));
-  if (!next) return;
-  foundDiffs.push(next.id);
-  renderDiffScene();
+  const inv = getInv();
+  if ((inv.tip || 0) <= 0) { alert("Keine 💡 Tipps mehr im Inventar!"); return; }
+  const rem = diffSpots.find(s => !diffFound.has(s.id));
+  if (!rem) return;
+  inv.tip--;
+  localStorage.setItem("msw_shop_inv", JSON.stringify(inv));
+  updateHud();
+  diffFound.add(rem.id);
+  markDiffSpot(rem);
+  updateDiffStatus();
 }
 
-/* ================= 3. MALEN NACH ZAHLEN (ALTERSSTUFEN + FOTO-IMPORT) ================= */
-let pbnGrid = [], pbnPaletteColors = [], pbnSize = 12, pbnSelectedColor = 1, pbnPainting = false;
+function updateDiffStatus() {
+  document.getElementById("diffStatus").textContent = `Gefunden: ${diffFound.size} / 10`;
+}
 
-function getPbnConfig() {
+/* ================= 3. MALEN NACH ZAHLEN (MIT ALTERSSTUFEN & FOTO-UPLOAD) ================= */
+let pbnGrid = [], pbnPainted = [], pbnPalette = [], pbnSize = 12, pbnSelectedNum = 1, pbnRewarded = false;
+
+const PRESET_PALETTES = [
+  "#ef4444", "#22c55e", "#3b82f6", "#facc15", "#f97316", "#a855f7",
+  "#ec4899", "#14b8a6", "#78350f", "#64748b", "#0f172a", "#bae6fd", "#fde047", "#84cc16"
+];
+
+function initPbnPreset() {
+  pbnRewarded = false;
   const age = document.getElementById("pbnAgeSelect").value;
-  if (age === "kid") return { size: 10, colors: 6 };
-  if (age === "teen") return { size: 16, colors: 10 };
-  return { size: 22, colors: 14 };
-}
-
-function buildPbnFromPreset() {
-  const { size, colors } = getPbnConfig();
   const preset = document.getElementById("pbnPresetSelect").value;
-  pbnSize = size;
-  const basePalettes = [
-    ["#1e3a8a","#38bdf8","#15803d","#22c55e","#dc2626","#fbbf24","#78350f","#f8fafc","#f97316","#a855f7","#ec4899","#14b8a6","#64748b","#fde047"],
-    ["#0284c7","#fef08a","#78350f","#451a03","#dc2626","#f97316","#eab308","#16a34a","#15803d","#38bdf8","#94a3b8","#f8fafc","#a855f7","#fb7185"]
-  ];
-  pbnPaletteColors = basePalettes[preset === "vulkan" ? 1 : 0].slice(0, colors);
-  pbnGrid = [];
+  pbnSize = age === "kid" ? 10 : (age === "teen" ? 16 : 24);
+  const colorCount = age === "kid" ? 6 : (age === "teen" ? 10 : 14);
+  pbnPalette = PRESET_PALETTES.slice(0, colorCount);
+  pbnGrid = Array.from({ length: pbnSize }, () => Array(pbnSize).fill(1));
+  pbnPainted = Array.from({ length: pbnSize }, () => Array(pbnSize).fill(false));
 
-  for (let r = 0; r < size; r++) {
-    const row = [];
-    for (let c = 0; c < size; c++) {
-      let target = 1;
-      const nx = c / size, ny = r / size;
+  for (let r = 0; r < pbnSize; r++) {
+    for (let c = 0; c < pbnSize; c++) {
+      const nx = (c + 0.5) / pbnSize;
+      const ny = (r + 0.5) / pbnSize;
+      let idx = 1;
       if (preset === "xmas") {
-        if (ny > 0.82) target = 8;
-        else if (Math.abs(nx - 0.5) < (ny * 0.42) && ny > 0.15 && ny <= 0.82) target = ((r + c) % 4 === 0) ? 5 : 3;
-        else if (ny <= 0.15 && Math.abs(nx - 0.5) < 0.12) target = 6;
-        else target = (r % 3 === 0 && c % 4 === 0) ? 2 : 1;
-      } else if (preset === "vulkan") {
-        if (ny > 0.78) target = 1;
-        else if (Math.abs(nx - 0.5) < (ny * 0.55) && ny > 0.25) target = (Math.abs(nx - 0.5) < 0.08) ? 5 : 3;
-        else if (ny <= 0.25 && Math.abs(nx - 0.5) < 0.22) target = 6;
-        else target = 2;
+        idx = ny > 0.85 ? 2 : (Math.abs(nx - 0.5) < ny * 0.42 && ny > 0.15 ? 2 : (ny <= 0.15 && Math.abs(nx - 0.5) < 0.08 ? 4 : 3));
+        if (idx === 2 && (r + c) % 4 === 0) idx = 1;
       } else if (preset === "rocket") {
-        if (Math.abs(nx - 0.5) < 0.18 && ny > 0.2 && ny < 0.75) target = (ny < 0.35) ? 5 : 8;
-        else if (ny >= 0.75 && Math.abs(nx - 0.5) < 0.22) target = 6;
-        else target = ((r * 3 + c) % colors) + 1;
+        const dist = Math.hypot(nx - 0.5, ny - 0.5);
+        idx = Math.abs(nx - 0.5) < 0.16 && ny > 0.2 && ny < 0.75 ? 1 : (dist < 0.1 ? 3 : (ny >= 0.75 && Math.abs(nx - 0.5) < 0.22 ? 5 : 6));
+      } else if (preset === "pirate") {
+        idx = ny > 0.68 ? 3 : (ny > 0.5 && Math.abs(nx - 0.5) < 0.32 ? 9 : (Math.abs(nx - 0.5) < 0.22 && ny > 0.2 ? 4 : 12));
       } else {
-        target = ((Math.floor(nx * 5) + Math.floor(ny * 5)) % colors) + 1;
+        idx = ny > 0.78 ? 2 : (Math.abs(nx - 0.5) < 0.3 && ny > 0.35 ? 6 : (ny <= 0.35 && Math.abs(nx - 0.5) < 0.25 ? 1 : 3));
       }
-      if (target > colors) target = ((target - 1) % colors) + 1;
-      row.push({ target, filled: 0 });
+      pbnGrid[r][c] = ((idx - 1) % colorCount) + 1;
     }
-    pbnGrid.push(row);
   }
-  pbnSelectedColor = 1;
+  pbnSelectedNum = 1;
   renderPbnPalette();
   drawPbnCanvas();
 }
 
-function loadCustomPbnImage(ev) {
-  const file = ev.target.files[0];
+function loadCustomPbnImage(e) {
+  const file = e.target.files[0];
   if (!file) return;
-  const { size, colors } = getPbnConfig();
-  const img = new Image();
-  img.onload = () => {
-    const off = document.createElement("canvas");
-    off.width = size; off.height = size;
-    const octx = off.getContext("2d");
-    octx.drawImage(img, 0, 0, size, size);
-    const data = octx.getImageData(0, 0, size, size).data;
+  const age = document.getElementById("pbnAgeSelect").value;
+  pbnSize = age === "kid" ? 12 : (age === "teen" ? 18 : 26);
+  const maxColors = age === "kid" ? 6 : (age === "teen" ? 10 : 14);
 
-    const palette = [];
-    pbnGrid = [];
-    for (let r = 0; r < size; r++) {
-      const row = [];
-      for (let c = 0; c < size; c++) {
-        const i = (r * size + c) * 4;
-        const qr = Math.round(data[i] / 51) * 51;
-        const qg = Math.round(data[i+1] / 51) * 51;
-        const qb = Math.round(data[i+2] / 51) * 51;
-        const hex = "#" + [qr, qg, qb].map(v => v.toString(16).padStart(2, "0")).join("");
-        let idx = palette.indexOf(hex);
-        if (idx === -1) {
-          if (palette.length < colors) { palette.push(hex); idx = palette.length - 1; }
-          else { idx = (qr + qg + qb) % palette.length; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const tmp = document.createElement("canvas");
+      tmp.width = pbnSize; tmp.height = pbnSize;
+      const tctx = tmp.getContext("2d");
+      tctx.drawImage(img, 0, 0, pbnSize, pbnSize);
+      const data = tctx.getImageData(0, 0, pbnSize, pbnSize).data;
+
+      pbnPalette = [];
+      pbnGrid = Array.from({ length: pbnSize }, () => Array(pbnSize).fill(1));
+      pbnPainted = Array.from({ length: pbnSize }, () => Array(pbnSize).fill(false));
+
+      for (let r = 0; r < pbnSize; r++) {
+        for (let c = 0; c < pbnSize; c++) {
+          const i = (r * pbnSize + c) * 4;
+          const cr = Math.round(data[i] / 51) * 51;
+          const cg = Math.round(data[i + 1] / 51) * 51;
+          const cb = Math.round(data[i + 2] / 51) * 51;
+          const hex = `rgb(${cr},${cg},${cb})`;
+          let foundIdx = pbnPalette.indexOf(hex);
+          if (foundIdx === -1 && pbnPalette.length < maxColors) {
+            pbnPalette.push(hex);
+            foundIdx = pbnPalette.length - 1;
+          } else if (foundIdx === -1) {
+            foundIdx = (cr + cg + cb) % maxColors;
+          }
+          pbnGrid[r][c] = foundIdx + 1;
         }
-        row.push({ target: idx + 1, filled: 0 });
       }
-      pbnGrid.push(row);
-    }
-    pbnPaletteColors = palette;
-    pbnSize = size;
-    pbnSelectedColor = 1;
-    renderPbnPalette();
-    drawPbnCanvas();
+      pbnRewarded = false;
+      pbnSelectedNum = 1;
+      renderPbnPalette();
+      drawPbnCanvas();
+    };
+    img.src = ev.target.result;
   };
-  img.src = URL.createObjectURL(file);
+  reader.readAsDataURL(file);
 }
 
 function renderPbnPalette() {
-  const el = document.getElementById("pbnPalette");
-  el.innerHTML = pbnPaletteColors.map((col, idx) => {
-    const num = idx + 1;
-    return `
-      <button class="pal-swatch ${pbnSelectedColor === num ? 'active' : ''}" onclick="pbnSelectedColor=${num}; renderPbnPalette();">
-        <span class="pal-dot" style="background:${col};"></span>
-        <span>Farbe ${num}</span>
-      </button>
-    `;
-  }).join("");
+  document.getElementById("pbnPalette").innerHTML = pbnPalette.map((col, idx) => `
+    <button class="swatch-btn ${pbnSelectedNum === idx + 1 ? 'active' : ''}" onclick="pbnSelectedNum=${idx + 1}; renderPbnPalette();">
+      <span class="swatch-dot" style="background:${col};"></span>
+      <span>Nr. ${idx + 1}</span>
+    </button>
+  `).join("");
 }
 
 function drawPbnCanvas() {
-  const canvas = document.getElementById("pbnCanvas");
-  const ctx = canvas.getContext("2d");
-  const cell = canvas.width / pbnSize;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cv = document.getElementById("pbnCanvas");
+  const ctx = cv.getContext("2d");
+  const cell = cv.width / pbnSize;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  let doneCount = 0;
 
-  let total = pbnSize * pbnSize, done = 0;
   for (let r = 0; r < pbnSize; r++) {
     for (let c = 0; c < pbnSize; c++) {
-      const item = pbnGrid[r][c];
+      const num = pbnGrid[r][c];
       const x = c * cell, y = r * cell;
-      if (item.filled === item.target) {
-        done++;
-        ctx.fillStyle = pbnPaletteColors[item.target - 1];
-        ctx.fillRect(x, y, cell, cell);
+      if (pbnPainted[r][c]) {
+        doneCount++;
+        ctx.fillStyle = pbnPalette[num - 1] || "#38bdf8";
+        ctx.fillRect(x, y, cell + 0.5, cell + 0.5);
       } else {
-        ctx.fillStyle = item.filled ? pbnPaletteColors[item.filled - 1] : "#f8fafc";
+        ctx.fillStyle = "#f8fafc";
         ctx.fillRect(x, y, cell, cell);
         ctx.strokeStyle = "#cbd5e1";
         ctx.strokeRect(x, y, cell, cell);
@@ -670,162 +672,141 @@ function drawPbnCanvas() {
         ctx.font = `bold ${Math.max(9, Math.floor(cell * 0.45))}px sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(item.target, x + cell / 2, y + cell / 2);
+        ctx.fillText(num, x + cell / 2, y + cell / 2);
       }
     }
   }
-  const pct = Math.round((done / total) * 100);
-  document.getElementById("pbnProgress").textContent = `Fortschritt: ${pct}% (${done}/${total})`;
-}
-
-function paintPbnAt(ev) {
-  const canvas = document.getElementById("pbnCanvas");
-  const rect = canvas.getBoundingClientRect();
-  const c = Math.floor(((ev.clientX - rect.left) / rect.width) * pbnSize);
-  const r = Math.floor(((ev.clientY - rect.top) / rect.height) * pbnSize);
-  if (r < 0 || r >= pbnSize || c < 0 || c >= pbnSize) return;
-  pbnGrid[r][c].filled = pbnSelectedColor;
-  drawPbnCanvas();
-  if (pbnGrid.every(row => row.every(cell => cell.filled === cell.target))) {
-    awardPoints(25, 10);
-    setTimeout(() => alert("🎨 Kunstwerk fertig ausgemalt! +25 Punkte & +10 Münzen!"), 120);
+  const pct = Math.round((doneCount / (pbnSize * pbnSize)) * 100);
+  document.getElementById("pbnProgress").textContent = `${pct}% ausgemalt`;
+  if (pct === 100 && !pbnRewarded) {
+    pbnRewarded = true;
+    awardReward(20, 8);
+    setTimeout(() => alert("🎨 Kunstwerk vollendet! +20 Punkte & +8 Goldmünzen!"), 120);
   }
 }
 
-function pbnAutoFillHint() {
+function paintPbnAt(e) {
+  const cv = document.getElementById("pbnCanvas");
+  const rect = cv.getBoundingClientRect();
+  const c = Math.floor(((e.clientX - rect.left) / rect.width) * pbnSize);
+  const r = Math.floor(((e.clientY - rect.top) / rect.height) * pbnSize);
+  if (r >= 0 && r < pbnSize && c >= 0 && c < pbnSize && pbnGrid[r][c] === pbnSelectedNum) {
+    pbnPainted[r][c] = true;
+    drawPbnCanvas();
+  }
+}
+let pbnDown = false;
+const pbnCv = document.getElementById("pbnCanvas");
+pbnCv.addEventListener("pointerdown", e => { pbnDown = true; paintPbnAt(e); });
+pbnCv.addEventListener("pointermove", e => { if (pbnDown) paintPbnAt(e); });
+window.addEventListener("pointerup", () => { pbnDown = false; });
+
+function autoFillOneNumber() {
   for (let r = 0; r < pbnSize; r++) {
     for (let c = 0; c < pbnSize; c++) {
-      if (pbnGrid[r][c].filled !== pbnGrid[r][c].target) {
-        const targetNum = pbnGrid[r][c].target;
-        pbnGrid.forEach(row => row.forEach(cell => { if (cell.target === targetNum) cell.filled = targetNum; }));
-        drawPbnCanvas();
-        return;
-      }
+      if (pbnGrid[r][c] === pbnSelectedNum) pbnPainted[r][c] = true;
     }
   }
+  drawPbnCanvas();
 }
 
-const pbnC = document.getElementById("pbnCanvas");
-pbnC.addEventListener("pointerdown", (e) => { pbnPainting = true; paintPbnAt(e); });
-pbnC.addEventListener("pointermove", (e) => { if (pbnPainting) paintPbnAt(e); });
-window.addEventListener("pointerup", () => { pbnPainting = false; });
+/* ================= 4. FREIES PAINT-STUDIO ================= */
+const PAINT_PALETTE = ["#0f172a","#ef4444","#f97316","#facc15","#22c55e","#14b8a6","#3b82f6","#a855f7","#ec4899","#78350f","#94a3b8","#ffffff"];
+let paintColor = "#ef4444", paintTool = "brush", paintHistory = [], isPainting = false, rainbowHue = 0;
 
-/* ================= 4. FREIES PAINT-STUDIO (KINDERFREUNDLICH + STEMPEL) ================= */
-const KID_COLORS = ["#ef4444","#f97316","#facc15","#22c55e","#06b6d4","#3b82f6","#a855f7","#ec4899","#78350f","#0f172a","#94a3b8","#ffffff"];
-const STAMPS = ["⭐","❤️","🎄","🎅","🏴‍☠️","🚀","🦄","🦕","❄️","🌈"];
-let paintColor = "#ef4444", paintTool = "brush", activeStamp = null, drawing = false, hueAngle = 0, paintHistory = [];
-
-function initFreePaint() {
-  const cbar = document.getElementById("kidColorBar");
-  cbar.innerHTML = KID_COLORS.map(col => `
-    <div class="kid-color ${col === paintColor ? 'active' : ''}" style="background:${col};" onclick="selectKidColor('${col}', this)"></div>
+function initPaintStudio() {
+  document.getElementById("paintColors").innerHTML = PAINT_PALETTE.map(c => `
+    <div class="p-color ${c === paintColor ? 'active' : ''}" style="background:${c};" onclick="selectPaintColor('${c}', this)"></div>
   `).join("");
-
-  const sbar = document.getElementById("stampBar");
-  sbar.innerHTML = `<strong style="align-self:center; margin-right:4px;">Stempel:</strong>` + STAMPS.map(st => `
-    <button class="btn" style="font-size:1.2rem; padding:4px 10px;" onclick="selectStamp('${st}')">${st}</button>
-  `).join("");
-
-  clearFreePaint(true);
+  const cv = document.getElementById("freePaintCanvas");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  savePaintStep();
 }
 
-function selectKidColor(col, el) {
-  paintColor = col;
-  activeStamp = null;
-  if (paintTool === "eraser") setPaintTool("brush");
-  document.querySelectorAll(".kid-color").forEach(c => c.classList.remove("active"));
+function selectPaintColor(c, el) {
+  paintColor = c;
+  paintTool = "brush";
+  document.querySelectorAll(".p-color").forEach(x => x.classList.remove("active"));
   el.classList.add("active");
 }
+function setPaintTool(t) { paintTool = t; }
 
-function setPaintTool(tool) {
-  paintTool = tool;
-  activeStamp = null;
-  ["Brush","Rainbow","Eraser"].forEach(t => document.getElementById("tool"+t+"Btn").classList.remove("btn-blue"));
-  const map = { brush: "Brush", rainbow: "Rainbow", eraser: "Eraser" };
-  document.getElementById("tool" + map[tool] + "Btn").classList.add("btn-blue");
-}
-
-function selectStamp(st) {
-  activeStamp = st;
-}
-
-function pushPaintHistory() {
-  const c = document.getElementById("freePaintCanvas");
+function savePaintStep() {
+  const cv = document.getElementById("freePaintCanvas");
   if (paintHistory.length > 15) paintHistory.shift();
-  paintHistory.push(c.toDataURL());
+  paintHistory.push(cv.toDataURL());
 }
 
 function undoPaint() {
-  if (!paintHistory.length) return;
+  if (paintHistory.length <= 1) return;
+  paintHistory.pop();
   const img = new Image();
   img.onload = () => {
-    const c = document.getElementById("freePaintCanvas");
-    const ctx = c.getContext("2d");
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.drawImage(img, 0, 0);
+    const cv = document.getElementById("freePaintCanvas");
+    cv.getContext("2d").drawImage(img, 0, 0);
   };
-  img.src = paintHistory.pop();
+  img.src = paintHistory[paintHistory.length - 1];
 }
 
-function clearFreePaint(skipHistory) {
-  const c = document.getElementById("freePaintCanvas");
-  if (!skipHistory) pushPaintHistory();
-  const ctx = c.getContext("2d");
+function clearPaint() {
+  const cv = document.getElementById("freePaintCanvas");
+  const ctx = cv.getContext("2d");
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  savePaintStep();
 }
 
-function saveFreePaint() {
-  const c = document.getElementById("freePaintCanvas");
-  const a = document.createElement("a");
-  a.download = "shukis_kunstwerk.png";
-  a.href = c.toDataURL("image/png");
-  a.click();
-  awardPoints(10, 5);
+function downloadPaint() {
+  const link = document.createElement("a");
+  link.download = "shukis_kunstwerk.png";
+  link.href = document.getElementById("freePaintCanvas").toDataURL();
+  link.click();
+  awardReward(10, 5);
 }
 
-const fpCanvas = document.getElementById("freePaintCanvas");
-const fpCtx = fpCanvas.getContext("2d");
-
+const fpCv = document.getElementById("freePaintCanvas");
+const fpCtx = fpCv.getContext("2d");
 function getFpPos(e) {
-  const r = fpCanvas.getBoundingClientRect();
-  return {
-    x: ((e.clientX - r.left) / r.width) * fpCanvas.width,
-    y: ((e.clientY - r.top) / r.height) * fpCanvas.height
-  };
+  const r = fpCv.getBoundingClientRect();
+  return { x: ((e.clientX - r.left) / r.width) * fpCv.width, y: ((e.clientY - r.top) / r.height) * fpCv.height };
 }
-
-fpCanvas.addEventListener("pointerdown", (e) => {
-  pushPaintHistory();
+fpCv.addEventListener("pointerdown", e => {
   const pos = getFpPos(e);
-  if (activeStamp) {
-    fpCtx.font = "44px serif";
+  if (paintTool === "stamp") {
+    const st = document.getElementById("stampSelect").value || "⭐";
+    fpCtx.font = "48px serif";
     fpCtx.textAlign = "center";
     fpCtx.textBaseline = "middle";
-    fpCtx.fillText(activeStamp, pos.x, pos.y);
+    fpCtx.fillText(st, pos.x, pos.y);
+    savePaintStep();
     return;
   }
-  drawing = true;
+  isPainting = true;
   fpCtx.beginPath();
   fpCtx.moveTo(pos.x, pos.y);
 });
-
-fpCanvas.addEventListener("pointermove", (e) => {
-  if (!drawing || activeStamp) return;
+fpCv.addEventListener("pointermove", e => {
+  if (!isPainting) return;
   const pos = getFpPos(e);
-  const size = Number(document.getElementById("brushSizeSel").value || 10);
-  fpCtx.lineWidth = size;
+  fpCtx.lineWidth = Number(document.getElementById("paintSize").value);
   fpCtx.lineCap = "round";
   fpCtx.lineJoin = "round";
-  if (paintTool === "eraser") fpCtx.strokeStyle = "#ffffff";
-  else if (paintTool === "rainbow") { hueAngle = (hueAngle + 6) % 360; fpCtx.strokeStyle = `hsl(${hueAngle}, 90%, 50%)`; }
-  else fpCtx.strokeStyle = paintColor;
+  if (paintTool === "eraser") {
+    fpCtx.strokeStyle = "#ffffff";
+  } else if (paintTool === "rainbow") {
+    rainbowHue = (rainbowHue + 6) % 360;
+    fpCtx.strokeStyle = `hsl(${rainbowHue}, 95%, 55%)`;
+  } else {
+    fpCtx.strokeStyle = paintColor;
+  }
   fpCtx.lineTo(pos.x, pos.y);
   fpCtx.stroke();
 });
-window.addEventListener("pointerup", () => { drawing = false; });
+window.addEventListener("pointerup", () => { if (isPainting) { isPainting = false; savePaintStep(); } });
 
-/* ================= WEIHNACHTS- & ANSICHT-SYNC ================= */
+/* ================= DOCK & SCHNEE ================= */
 let subXmas = localStorage.getItem("msw_xmas") !== "off";
 function setViewMode(m) {
   localStorage.setItem("msw_view", m);
@@ -850,7 +831,7 @@ let sf = Array.from({length: 55}, () => ({ x: Math.random()*innerWidth, y: Math.
 function snowLoop() {
   sc.width = innerWidth; sc.height = innerHeight;
   if (subXmas) {
-    sctx.fillStyle = "rgba(255,255,255,0.82)"; sctx.beginPath();
+    sctx.fillStyle = "rgba(255,255,255,0.8)"; sctx.beginPath();
     sf.forEach(f => { f.y += f.s; if (f.y > sc.height) f.y = -5; sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI*2); });
     sctx.fill();
   }
@@ -860,8 +841,8 @@ function snowLoop() {
 updateHud();
 initHog();
 initDiffScene();
-buildPbnFromPreset();
-initFreePaint();
+initPbnPreset();
+initPaintStudio();
 snowLoop();
 </script>
 </body>
