@@ -1,535 +1,868 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Müllers Spielewelt – Kreativ, Wimmelbild & Detektiv</title>
-  <style>
-    :root { --bg: #0f172a; --card: rgba(15, 23, 42, 0.92); --accent: #f59e0b; --text: #f8fafc; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: system-ui, -apple-system, sans-serif; color: var(--text);
-      background: #090d16 url('vulkan_bg.png') center/cover fixed no-repeat;
-      min-height: 100vh; padding: 14px;
-    }
-    .container { max-width: 960px; margin: 0 auto; transition: max-width 0.25s ease; }
-    body.view-pc .container { max-width: 1120px; }
-    body.view-mobile .container { max-width: 460px; }
-    body.xmas-mode .panel { border: 1px solid rgba(251, 191, 36, 0.55) !important; box-shadow: 0 0 18px rgba(220, 38, 38, 0.22) !important; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShuKis Spiele – Kreativ, Wimmelbild & Detektiv</title>
+<style>
+  :root {
+    --bg: #090d16;
+    --panel: rgba(15, 23, 42, 0.86);
+    --card: rgba(30, 41, 59, 0.85);
+    --gold: #fbbf24;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #f8fafc;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg) url('vulkan_bg.png') center/cover fixed no-repeat;
+    color: var(--text); min-height: 100vh; padding-bottom: 65px;
+  }
+  body.view-pc .wrap { max-width: 1040px; }
+  body.view-mobile .wrap { max-width: 470px; }
+  body.xmas-mode .panel { border-color: rgba(251, 191, 36, 0.55); box-shadow: 0 0 22px rgba(220, 38, 38, 0.25); }
+  body.xmas-mode h1::after { content: " 🎄✨"; }
 
-    .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      background: var(--card); border: 1px solid #334155; border-radius: 16px; padding: 12px 16px; margin-bottom: 14px;
-    }
-    .home-btn {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; text-decoration: none;
-      padding: 8px 14px; border-radius: 10px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .hud-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.88rem; font-weight: 700; }
-    .pill { background: #1e293b; border: 1px solid #475569; padding: 6px 11px; border-radius: 999px; }
-    .view-bar button {
-      background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 8px;
-      padding: 5px 9px; font-weight: 700; cursor: pointer; font-size: 0.8rem;
-    }
-    .view-bar button.active { background: #f59e0b; color: #0f172a; border-color: #fef08a; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px; transition: max-width 0.25s; }
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 16px; padding: 12px 16px; margin-bottom: 14px;
+  }
+  .home-btn {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; text-decoration: none;
+    padding: 9px 15px; border-radius: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid rgba(147, 197, 253, 0.4);
+  }
+  .hud-pills { display: flex; flex-wrap: wrap; gap: 8px; font-weight: 800; font-size: 0.88rem; }
+  .pill { background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; }
 
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .tab-btn {
-      flex: 1 1 180px; background: var(--card); color: #cbd5e1; border: 1px solid #334155;
-      border-radius: 12px; padding: 11px; font-weight: 800; cursor: pointer; font-size: 0.95rem;
-    }
-    .tab-btn.active { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; border-color: #fef08a; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    flex: 1; min-width: 145px; padding: 11px 12px; border-radius: 13px; border: 1px solid #334155;
+    background: var(--panel); color: #cbd5e1; font-weight: 800; cursor: pointer; font-size: 0.92rem;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border-color: #fef08a;
+  }
 
-    .panel {
-      display: none; background: var(--card); border: 1px solid #334155; border-radius: 16px; padding: 16px;
-    }
-    .panel.active { display: block; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .btn {
-      background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 8px 14px;
-      font-weight: 800; cursor: pointer; font-size: 0.88rem;
-    }
-    .btn.gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
-    .btn.green { background: #059669; }
-    .btn.red { background: #dc2626; }
-    select, input[type="color"] { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 10px; font-weight: 700; }
+  .panel {
+    display: none; background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 18px; padding: 16px;
+  }
+  .panel.active { display: block; }
 
-    /* Wimmelbild */
-    .wb-stage {
-      position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden;
-      border: 2px solid #475569; background: #1e293b; user-select: none;
-    }
-    .wb-stage img, .wb-stage svg.bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
-    .wb-pin {
-      position: absolute; z-index: 10; transform: translate(-50%, -50%);
-      width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      font-size: 1.45rem; cursor: pointer; background: rgba(15, 23, 42, 0.35);
-      border: 1px dashed rgba(255,255,255,0.28); transition: transform 0.2s, background 0.2s;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
-    }
-    .wb-pin:hover { transform: translate(-50%, -50%) scale(1.15); }
-    .wb-pin.found {
-      background: rgba(16, 185, 129, 0.88); border: 2px solid #fef08a;
-      transform: translate(-50%, -50%) scale(1.1); pointer-events: none;
-    }
-    .wb-pin.hinted { animation: pulseHint 0.8s infinite alternate; border: 2px solid #fbbf24; background: rgba(245,158,11,0.55); }
-    @keyframes pulseHint { from { transform: translate(-50%,-50%) scale(1); } to { transform: translate(-50%,-50%) scale(1.3); } }
-    .wb-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .wb-chip { background: #1e293b; border: 1px solid #475569; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; }
-    .wb-chip.done { text-decoration: line-through; opacity: 0.55; background: #064e3b; border-color: #10b981; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    background: rgba(15, 23, 42, 0.75); padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;
+  }
+  .btn {
+    background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 10px;
+    padding: 8px 13px; font-weight: 800; cursor: pointer; font-size: 0.86rem;
+  }
+  .btn:hover { border-color: var(--gold); }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #b45309); border-color: #fde68a; }
+  .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #86efac; }
+  .btn-blue { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #7dd3fc; }
 
-    /* 10 Unterschiede */
-    .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 680px) { .diff-grid { grid-template-columns: 1fr; } }
-    .diff-box { position: relative; border: 2px solid #475569; border-radius: 12px; overflow: hidden; cursor: crosshair; }
-    .diff-box svg { display: block; width: 100%; height: auto; }
-    .diff-mark {
-      position: absolute; width: 32px; height: 32px; border: 3px solid #22c55e; border-radius: 50%;
-      transform: translate(-50%, -50%); pointer-events: none; box-shadow: 0 0 10px #22c55e;
-    }
+  /* WIMMELBILD */
+  .hog-stage {
+    position: relative; width: 100%; max-width: 820px; margin: 0 auto; aspect-ratio: 16 / 10;
+    border-radius: 14px; overflow: hidden; border: 2px solid #475569; background: #1e1b18; cursor: crosshair;
+  }
+  .hog-stage img, .hog-stage svg.bg-art {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+  }
+  .hog-item {
+    position: absolute; transform: translate(-50%, -50%); cursor: pointer;
+    font-size: clamp(20px, 3vw, 30px); line-height: 1;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.85));
+    transition: transform 0.2s, opacity 0.3s;
+    background: transparent; border: none; padding: 2px;
+  }
+  .hog-item:hover { transform: translate(-50%, -50%) scale(1.12); }
+  .hog-item.found { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(1.6); }
+  .hog-item.hint-pulse { animation: pulseHint 0.9s infinite alternate; }
+  @keyframes pulseHint { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.35); } }
 
-    /* Malen nach Zahlen & Paint */
-    .pbn-grid { display: grid; gap: 2px; background: #334155; padding: 4px; border-radius: 10px; max-width: 480px; margin: 0 auto; touch-action: none; }
-    .pbn-cell {
-      aspect-ratio: 1; background: #f8fafc; color: #0f172a; font-weight: 900; font-size: 0.78rem;
-      display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; border-radius: 3px;
-    }
-    .pbn-palette { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
-    .pal-btn {
-      padding: 8px 14px; border-radius: 10px; border: 2px solid #fff; font-weight: 900; cursor: pointer;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.7); color: #fff;
-    }
-    .pal-btn.active { transform: scale(1.1); box-shadow: 0 0 12px #fbbf24; border-color: #fbbf24; }
-    #paintCanvas { width: 100%; max-width: 640px; height: 380px; background: #ffffff; border-radius: 12px; display: block; margin: 0 auto; cursor: crosshair; touch-action: none; border: 2px solid #475569; }
-    #snowLayer { position: fixed; inset: 0; pointer-events: none; z-index: 9997; }
-  </style>
+  .hog-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  .hog-chip {
+    background: #1e293b; border: 1px solid #475569; padding: 6px 12px; border-radius: 999px;
+    font-weight: 800; font-size: 0.88rem; display: flex; align-items: center; gap: 6px;
+  }
+  .hog-chip.done { background: rgba(22, 163, 74, 0.25); border-color: #22c55e; text-decoration: line-through; color: #86efac; }
+
+  /* 10 UNTERSCHIEDE */
+  .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 680px) { .diff-grid { grid-template-columns: 1fr; } }
+  .diff-box {
+    position: relative; background: #0f172a; border: 2px solid #475569; border-radius: 14px; overflow: hidden;
+  }
+  .diff-label {
+    position: absolute; top: 8px; left: 8px; z-index: 5; background: rgba(15,23,42,0.85);
+    padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; border: 1px solid #475569;
+  }
+  .diff-box svg { display: block; width: 100%; height: auto; cursor: crosshair; }
+
+  /* MALEN NACH ZAHLEN */
+  .pbn-layout { display: grid; grid-template-columns: 1fr 220px; gap: 14px; align-items: start; }
+  @media (max-width: 720px) { .pbn-layout { grid-template-columns: 1fr; } }
+  .pbn-canvas-wrap {
+    background: #fff; border-radius: 14px; padding: 6px; border: 2px solid #475569;
+    display: flex; justify-content: center; align-items: center; overflow: auto;
+  }
+  #pbnCanvas { max-width: 100%; height: auto; cursor: pointer; touch-action: none; }
+  .palette-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .pal-swatch {
+    display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 10px;
+    border: 2px solid #334155; background: #1e293b; color: #fff; font-weight: 900; cursor: pointer;
+  }
+  .pal-swatch.active { border-color: #fbbf24; box-shadow: 0 0 10px rgba(251,191,36,0.5); }
+  .pal-dot { width: 24px; height: 24px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.4); flex-shrink: 0; }
+
+  /* FREIES PAINT-STUDIO */
+  .paint-colors { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .kid-color {
+    width: 38px; height: 38px; border-radius: 12px; border: 3px solid #334155; cursor: pointer; transition: transform 0.15s;
+  }
+  .kid-color.active { border-color: #fff; transform: scale(1.15); box-shadow: 0 0 12px rgba(255,255,255,0.6); }
+  .stamp-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  #freePaintCanvas {
+    width: 100%; max-width: 820px; height: 420px; background: #ffffff; border-radius: 14px;
+    border: 3px solid #475569; display: block; margin: 0 auto; touch-action: none; cursor: crosshair;
+  }
+
+  /* QUICK DOCK & SCHNEE */
+  #quickDock {
+    position: fixed; bottom: 12px; right: 12px; z-index: 9998;
+    display: flex; gap: 6px; background: rgba(15,23,42,0.9);
+    padding: 6px 10px; border-radius: 999px; border: 1px solid #475569;
+  }
+  #quickDock button {
+    background: #1e293b; color: #fff; border: 1px solid #64748b;
+    border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+  }
+  #snowLayer { position: fixed; inset: 0; pointer-events: none; z-index: 9997; }
+</style>
 </head>
 <body>
 <canvas id="snowLayer"></canvas>
-<div class="container">
+
+<div class="wrap">
   <div class="topbar">
     <a href="index.html" class="home-btn">🏠 Startseite</a>
+    <h1 style="margin:0; font-size:1.2rem; color:var(--gold);">🔍 ShuKis Spiele – Kreativ & Detektiv</h1>
     <div class="hud-pills">
-      <span class="pill" id="hudPlayer">👤 Gast</span>
-      <span class="pill" id="hudPoints">🏆 0 Pkt</span>
-      <span class="pill" id="hudCoins">🪙 0 Münzen</span>
-      <span class="pill" id="hudLevel">🎯 Stufe: Erwachsene</span>
-    </div>
-    <div class="view-bar">
-      <button id="vAuto" onclick="setView('auto')">Auto</button>
-      <button id="vMob" onclick="setView('mobile')">📱 Handy</button>
-      <button id="vPc" onclick="setView('pc')">🖥️ PC</button>
-      <button id="xmasBtn" onclick="toggleXmas()">🎄 AN</button>
+      <div class="pill">👤 <span id="hudPlayer">Gast</span></div>
+      <div class="pill">🏆 <span id="hudPoints">0</span> Pkt</div>
+      <div class="pill">🪙 <span id="hudCoins">0</span></div>
     </div>
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('wb', this)">🏴‍☠️ Karibik-Wimmelbild</button>
+    <button class="tab-btn active" onclick="switchTab('hog', this)">🏴‍☠️ Karibik-Wimmelbild</button>
     <button class="tab-btn" onclick="switchTab('diff', this)">🔎 10 Unterschiede</button>
     <button class="tab-btn" onclick="switchTab('pbn', this)">🎨 Malen nach Zahlen</button>
     <button class="tab-btn" onclick="switchTab('paint', this)">🖌️ Freies Paint-Studio</button>
   </div>
 
-  <!-- TAB 1: WIMMELBILD -->
-  <div id="tab-wb" class="panel active">
-    <div class="controls">
-      <button class="btn green" onclick="initWimmelbild()">🔄 Neue Suchrunde</button>
-      <button class="btn gold" onclick="useWimmelHint()">💡 Shop-Lupe</button>
-      <label class="btn" style="cursor:pointer;">📸 Eigenes Foto laden<input type="file" accept="image/*" style="display:none" onchange="loadCustomPhoto(event)"></label>
-      <span id="wbStatus" style="font-weight:800; color:#fbbf24;"></span>
+  <!-- 1. KARIBIK-WIMMELBILD (OHNE RINGE!) -->
+  <div id="tab-hog" class="panel active">
+    <div class="toolbar">
+      <div>
+        <strong>Finde alle versteckten Schätze</strong> (ohne verräterische Ringe!)
+        <span id="hogStatus" style="margin-left:10px; color:var(--gold); font-weight:800;">0 / 8 gefunden</span>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="useHogHint()">💡 Lupe (Tipp)</button>
+        <label class="btn btn-blue" style="margin:0;">
+          📷 Eigenes Foto laden <input type="file" accept="image/*" style="display:none" onchange="loadCustomHogPhoto(event)">
+        </label>
+        <button class="btn" onclick="initHog()">🔄 Neu mischen</button>
+      </div>
     </div>
-    <div class="wb-stage" id="wbStage"></div>
-    <div class="wb-list" id="wbList"></div>
+    <div class="hog-stage" id="hogStage" onclick="hogMissClick(event)">
+      <img id="hogCustomImg" src="kapitaenskajuete_wimmelbild.png" alt="Kapitänskajüte" onerror="this.style.display='none'; document.getElementById('hogFallbackSvg').style.display='block';">
+      <svg id="hogFallbackSvg" class="bg-art" viewBox="0 0 800 500" style="display:none;">
+        <defs>
+          <linearGradient id="woodWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="100%" stop-color="#1c0a00"/></linearGradient>
+          <radialGradient id="lanternGlow" cx="50%" cy="35%" r="55%"><stop offset="0%" stop-color="#fbbf24" stop-opacity="0.35"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="800" height="500" fill="url(#woodWall)"/>
+        <g stroke="#290f02" stroke-width="3">
+          <line x1="0" y1="90" x2="800" y2="90"/><line x1="0" y1="180" x2="800" y2="180"/>
+          <line x1="0" y1="270" x2="800" y2="270"/><line x1="0" y1="360" x2="800" y2="360"/>
+        </g>
+        <rect x="60" y="340" width="680" height="160" fill="#5c280a" stroke="#290f02" stroke-width="4"/>
+        <circle cx="640" cy="145" r="72" fill="#0ea5e9" stroke="#92400e" stroke-width="12"/>
+        <path d="M570 165 Q640 140 710 165 L710 215 L570 215 Z" fill="#0369a1"/>
+        <rect x="110" y="110" width="230" height="150" rx="6" fill="#fef3c7" stroke="#78350f" stroke-width="6"/>
+        <path d="M135 140 Q190 195 250 155 T315 225" fill="none" stroke="#b91c1c" stroke-width="4" stroke-dasharray="7 5"/>
+        <rect x="420" y="275" width="140" height="85" rx="8" fill="#78350f" stroke="#fbbf24" stroke-width="4"/>
+        <rect width="800" height="500" fill="url(#lanternGlow)"/>
+      </svg>
+      <div id="hogObjectsLayer"></div>
+    </div>
+    <div class="hog-list" id="hogList"></div>
   </div>
 
-  <!-- TAB 2: 10 UNTERSCHIEDE -->
+  <!-- 2. 10 UNTERSCHIEDE (DIREKTVERGLEICH ORIGINAL VS. FÄLSCHUNG) -->
   <div id="tab-diff" class="panel">
-    <div class="controls">
-      <select id="diffSceneSelect" onchange="initDiffScene()">
-        <option value="0">🎄 Szene 1: Weihnachtsmarkt & Winterdorf</option>
-        <option value="1">🏰 Szene 2: Mittelalterliche Ritterburg</option>
-        <option value="2">🐠 Szene 3: Tiefsee-Korallenriff</option>
-      </select>
-      <button class="btn gold" onclick="hintDiff()">💡 Shop-Lupe</button>
-      <span id="diffStatus" style="font-weight:800; color:#38bdf8;">Finde alle 10 Unterschiede im rechten Bild!</span>
+    <div class="toolbar">
+      <div>
+        <strong>Finde alle 10 Bildabweichungen</strong> im Direktvergleich!
+        <span id="diffStatus" style="margin-left:10px; color:var(--gold); font-weight:800;">0 / 10 gefunden</span>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <select id="diffSceneSelect" class="btn" onchange="initDiffScene()">
+          <option value="0">🎄 Szene 1: Weihnachtsdorf</option>
+          <option value="1">🏴‍☠️ Szene 2: Pirateninsel</option>
+        </select>
+        <button class="btn btn-gold" onclick="useDiffHint()">💡 Unterschied zeigen</button>
+        <button class="btn" onclick="initDiffScene()">🔄 Zurücksetzen</button>
+      </div>
     </div>
     <div class="diff-grid">
-      <div class="diff-box" id="diffLeft"></div>
-      <div class="diff-box" id="diffRight" onclick="checkDiffClick(event)"></div>
+      <div class="diff-box">
+        <div class="diff-label">✅ ORIGINAL</div>
+        <svg id="diffSvgLeft" viewBox="0 0 500 360" onclick="handleDiffClick(event, 'left')"></svg>
+      </div>
+      <div class="diff-box">
+        <div class="diff-label">🕵️ FÄLSCHUNG (10 Fehler)</div>
+        <svg id="diffSvgRight" viewBox="0 0 500 360" onclick="handleDiffClick(event, 'right')"></svg>
+      </div>
     </div>
   </div>
 
-  <!-- TAB 3: MALEN NACH ZAHLEN -->
+  <!-- 3. MALEN NACH ZAHLEN (ALTERSSTUFEN 7–30+ & EIGENE FOTOS UMWANDELN) -->
   <div id="tab-pbn" class="panel">
-    <div class="controls">
-      <select id="pbnTemplate" onchange="initPbn()">
-        <option value="tree">🎄 Weihnachtsbaum (10×10)</option>
-        <option value="heart">❤️ Pixel-Herz (10×10)</option>
-        <option value="ship">🏴‍☠️ Piratenschiff (12×12)</option>
-      </select>
-      <button class="btn gold" onclick="autoFillOneColor()">✨ 1 Farbe automatisch ausmalen</button>
-      <span id="pbnStatus" style="font-weight:800; color:#34d399;">Wähle unten eine Zahl und male die Felder aus!</span>
+    <div class="toolbar">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <strong>Altersstufe:</strong>
+        <select id="pbnAgeSelect" class="btn" onchange="buildPbnFromPreset()">
+          <option value="kid">🧒 Kind (7–12 J. – Große Felder, 6 Farben)</option>
+          <option value="teen" selected>🧑 Jugend (13–17 J. – Mittel, 10 Farben)</option>
+          <option value="adult">🧔 Erwachsene (18–30+ J. – Fein, 14 Farben)</option>
+        </select>
+        <select id="pbnPresetSelect" class="btn" onchange="buildPbnFromPreset()">
+          <option value="xmas">🎄 Weihnachtsbaum & Geschenke</option>
+          <option value="vulkan">🌋 Vulkan & Schatzinsel</option>
+          <option value="rocket">🚀 Weltraum-Rakete</option>
+          <option value="castle">🏰 Ritterburg</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <label class="btn btn-blue" style="margin:0;">
+          📷 Eigenes Bild einfügen <input type="file" accept="image/*" style="display:none" onchange="loadCustomPbnImage(event)">
+        </label>
+        <button class="btn btn-gold" onclick="pbnAutoFillHint()">🪄 Zahl ausfüllen</button>
+      </div>
     </div>
-    <div class="pbn-palette" id="pbnPalette"></div>
-    <div class="pbn-grid" id="pbnGrid"></div>
+    <div class="pbn-layout">
+      <div class="pbn-canvas-wrap">
+        <canvas id="pbnCanvas" width="480" height="480"></canvas>
+      </div>
+      <div>
+        <div style="margin-bottom:8px; font-weight:800; color:var(--gold);" id="pbnProgress">Fortschritt: 0%</div>
+        <div class="palette-grid" id="pbnPalette"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- TAB 4: FREIES PAINT -->
+  <!-- 4. FREIES PAINT-STUDIO (KINDERFREUNDLICH + STEMPEL) -->
   <div id="tab-paint" class="panel">
-    <div class="controls">
-      <input type="color" id="paintColor" value="#ef4444" />
-      <select id="paintSize">
-        <option value="4">Dünner Stift (4px)</option>
-        <option value="10" selected>Pinsel (10px)</option>
-        <option value="22">Dicker Marker (22px)</option>
-      </select>
-      <button class="btn" onclick="setEraser()">🧽 Radiergummi</button>
-      <button class="btn red" onclick="clearPaint()">🗑️ Neu / Löschen</button>
-      <button class="btn green" onclick="savePaintPng()">💾 Als Bild speichern (+5 🪙)</button>
+    <div class="toolbar">
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <button class="btn btn-blue" id="toolBrushBtn" onclick="setPaintTool('brush')">🖌️ Pinsel</button>
+        <button class="btn" id="toolRainbowBtn" onclick="setPaintTool('rainbow')">🌈 Zauberpinsel</button>
+        <button class="btn" id="toolEraserBtn" onclick="setPaintTool('eraser')">🧽 Radierer</button>
+        <select id="brushSizeSel" class="btn">
+          <option value="4">Dünn (4px)</option>
+          <option value="10" selected>Mittel (10px)</option>
+          <option value="22">Dick (22px)</option>
+          <option value="38">XXL (38px)</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn" onclick="undoPaint()">↩️ Rückgängig</button>
+        <button class="btn" onclick="clearFreePaint()">🗑️ Neu</button>
+        <button class="btn btn-green" onclick="saveFreePaint()">💾 Bild speichern (+10 Pkt)</button>
+      </div>
     </div>
-    <canvas id="paintCanvas" width="640" height="380"></canvas>
+    <div class="paint-colors" id="kidColorBar"></div>
+    <div class="stamp-bar" id="stampBar"></div>
+    <canvas id="freePaintCanvas" width="820" height="420"></canvas>
   </div>
 </div>
 
+<div id="quickDock">
+  <button onclick="setViewMode('auto')">Auto</button>
+  <button onclick="setViewMode('mobile')">📱 Handy</button>
+  <button onclick="setViewMode('pc')">🖥️ PC</button>
+  <button id="xmasSubBtn" onclick="toggleSubXmas()">🎄 AN</button>
+</div>
+
 <script>
-  const FIREBASE_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
-  const player = localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player") || "Gast";
-  const stufe = localStorage.getItem("msw_stufe") || "erwachsen";
+const DB_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app/rangliste";
+let currentPlayer = localStorage.getItem("msw_current_player") || "Gast";
 
-  function updateHud() {
-    const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-    const pData = scores[player] || { points: 0 };
-    const coins = Number(localStorage.getItem("msw_coins") || 0);
-    document.getElementById("hudPlayer").textContent = `👤 ${player}`;
-    document.getElementById("hudPoints").textContent = `🏆 ${pData.points || 0} Pkt`;
-    document.getElementById("hudCoins").textContent = `🪙 ${coins} Münzen`;
-    const label = stufe === "kind" ? "Kindesalter" : (stufe === "jugend" ? "Jugendalter" : "Erwachsene");
-    document.getElementById("hudLevel").textContent = `🎯 ${label}`;
-  }
+function updateHud() {
+  document.getElementById("hudPlayer").textContent = currentPlayer;
+  const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
+  const p = scores[currentPlayer] || { points: 0 };
+  document.getElementById("hudPoints").textContent = p.points || 0;
+  document.getElementById("hudCoins").textContent = localStorage.getItem("msw_coins") || 0;
+}
 
-  async function rewardPlayer(pts, coins) {
-    if (pts > 0 && player !== "Gast") {
-      const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-      if (!scores[player]) scores[player] = { points: 0, wort: 0, taktik: 0, arcade: 0, bereiche: {} };
-      scores[player].points = (Number(scores[player].points) || 0) + pts;
-      if (!scores[player].bereiche) scores[player].bereiche = {};
-      scores[player].bereiche.wimmelbild = (Number(scores[player].bereiche.wimmelbild) || 0) + pts;
-      localStorage.setItem("msw_global_scores", JSON.stringify(scores));
-      try {
-        await fetch(`${FIREBASE_URL}/rangliste/${encodeURIComponent(player)}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(scores[player])
-        });
-      } catch (e) {}
-    }
-    if (coins > 0) {
-      const cur = Number(localStorage.getItem("msw_coins") || 0);
-      localStorage.setItem("msw_coins", cur + coins);
-    }
-    updateHud();
-  }
+function awardPoints(pts, coins) {
+  if (currentPlayer === "Gast") return;
+  const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
+  if (!scores[currentPlayer]) scores[currentPlayer] = { points: 0, wort: 0, taktik: 0, arcade: 0, logik: 0, wimmelbild: 0, bereiche: {} };
+  scores[currentPlayer].points = (scores[currentPlayer].points || 0) + pts;
+  scores[currentPlayer].wimmelbild = (scores[currentPlayer].wimmelbild || 0) + pts;
+  if (!scores[currentPlayer].bereiche) scores[currentPlayer].bereiche = {};
+  scores[currentPlayer].bereiche.wimmelbild = (scores[currentPlayer].bereiche.wimmelbild || 0) + pts;
+  localStorage.setItem("msw_global_scores", JSON.stringify(scores));
+  localStorage.setItem("msw_coins", Number(localStorage.getItem("msw_coins") || 0) + coins);
+  updateHud();
+  fetch(`${DB_URL}/${encodeURIComponent(currentPlayer)}.json`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(scores[currentPlayer])
+  }).catch(() => {});
+}
 
-  function switchTab(id, btn) {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("tab-" + id).classList.add("active");
-  }
+function switchTab(id, btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("tab-" + id).classList.add("active");
+}
 
-  /* --- 1. KARIBIK-WIMMELBILD --- */
-  const WB_ITEMS = [
-    { icon: "🧭", name: "Goldener Kompass" }, { icon: "🗝️", name: "Kajüten-Schlüssel" },
-    { icon: "💎", name: "Blauer Diamant" }, { icon: "🦜", name: "Papagei" },
-    { icon: "📜", name: "Schatzkarte" }, { icon: "⚓", name: "Schiffsanker" },
-    { icon: "🔭", name: "Fernrohr" }, { icon: "👑", name: "Piratenkrone" },
-    { icon: "🕯️", name: "Wachskerze" }, { icon: "🎲", name: "Glückswürfel" },
-    { icon: "🐚", name: "Muschelhorn" }, { icon: "🪙", name: "Dublone" }
-  ];
-  let wbActive = [], wbErrors = 0, customPhotoUrl = "";
+/* ================= 1. KARIBIK-WIMMELBILD (OHNE RINGE!) ================= */
+const HOG_POOL = [
+  { id: "compass", icon: "🧭", name: "Kompass" },
+  { id: "key", icon: "🗝️", name: "Goldschlüssel" },
+  { id: "crown", icon: "👑", name: "Piratenkrone" },
+  { id: "spyglass", icon: "🔭", name: "Fernrohr" },
+  { id: "parrot", icon: "🦜", name: "Papagei" },
+  { id: "gem", icon: "💎", name: "Diamant" },
+  { id: "scroll", icon: "📜", name: "Schatzkarte" },
+  { id: "anchor", icon: "⚓", name: "Anker" },
+  { id: "candle", icon: "🕯️", name: "Kerze" },
+  { id: "goblet", icon: "🏆", name: "Goldkelch" },
+  { id: "shell", icon: "🐚", name: "Muschel" },
+  { id: "hourglass", icon: "⏳", name: "Sanduhr" }
+];
+let activeHogItems = [];
 
-  function loadCustomPhoto(ev) {
-    const file = ev.target.files[0];
-    if (!file) return;
-    customPhotoUrl = URL.createObjectURL(file);
-    initWimmelbild();
-  }
+function initHog() {
+  const shuffled = [...HOG_POOL].sort(() => Math.random() - 0.5).slice(0, 8);
+  const spots = [
+    [14, 24], [28, 62], [44, 34], [58, 74], [74, 28], [84, 65], [36, 82], [66, 46], [20, 46], [49, 18]
+  ].sort(() => Math.random() - 0.5);
 
-  function initWimmelbild() {
-    const count = stufe === "kind" ? 6 : (stufe === "jugend" ? 8 : 10);
-    wbErrors = 0;
-    const shuffled = [...WB_ITEMS].sort(() => Math.random() - 0.5).slice(0, count);
-    wbActive = shuffled.map((it, idx) => ({
-      ...it, id: idx, found: false,
-      x: 10 + ((idx * 17 + Math.floor(Math.random() * 12)) % 82),
-      y: 14 + ((idx * 23 + Math.floor(Math.random() * 14)) % 74)
-    }));
-    renderWimmelbild();
-  }
+  activeHogItems = shuffled.map((item, idx) => ({
+    ...item, x: spots[idx][0], y: spots[idx][1], found: false
+  }));
+  renderHog();
+}
 
-  function renderWimmelbild() {
-    const stage = document.getElementById("wbStage");
-    const imgSrc = customPhotoUrl || "kapitaenskajuete_wimmelbild.png";
-    const fallbackSvg = `<svg class="bg-svg" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="cab" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="100%" stop-color="#1c1917"/></linearGradient></defs>
-      <rect width="800" height="500" fill="url(#cab)"/>
-      <circle cx="400" cy="180" r="110" fill="#0284c7" stroke="#b45309" stroke-width="16"/>
-      <rect x="80" y="340" width="640" height="130" rx="14" fill="#78350f" stroke="#451a03" stroke-width="6"/>
-      <rect x="540" y="250" width="160" height="100" rx="10" fill="#92400e" stroke="#fbbf24" stroke-width="4"/>
-    </svg>`;
-    stage.innerHTML = `${fallbackSvg}<img src="${imgSrc}" onerror="this.style.display='none'" alt="Wimmelbild"/>` +
-      wbActive.map(it => `<div class="wb-pin ${it.found ? 'found' : ''}" id="wbpin-${it.id}" style="left:${it.x}%;top:${it.y}%;" onclick="clickWimmelItem(${it.id})">${it.icon}</div>`).join("");
+function renderHog() {
+  const layer = document.getElementById("hogObjectsLayer");
+  const list = document.getElementById("hogList");
+  layer.innerHTML = "";
+  list.innerHTML = "";
+  let foundCount = 0;
 
-    document.getElementById("wbList").innerHTML = wbActive.map(it =>
-      `<span class="wb-chip ${it.found ? 'done' : ''}">${it.icon} ${it.name}</span>`
-    ).join("");
-    const left = wbActive.filter(i => !i.found).length;
-    document.getElementById("wbStatus").textContent = `Noch ${left} gesucht | Fehlklicks: ${wbErrors}/5`;
-  }
-
-  function clickWimmelItem(id) {
-    const item = wbActive.find(i => i.id === id);
-    if (!item || item.found) return;
-    item.found = true;
-    renderWimmelbild();
-    if (wbActive.every(i => i.found)) {
-      document.getElementById("wbStatus").textContent = "🎉 Alle Gegenstände gefunden! (+20 Pkt, +8 🪙)";
-      rewardPlayer(20, 8);
-    }
-  }
-
-  function useWimmelHint() {
-    const next = wbActive.find(i => !i.found);
-    if (!next) return;
-    const el = document.getElementById("wbpin-" + next.id);
-    if (el) el.classList.add("hinted");
-  }
-
-  /* --- 2. 10 UNTERSCHIEDE --- */
-  const DIFF_SPOTS = [
-    { x: 18, y: 22 }, { x: 35, y: 18 }, { x: 52, y: 28 }, { x: 74, y: 20 }, { x: 86, y: 36 },
-    { x: 22, y: 58 }, { x: 42, y: 64 }, { x: 60, y: 54 }, { x: 78, y: 68 }, { x: 50, y: 84 }
-  ];
-  let foundDiffs = [];
-
-  function buildSceneSvg(sceneIdx, isRight) {
-    const bgColors = [["#0f172a","#1e3a8a"],["#1e1b4b","#312e81"],["#042f2e","#0f766e"]][sceneIdx];
-    const items = [
-      ["⭐","🌙","🎄","🎅","🎁","⛄","🕯️","🔔","🦌","🛷"],
-      ["🐉","🏰","👑","🛡️","⚔️","🔥","🚩","🦅","💎","🗝️"],
-      ["🐳","🐠","🐙","🦀","🐚","⚓","🧜‍♀️","🐡","🦈","🪸"]
-    ][sceneIdx];
-    let svg = `<svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="g${sceneIdx}${isRight}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${bgColors[0]}"/><stop offset="100%" stop-color="${bgColors[1]}"/></linearGradient></defs>
-      <rect width="400" height="280" fill="url(#g${sceneIdx}${isRight})"/>
-      <circle cx="330" cy="48" r="24" fill="#fef08a" opacity="0.85"/>
-      <path d="M0 210 Q100 180 200 210 T400 200 L400 280 L0 280 Z" fill="rgba(15,23,42,0.55)"/>`;
-    DIFF_SPOTS.forEach((s, idx) => {
-      const cx = (s.x / 100) * 400;
-      const cy = (s.y / 100) * 280;
-      if (!isRight || idx % 2 === 0) {
-        const label = isRight ? "✨" : items[idx];
-        svg += `<text x="${cx}" y="${cy}" font-size="24" text-anchor="middle" dominant-baseline="central">${label}</text>`;
+  activeHogItems.forEach(item => {
+    if (item.found) foundCount++;
+    const el = document.createElement("button");
+    el.className = "hog-item" + (item.found ? " found" : "");
+    el.id = "hog-obj-" + item.id;
+    el.style.left = item.x + "%";
+    el.style.top = item.y + "%";
+    el.textContent = item.icon;
+    el.onclick = (e) => {
+      e.stopPropagation();
+      if (item.found) return;
+      item.found = true;
+      renderHog();
+      if (activeHogItems.every(i => i.found)) {
+        awardPoints(25, 10);
+        setTimeout(() => alert("🎉 Alle Schätze gefunden! +25 Punkte & +10 Münzen!"), 150);
       }
-    });
-    svg += `</svg>`;
-    return svg;
-  }
+    };
+    layer.appendChild(el);
 
-  function initDiffScene() {
-    foundDiffs = [];
-    const idx = Number(document.getElementById("diffSceneSelect").value || 0);
-    document.getElementById("diffLeft").innerHTML = buildSceneSvg(idx, false);
-    document.getElementById("diffRight").innerHTML = buildSceneSvg(idx, true);
-    document.getElementById("diffStatus").textContent = "Finde alle 10 Unterschiede im rechten Bild! (0/10)";
-  }
+    const chip = document.createElement("div");
+    chip.className = "hog-chip" + (item.found ? " done" : "");
+    chip.innerHTML = `<span>${item.icon}</span><span>${item.name}</span>`;
+    list.appendChild(chip);
+  });
+  document.getElementById("hogStatus").textContent = `${foundCount} / ${activeHogItems.length} gefunden`;
+}
 
-  function checkDiffClick(ev) {
-    const rect = ev.currentTarget.getBoundingClientRect();
-    const px = ((ev.clientX - rect.left) / rect.width) * 100;
-    const py = ((ev.clientY - rect.top) / rect.height) * 100;
-    DIFF_SPOTS.forEach((s, idx) => {
-      if (!foundDiffs.includes(idx) && Math.hypot(px - s.x, py - s.y) < 9) {
-        foundDiffs.push(idx);
-        const mark = document.createElement("div");
-        mark.className = "diff-mark";
-        mark.style.left = s.x + "%";
-        mark.style.top = s.y + "%";
-        ev.currentTarget.appendChild(mark);
-        document.getElementById("diffStatus").textContent = `Gefunden: ${foundDiffs.length} / 10 Unterschiede!`;
-        if (foundDiffs.length === 10) {
-          document.getElementById("diffStatus").textContent = "🏆 Alle 10 Unterschiede entdeckt! (+25 Pkt, +10 🪙)";
-          rewardPlayer(25, 10);
-        }
+function hogMissClick() {}
+function useHogHint() {
+  const next = activeHogItems.find(i => !i.found);
+  if (!next) return;
+  const el = document.getElementById("hog-obj-" + next.id);
+  if (el) {
+    el.classList.add("hint-pulse");
+    setTimeout(() => el.classList.remove("hint-pulse"), 2500);
+  }
+}
+function loadCustomHogPhoto(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = document.getElementById("hogCustomImg");
+    img.src = e.target.result;
+    img.style.display = "block";
+    document.getElementById("hogFallbackSvg").style.display = "none";
+    initHog();
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ================= 2. 10 UNTERSCHIEDE (DIREKTVERGLEICH) ================= */
+const DIFF_SCENES = [
+  {
+    name: "Weihnachtsdorf",
+    drawBase: () => `
+      <defs>
+        <linearGradient id="skyX" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+      </defs>
+      <rect width="500" height="360" fill="url(#skyX)"/>
+      <path d="M0 250 Q140 225 260 250 T500 240 L500 360 L0 360 Z" fill="#f8fafc"/>
+      <rect x="65" y="165" width="110" height="95" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+      <polygon points="55,165 120,105 185,165" fill="#dc2626"/>
+      <rect x="108" y="210" width="24" height="50" fill="#451a03"/>
+      <polygon points="275,260 325,130 375,260" fill="#15803d"/>
+      <polygon points="285,210 325,105 365,210" fill="#16a34a"/>
+      <rect x="317" y="260" width="16" height="25" fill="#78350f"/>
+    `,
+    diffs: [
+      { id: 1, x: 420, y: 55, r: 26, orig: `<circle cx="420" cy="55" r="22" fill="#fef08a"/>`, fake: `<circle cx="420" cy="55" r="14" fill="#f97316"/>` },
+      { id: 2, x: 145, y: 120, r: 22, orig: `<rect x="138" y="102" width="14" height="28" fill="#991b1b"/>`, fake: `` },
+      { id: 3, x: 88, y: 195, r: 20, orig: `<rect x="80" y="185" width="18" height="18" fill="#fbbf24"/>`, fake: `<rect x="80" y="185" width="18" height="18" fill="#38bdf8"/>` },
+      { id: 4, x: 152, y: 195, r: 20, orig: `<rect x="142" y="185" width="18" height="18" fill="#fbbf24"/>`, fake: `` },
+      { id: 5, x: 325, y: 96, r: 22, orig: `<polygon points="325,82 329,93 340,93 331,100 334,110 325,104 316,110 319,100 310,93 321,93" fill="#fbbf24"/>`, fake: `<circle cx="325" cy="96" r="9" fill="#ef4444"/>` },
+      { id: 6, x: 310, y: 175, r: 18, orig: `<circle cx="310" cy="175" r="7" fill="#ef4444"/>`, fake: `<circle cx="310" cy="175" r="7" fill="#38bdf8"/>` },
+      { id: 7, x: 342, y: 215, r: 18, orig: `<circle cx="342" cy="215" r="7" fill="#fbbf24"/>`, fake: `` },
+      { id: 8, x: 225, y: 275, r: 26, orig: `<circle cx="225" cy="282" r="16" fill="#fff" stroke="#cbd5e1"/><circle cx="225" cy="260" r="11" fill="#fff" stroke="#cbd5e1"/>`, fake: `<circle cx="225" cy="282" r="16" fill="#fff" stroke="#cbd5e1"/>` },
+      { id: 9, x: 425, y: 270, r: 24, orig: `<rect x="410" y="258" width="28" height="24" fill="#ef4444"/><rect x="421" y="258" width="6" height="24" fill="#fbbf24"/>`, fake: `<rect x="410" y="258" width="28" height="24" fill="#22c55e"/><rect x="421" y="258" width="6" height="24" fill="#fbbf24"/>` },
+      { id: 10, x: 65, y: 65, r: 24, orig: `<circle cx="65" cy="65" r="4" fill="#fff"/><circle cx="85" cy="52" r="4" fill="#fff"/>`, fake: `<path d="M50 65 Q65 55 80 65" stroke="#fff" stroke-width="3" fill="none"/>` }
+    ]
+  },
+  {
+    name: "Pirateninsel",
+    drawBase: () => `
+      <rect width="500" height="230" fill="#0284c7"/>
+      <rect y="230" width="500" height="130" fill="#0369a1"/>
+      <path d="M40 270 Q150 215 260 270 Z" fill="#eab308"/>
+      <path d="M135 245 Q125 180 145 145" stroke="#78350f" stroke-width="9" fill="none"/>
+      <path d="M145 145 Q110 135 95 155 M145 145 Q180 135 195 155 M145 145 Q145 115 125 110" stroke="#16a34a" stroke-width="8" fill="none"/>
+      <path d="M300 245 L440 245 L415 280 L320 280 Z" fill="#78350f"/>
+      <line x1="370" y1="245" x2="370" y2="135" stroke="#451a03" stroke-width="6"/>
+    `,
+    diffs: [
+      { id: 1, x: 65, y: 55, r: 28, orig: `<circle cx="65" cy="55" r="24" fill="#fde047"/>`, fake: `<circle cx="65" cy="55" r="16" fill="#fb923c"/>` },
+      { id: 2, x: 230, y: 60, r: 28, orig: `<ellipse cx="230" cy="60" rx="30" ry="14" fill="#fff"/>`, fake: `` },
+      { id: 3, x: 370, y: 185, r: 26, orig: `<polygon points="370,145 425,220 370,220" fill="#f8fafc"/>`, fake: `<polygon points="370,145 425,220 370,220" fill="#ef4444"/>` },
+      { id: 4, x: 355, y: 142, r: 20, orig: `<rect x="342" y="135" width="26" height="16" fill="#0f172a"/>`, fake: `<rect x="342" y="135" width="26" height="16" fill="#fbbf24"/>` },
+      { id: 5, x: 185, y: 252, r: 22, orig: `<rect x="172" y="242" width="26" height="18" fill="#92400e" stroke="#fbbf24" stroke-width="2"/>`, fake: `` },
+      { id: 6, x: 132, y: 162, r: 18, orig: `<circle cx="132" cy="162" r="6" fill="#451a03"/>`, fake: `<circle cx="132" cy="162" r="6" fill="#ef4444"/>` },
+      { id: 7, x: 265, y: 310, r: 24, orig: `<polygon points="245,310 275,300 275,320" fill="#64748b"/>`, fake: `` },
+      { id: 8, x: 345, y: 262, r: 18, orig: `<circle cx="345" cy="262" r="6" fill="#fbbf24"/>`, fake: `<circle cx="345" cy="262" r="6" fill="#38bdf8"/>` },
+      { id: 9, x: 395, y: 262, r: 18, orig: `<circle cx="395" cy="262" r="6" fill="#fbbf24"/>`, fake: `` },
+      { id: 10, x: 445, y: 80, r: 24, orig: `<path d="M430 80 Q440 70 445 80 Q450 70 460 80" stroke="#0f172a" stroke-width="3" fill="none"/>`, fake: `<circle cx="445" cy="80" r="10" fill="#fff"/>` }
+    ]
+  }
+];
+let foundDiffs = [];
+
+function initDiffScene() {
+  foundDiffs = [];
+  renderDiffScene();
+}
+
+function renderDiffScene() {
+  const idx = Number(document.getElementById("diffSceneSelect").value || 0);
+  const scene = DIFF_SCENES[idx];
+  let leftHtml = scene.drawBase();
+  let rightHtml = scene.drawBase();
+
+  scene.diffs.forEach(d => {
+    leftHtml += d.orig;
+    rightHtml += d.fake;
+    if (foundDiffs.includes(d.id)) {
+      const ring = `<circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="none" stroke="#22c55e" stroke-width="4"/>`;
+      leftHtml += ring;
+      rightHtml += ring;
+    }
+  });
+  document.getElementById("diffSvgLeft").innerHTML = leftHtml;
+  document.getElementById("diffSvgRight").innerHTML = rightHtml;
+  document.getElementById("diffStatus").textContent = `${foundDiffs.length} / 10 gefunden`;
+}
+
+function handleDiffClick(ev, side) {
+  const svg = ev.currentTarget;
+  const rect = svg.getBoundingClientRect();
+  const x = ((ev.clientX - rect.left) / rect.width) * 500;
+  const y = ((ev.clientY - rect.top) / rect.height) * 360;
+  const idx = Number(document.getElementById("diffSceneSelect").value || 0);
+  const scene = DIFF_SCENES[idx];
+
+  for (const d of scene.diffs) {
+    if (!foundDiffs.includes(d.id) && Math.hypot(x - d.x, y - d.y) <= d.r + 10) {
+      foundDiffs.push(d.id);
+      renderDiffScene();
+      if (foundDiffs.length === 10) {
+        awardPoints(30, 12);
+        setTimeout(() => alert("🎉 Alle 10 Unterschiede entdeckt! +30 Punkte & +12 Münzen!"), 150);
       }
-    });
+      return;
+    }
   }
+}
 
-  function hintDiff() {
-    const missing = DIFF_SPOTS.findIndex((_, i) => !foundDiffs.includes(i));
-    if (missing === -1) return;
-    const s = DIFF_SPOTS[missing];
-    foundDiffs.push(missing);
-    const mark = document.createElement("div");
-    mark.className = "diff-mark";
-    mark.style.left = s.x + "%";
-    mark.style.top = s.y + "%";
-    document.getElementById("diffRight").appendChild(mark);
-    document.getElementById("diffStatus").textContent = `💡 Lupe genutzt: ${foundDiffs.length} / 10 gefunden!`;
+function useDiffHint() {
+  const idx = Number(document.getElementById("diffSceneSelect").value || 0);
+  const next = DIFF_SCENES[idx].diffs.find(d => !foundDiffs.includes(d.id));
+  if (!next) return;
+  foundDiffs.push(next.id);
+  renderDiffScene();
+}
+
+/* ================= 3. MALEN NACH ZAHLEN (ALTERSSTUFEN + FOTO-IMPORT) ================= */
+let pbnGrid = [], pbnPaletteColors = [], pbnSize = 12, pbnSelectedColor = 1, pbnPainting = false;
+
+function getPbnConfig() {
+  const age = document.getElementById("pbnAgeSelect").value;
+  if (age === "kid") return { size: 10, colors: 6 };
+  if (age === "teen") return { size: 16, colors: 10 };
+  return { size: 22, colors: 14 };
+}
+
+function buildPbnFromPreset() {
+  const { size, colors } = getPbnConfig();
+  const preset = document.getElementById("pbnPresetSelect").value;
+  pbnSize = size;
+  const basePalettes = [
+    ["#1e3a8a","#38bdf8","#15803d","#22c55e","#dc2626","#fbbf24","#78350f","#f8fafc","#f97316","#a855f7","#ec4899","#14b8a6","#64748b","#fde047"],
+    ["#0284c7","#fef08a","#78350f","#451a03","#dc2626","#f97316","#eab308","#16a34a","#15803d","#38bdf8","#94a3b8","#f8fafc","#a855f7","#fb7185"]
+  ];
+  pbnPaletteColors = basePalettes[preset === "vulkan" ? 1 : 0].slice(0, colors);
+  pbnGrid = [];
+
+  for (let r = 0; r < size; r++) {
+    const row = [];
+    for (let c = 0; c < size; c++) {
+      let target = 1;
+      const nx = c / size, ny = r / size;
+      if (preset === "xmas") {
+        if (ny > 0.82) target = 8;
+        else if (Math.abs(nx - 0.5) < (ny * 0.42) && ny > 0.15 && ny <= 0.82) target = ((r + c) % 4 === 0) ? 5 : 3;
+        else if (ny <= 0.15 && Math.abs(nx - 0.5) < 0.12) target = 6;
+        else target = (r % 3 === 0 && c % 4 === 0) ? 2 : 1;
+      } else if (preset === "vulkan") {
+        if (ny > 0.78) target = 1;
+        else if (Math.abs(nx - 0.5) < (ny * 0.55) && ny > 0.25) target = (Math.abs(nx - 0.5) < 0.08) ? 5 : 3;
+        else if (ny <= 0.25 && Math.abs(nx - 0.5) < 0.22) target = 6;
+        else target = 2;
+      } else if (preset === "rocket") {
+        if (Math.abs(nx - 0.5) < 0.18 && ny > 0.2 && ny < 0.75) target = (ny < 0.35) ? 5 : 8;
+        else if (ny >= 0.75 && Math.abs(nx - 0.5) < 0.22) target = 6;
+        else target = ((r * 3 + c) % colors) + 1;
+      } else {
+        target = ((Math.floor(nx * 5) + Math.floor(ny * 5)) % colors) + 1;
+      }
+      if (target > colors) target = ((target - 1) % colors) + 1;
+      row.push({ target, filled: 0 });
+    }
+    pbnGrid.push(row);
   }
+  pbnSelectedColor = 1;
+  renderPbnPalette();
+  drawPbnCanvas();
+}
 
-  /* --- 3. MALEN NACH ZAHLEN --- */
-  const PBN_COLORS = { 1: "#1e293b", 2: "#16a34a", 3: "#dc2626", 4: "#f59e0b", 5: "#38bdf8" };
-  let pbnMatrix = [], pbnPainted = [], selectedNum = 2;
+function loadCustomPbnImage(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const { size, colors } = getPbnConfig();
+  const img = new Image();
+  img.onload = () => {
+    const off = document.createElement("canvas");
+    off.width = size; off.height = size;
+    const octx = off.getContext("2d");
+    octx.drawImage(img, 0, 0, size, size);
+    const data = octx.getImageData(0, 0, size, size).data;
 
-  function initPbn() {
-    const tpl = document.getElementById("pbnTemplate").value;
-    const size = tpl === "ship" ? 12 : 10;
-    pbnMatrix = [];
+    const palette = [];
+    pbnGrid = [];
     for (let r = 0; r < size; r++) {
       const row = [];
       for (let c = 0; c < size; c++) {
-        if (tpl === "tree") {
-          const mid = Math.abs(c - 4.5);
-          if (r === 0 && mid < 1) row.push(4);
-          else if (r >= 1 && r <= 7 && mid <= r * 0.65) row.push((r + c) % 4 === 0 ? 3 : 2);
-          else if (r >= 8 && mid < 1.2) row.push(1);
-          else row.push(5);
-        } else if (tpl === "heart") {
-          const d = Math.hypot(c - 4.5, r - 4.5);
-          row.push(d < 3.8 && !(r < 2 && Math.abs(c - 4.5) < 1) ? 3 : 5);
-        } else {
-          if (r >= 7 && c >= 2 && c <= 9) row.push(1);
-          else if (r >= 2 && r <= 6 && c >= 4 && c <= 7) row.push(4);
-          else row.push(5);
+        const i = (r * size + c) * 4;
+        const qr = Math.round(data[i] / 51) * 51;
+        const qg = Math.round(data[i+1] / 51) * 51;
+        const qb = Math.round(data[i+2] / 51) * 51;
+        const hex = "#" + [qr, qg, qb].map(v => v.toString(16).padStart(2, "0")).join("");
+        let idx = palette.indexOf(hex);
+        if (idx === -1) {
+          if (palette.length < colors) { palette.push(hex); idx = palette.length - 1; }
+          else { idx = (qr + qg + qb) % palette.length; }
         }
+        row.push({ target: idx + 1, filled: 0 });
       }
-      pbnMatrix.push(row);
+      pbnGrid.push(row);
     }
-    pbnPainted = pbnMatrix.map(row => row.map(() => false));
-    renderPbn();
-  }
+    pbnPaletteColors = palette;
+    pbnSize = size;
+    pbnSelectedColor = 1;
+    renderPbnPalette();
+    drawPbnCanvas();
+  };
+  img.src = URL.createObjectURL(file);
+}
 
-  function renderPbn() {
-    const size = pbnMatrix.length;
-    const usedNums = [...new Set(pbnMatrix.flat())].sort();
-    if (!usedNums.includes(selectedNum)) selectedNum = usedNums[0];
-    document.getElementById("pbnPalette").innerHTML = usedNums.map(n =>
-      `<button class="pal-btn ${selectedNum === n ? 'active' : ''}" style="background:${PBN_COLORS[n]};" onclick="selectedNum=${n};renderPbn()">Farbe ${n}</button>`
-    ).join("");
+function renderPbnPalette() {
+  const el = document.getElementById("pbnPalette");
+  el.innerHTML = pbnPaletteColors.map((col, idx) => {
+    const num = idx + 1;
+    return `
+      <button class="pal-swatch ${pbnSelectedColor === num ? 'active' : ''}" onclick="pbnSelectedColor=${num}; renderPbnPalette();">
+        <span class="pal-dot" style="background:${col};"></span>
+        <span>Farbe ${num}</span>
+      </button>
+    `;
+  }).join("");
+}
 
-    const grid = document.getElementById("pbnGrid");
-    grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-    let html = "";
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const val = pbnMatrix[r][c];
-        const done = pbnPainted[r][c];
-        html += `<div class="pbn-cell" style="background:${done ? PBN_COLORS[val] : '#f8fafc'}; color:${done ? 'transparent' : '#0f172a'};" onclick="paintCell(${r},${c})">${val}</div>`;
+function drawPbnCanvas() {
+  const canvas = document.getElementById("pbnCanvas");
+  const ctx = canvas.getContext("2d");
+  const cell = canvas.width / pbnSize;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  let total = pbnSize * pbnSize, done = 0;
+  for (let r = 0; r < pbnSize; r++) {
+    for (let c = 0; c < pbnSize; c++) {
+      const item = pbnGrid[r][c];
+      const x = c * cell, y = r * cell;
+      if (item.filled === item.target) {
+        done++;
+        ctx.fillStyle = pbnPaletteColors[item.target - 1];
+        ctx.fillRect(x, y, cell, cell);
+      } else {
+        ctx.fillStyle = item.filled ? pbnPaletteColors[item.filled - 1] : "#f8fafc";
+        ctx.fillRect(x, y, cell, cell);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.strokeRect(x, y, cell, cell);
+        ctx.fillStyle = "#334155";
+        ctx.font = `bold ${Math.max(9, Math.floor(cell * 0.45))}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(item.target, x + cell / 2, y + cell / 2);
       }
     }
-    grid.innerHTML = html;
   }
+  const pct = Math.round((done / total) * 100);
+  document.getElementById("pbnProgress").textContent = `Fortschritt: ${pct}% (${done}/${total})`;
+}
 
-  function paintCell(r, c) {
-    if (pbnMatrix[r][c] === selectedNum && !pbnPainted[r][c]) {
-      pbnPainted[r][c] = true;
-      renderPbn();
-      if (pbnPainted.flat().every(Boolean)) {
-        document.getElementById("pbnStatus").textContent = "🎨 Kunstwerk fertig ausgemalt! (+15 Pkt, +6 🪙)";
-        rewardPlayer(15, 6);
+function paintPbnAt(ev) {
+  const canvas = document.getElementById("pbnCanvas");
+  const rect = canvas.getBoundingClientRect();
+  const c = Math.floor(((ev.clientX - rect.left) / rect.width) * pbnSize);
+  const r = Math.floor(((ev.clientY - rect.top) / rect.height) * pbnSize);
+  if (r < 0 || r >= pbnSize || c < 0 || c >= pbnSize) return;
+  pbnGrid[r][c].filled = pbnSelectedColor;
+  drawPbnCanvas();
+  if (pbnGrid.every(row => row.every(cell => cell.filled === cell.target))) {
+    awardPoints(25, 10);
+    setTimeout(() => alert("🎨 Kunstwerk fertig ausgemalt! +25 Punkte & +10 Münzen!"), 120);
+  }
+}
+
+function pbnAutoFillHint() {
+  for (let r = 0; r < pbnSize; r++) {
+    for (let c = 0; c < pbnSize; c++) {
+      if (pbnGrid[r][c].filled !== pbnGrid[r][c].target) {
+        const targetNum = pbnGrid[r][c].target;
+        pbnGrid.forEach(row => row.forEach(cell => { if (cell.target === targetNum) cell.filled = targetNum; }));
+        drawPbnCanvas();
+        return;
       }
     }
   }
+}
 
-  function autoFillOneColor() {
-    const size = pbnMatrix.length;
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        if (pbnMatrix[r][c] === selectedNum) pbnPainted[r][c] = true;
-      }
-    }
-    renderPbn();
-    if (pbnPainted.flat().every(Boolean)) {
-      document.getElementById("pbnStatus").textContent = "🎨 Kunstwerk fertig ausgemalt! (+15 Pkt, +6 🪙)";
-      rewardPlayer(15, 6);
-    }
-  }
+const pbnC = document.getElementById("pbnCanvas");
+pbnC.addEventListener("pointerdown", (e) => { pbnPainting = true; paintPbnAt(e); });
+pbnC.addEventListener("pointermove", (e) => { if (pbnPainting) paintPbnAt(e); });
+window.addEventListener("pointerup", () => { pbnPainting = false; });
 
-  /* --- 4. FREIES PAINT --- */
-  const pCanvas = document.getElementById("paintCanvas");
-  const pCtx = pCanvas.getContext("2d");
-  let drawing = false, erasing = false;
+/* ================= 4. FREIES PAINT-STUDIO (KINDERFREUNDLICH + STEMPEL) ================= */
+const KID_COLORS = ["#ef4444","#f97316","#facc15","#22c55e","#06b6d4","#3b82f6","#a855f7","#ec4899","#78350f","#0f172a","#94a3b8","#ffffff"];
+const STAMPS = ["⭐","❤️","🎄","🎅","🏴‍☠️","🚀","🦄","🦕","❄️","🌈"];
+let paintColor = "#ef4444", paintTool = "brush", activeStamp = null, drawing = false, hueAngle = 0, paintHistory = [];
 
-  function setEraser() { erasing = !erasing; }
-  function clearPaint() { pCtx.fillStyle = "#ffffff"; pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height); }
-  function savePaintPng() {
-    const link = document.createElement("a");
-    link.download = "muellers_kunstwerk.png";
-    link.href = pCanvas.toDataURL();
-    link.click();
-    rewardPlayer(5, 5);
-  }
+function initFreePaint() {
+  const cbar = document.getElementById("kidColorBar");
+  cbar.innerHTML = KID_COLORS.map(col => `
+    <div class="kid-color ${col === paintColor ? 'active' : ''}" style="background:${col};" onclick="selectKidColor('${col}', this)"></div>
+  `).join("");
 
-  function getPos(e) {
-    const rect = pCanvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: (clientX - rect.left) * (pCanvas.width / rect.width), y: (clientY - rect.top) * (pCanvas.height / rect.height) };
-  }
-  pCanvas.addEventListener("pointerdown", e => { drawing = true; const pos = getPos(e); pCtx.beginPath(); pCtx.moveTo(pos.x, pos.y); });
-  pCanvas.addEventListener("pointermove", e => {
-    if (!drawing) return;
-    const pos = getPos(e);
-    pCtx.lineWidth = Number(document.getElementById("paintSize").value);
-    pCtx.lineCap = "round";
-    pCtx.strokeStyle = erasing ? "#ffffff" : document.getElementById("paintColor").value;
-    pCtx.lineTo(pos.x, pos.y);
-    pCtx.stroke();
-  });
-  window.addEventListener("pointerup", () => drawing = false);
+  const sbar = document.getElementById("stampBar");
+  sbar.innerHTML = `<strong style="align-self:center; margin-right:4px;">Stempel:</strong>` + STAMPS.map(st => `
+    <button class="btn" style="font-size:1.2rem; padding:4px 10px;" onclick="selectStamp('${st}')">${st}</button>
+  `).join("");
 
-  /* --- ANSICHT & WEIHNACHTS-SYNC --- */
-  let xmasOn = localStorage.getItem("msw_xmas") !== "off";
-  function setView(mode) {
-    localStorage.setItem("msw_view", mode);
-    document.body.classList.remove("view-pc", "view-mobile");
-    document.querySelectorAll(".view-bar button").forEach(b => b.classList.remove("active"));
-    if (mode === "pc") { document.body.classList.add("view-pc"); document.getElementById("vPc").classList.add("active"); }
-    else if (mode === "mobile") { document.body.classList.add("view-mobile"); document.getElementById("vMob").classList.add("active"); }
-    else { document.getElementById("vAuto").classList.add("active"); }
-  }
-  function toggleXmas() {
-    xmasOn = !xmasOn;
-    localStorage.setItem("msw_xmas", xmasOn ? "on" : "off");
-    applyXmas();
-  }
-  function applyXmas() {
-    document.body.classList.toggle("xmas-mode", xmasOn);
-    document.getElementById("xmasBtn").textContent = xmasOn ? "🎄 AN" : "❄️ AUS";
-  }
+  clearFreePaint(true);
+}
 
-  const sc = document.getElementById("snowLayer"), sctx = sc.getContext("2d");
-  const flakes = Array.from({ length: 55 }, () => ({ x: Math.random()*1200, y: Math.random()*900, r: 1.5+Math.random()*2.5, s: 0.7+Math.random()*1.2 }));
-  function snowLoop() {
-    sc.width = window.innerWidth; sc.height = window.innerHeight;
-    if (xmasOn) {
-      sctx.fillStyle = "rgba(255,255,255,0.82)"; sctx.beginPath();
-      flakes.forEach(f => { f.y += f.s; if (f.y > sc.height) f.y = -5; sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI*2); });
-      sctx.fill();
-    }
-    requestAnimationFrame(snowLoop);
-  }
+function selectKidColor(col, el) {
+  paintColor = col;
+  activeStamp = null;
+  if (paintTool === "eraser") setPaintTool("brush");
+  document.querySelectorAll(".kid-color").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+}
 
-  updateHud();
-  setView(localStorage.getItem("msw_view") || "auto");
-  applyXmas();
-  clearPaint();
-  initWimmelbild();
-  initDiffScene();
-  initPbn();
-  snowLoop();
+function setPaintTool(tool) {
+  paintTool = tool;
+  activeStamp = null;
+  ["Brush","Rainbow","Eraser"].forEach(t => document.getElementById("tool"+t+"Btn").classList.remove("btn-blue"));
+  const map = { brush: "Brush", rainbow: "Rainbow", eraser: "Eraser" };
+  document.getElementById("tool" + map[tool] + "Btn").classList.add("btn-blue");
+}
+
+function selectStamp(st) {
+  activeStamp = st;
+}
+
+function pushPaintHistory() {
+  const c = document.getElementById("freePaintCanvas");
+  if (paintHistory.length > 15) paintHistory.shift();
+  paintHistory.push(c.toDataURL());
+}
+
+function undoPaint() {
+  if (!paintHistory.length) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.getElementById("freePaintCanvas");
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0);
+  };
+  img.src = paintHistory.pop();
+}
+
+function clearFreePaint(skipHistory) {
+  const c = document.getElementById("freePaintCanvas");
+  if (!skipHistory) pushPaintHistory();
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, c.width, c.height);
+}
+
+function saveFreePaint() {
+  const c = document.getElementById("freePaintCanvas");
+  const a = document.createElement("a");
+  a.download = "shukis_kunstwerk.png";
+  a.href = c.toDataURL("image/png");
+  a.click();
+  awardPoints(10, 5);
+}
+
+const fpCanvas = document.getElementById("freePaintCanvas");
+const fpCtx = fpCanvas.getContext("2d");
+
+function getFpPos(e) {
+  const r = fpCanvas.getBoundingClientRect();
+  return {
+    x: ((e.clientX - r.left) / r.width) * fpCanvas.width,
+    y: ((e.clientY - r.top) / r.height) * fpCanvas.height
+  };
+}
+
+fpCanvas.addEventListener("pointerdown", (e) => {
+  pushPaintHistory();
+  const pos = getFpPos(e);
+  if (activeStamp) {
+    fpCtx.font = "44px serif";
+    fpCtx.textAlign = "center";
+    fpCtx.textBaseline = "middle";
+    fpCtx.fillText(activeStamp, pos.x, pos.y);
+    return;
+  }
+  drawing = true;
+  fpCtx.beginPath();
+  fpCtx.moveTo(pos.x, pos.y);
+});
+
+fpCanvas.addEventListener("pointermove", (e) => {
+  if (!drawing || activeStamp) return;
+  const pos = getFpPos(e);
+  const size = Number(document.getElementById("brushSizeSel").value || 10);
+  fpCtx.lineWidth = size;
+  fpCtx.lineCap = "round";
+  fpCtx.lineJoin = "round";
+  if (paintTool === "eraser") fpCtx.strokeStyle = "#ffffff";
+  else if (paintTool === "rainbow") { hueAngle = (hueAngle + 6) % 360; fpCtx.strokeStyle = `hsl(${hueAngle}, 90%, 50%)`; }
+  else fpCtx.strokeStyle = paintColor;
+  fpCtx.lineTo(pos.x, pos.y);
+  fpCtx.stroke();
+});
+window.addEventListener("pointerup", () => { drawing = false; });
+
+/* ================= WEIHNACHTS- & ANSICHT-SYNC ================= */
+let subXmas = localStorage.getItem("msw_xmas") !== "off";
+function setViewMode(m) {
+  localStorage.setItem("msw_view", m);
+  document.body.classList.remove("view-pc", "view-mobile");
+  if (m === "pc") document.body.classList.add("view-pc");
+  if (m === "mobile") document.body.classList.add("view-mobile");
+}
+function toggleSubXmas() {
+  subXmas = !subXmas;
+  localStorage.setItem("msw_xmas", subXmas ? "on" : "off");
+  applySubXmas();
+}
+function applySubXmas() {
+  document.body.classList.toggle("xmas-mode", subXmas);
+  document.getElementById("xmasSubBtn").textContent = subXmas ? "🎄 AN" : "❄️ AUS";
+}
+setViewMode(localStorage.getItem("msw_view") || "auto");
+applySubXmas();
+
+const sc = document.getElementById("snowLayer"), sctx = sc.getContext("2d");
+let sf = Array.from({length: 55}, () => ({ x: Math.random()*innerWidth, y: Math.random()*innerHeight, r: 1.5+Math.random()*2.5, s: 0.7+Math.random()*1.2 }));
+function snowLoop() {
+  sc.width = innerWidth; sc.height = innerHeight;
+  if (subXmas) {
+    sctx.fillStyle = "rgba(255,255,255,0.82)"; sctx.beginPath();
+    sf.forEach(f => { f.y += f.s; if (f.y > sc.height) f.y = -5; sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI*2); });
+    sctx.fill();
+  }
+  requestAnimationFrame(snowLoop);
+}
+
+updateHud();
+initHog();
+initDiffScene();
+buildPbnFromPreset();
+initFreePaint();
+snowLoop();
 </script>
 </body>
 </html>

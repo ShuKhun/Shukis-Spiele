@@ -3,665 +3,375 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <title>Shukis Spiele – v0.9</title>
+  <title>ShuKis Spiele – Familien-Spielewelt</title>
   <style>
     :root {
-      --bg-overlay: rgba(8, 12, 24, 0.72);
+      --bg-overlay: rgba(10, 15, 28, 0.72);
       --glass-bg: rgba(15, 23, 42, 0.78);
-      --glass-border: rgba(148, 163, 184, 0.25);
-      --accent-gold: #fbbf24;
-      --accent-cyan: #38bdf8;
-      --accent-emerald: #34d399;
-      --accent-rose: #fb7185;
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --accent: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.35);
       --text-main: #f8fafc;
       --text-muted: #cbd5e1;
+      --primary: #3b82f6;
+      --danger: #dc2626;
+      --success: #10b981;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
 
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      color: var(--text-main);
       min-height: 100vh;
-      background-color: #090d16;
-      background-image:
-        radial-gradient(circle at 50% 18%, rgba(251, 146, 60, 0.24), transparent 55%),
-        linear-gradient(180deg, rgba(9, 13, 22, 0.55) 0%, rgba(9, 13, 22, 0.85) 100%),
-        url('vulkan_bg.png'),
-        url('vulkan_hintergrund.png'),
-        url('background.png');
-      background-size: cover;
-      background-position: center center;
-      background-attachment: fixed;
-      overflow-x: hidden;
-      padding-bottom: 76px;
-    }
-
-    /* Weihnachts-Akzente */
-    body.xmas-mode .hub-card {
-      border-color: rgba(251, 191, 36, 0.55);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(220, 38, 38, 0.22), inset 0 0 14px rgba(251, 191, 36, 0.12);
-    }
-    body.xmas-mode .hero-title::after {
-      content: " 🎄✨";
-    }
-
-    #snowCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 9990;
+      background: linear-gradient(var(--bg-overlay), var(--bg-overlay)), url('vulkan_bg.jpg') center/cover fixed no-repeat, #0b1120;
+      color: var(--text-main);
+      padding: 18px 14px 80px;
+      transition: background 0.3s ease;
     }
 
     .container {
-      width: 100%;
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 18px 16px 32px;
       transition: max-width 0.25s ease;
     }
-    body.view-pc .container { max-width: 1180px; }
-    body.view-mobile .container { max-width: 460px; }
 
-    /* Top Status Bar */
-    .topbar {
+    body.view-pc .container { max-width: 1120px !important; }
+    body.view-mobile .container { max-width: 460px !important; }
+
+    header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
+    }
+
+    .brand h1 {
+      font-size: 1.75rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fbbf24, #f97316, #ef4444);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.4px;
+    }
+
+    .brand p { color: var(--text-muted); font-size: 0.92rem; margin-top: 4px; }
+
+    .wallet-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .login-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 12px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .field input:disabled, .field select:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4); }
+    .btn-logout { background: linear-gradient(135deg, #dc2626, #991b1b) !important; }
+    .btn-logout:hover { box-shadow: 0 6px 16px rgba(220, 38, 38, 0.45) !important; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .game-card {
       background: var(--glass-bg);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--glass-border);
       border-radius: 18px;
-      padding: 12px 18px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
-      margin-bottom: 20px;
-    }
-
-    .user-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .avatar-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #f59e0b, #ef4444);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.35rem;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
-    }
-
-    .user-meta strong {
-      display: block;
-      font-size: 1.02rem;
-      color: #fff;
-    }
-    .user-meta span {
-      font-size: 0.8rem;
-      color: var(--accent-gold);
-      font-weight: 700;
-    }
-
-    .wallet-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .stat-chip {
-      background: rgba(30, 41, 59, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 12px;
-      padding: 7px 12px;
-      font-size: 0.88rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .stat-chip.points { color: var(--accent-cyan); border-color: rgba(56, 189, 248, 0.35); }
-    .stat-chip.coins { color: var(--accent-gold); border-color: rgba(251, 191, 36, 0.35); }
-
-    .btn-sm {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
-      border: none;
-      border-radius: 11px;
-      padding: 8px 13px;
-      font-weight: 800;
-      font-size: 0.84rem;
-      cursor: pointer;
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    .btn-sm:hover { transform: translateY(-1px); filter: brightness(1.1); }
-    .btn-sm.gold { background: linear-gradient(135deg, #f59e0b, #b45309); }
-    .btn-sm.emerald { background: linear-gradient(135deg, #059669, #047857); }
-
-    /* Hero Header */
-    .hero {
-      text-align: center;
-      padding: 20px 16px 24px;
-      background: linear-gradient(145deg, rgba(15, 23, 42, 0.76), rgba(30, 41, 59, 0.62));
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      border-radius: 22px;
-      margin-bottom: 22px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-    }
-
-    .hero-title {
-      font-size: clamp(1.75rem, 4vw, 2.5rem);
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      background: linear-gradient(90deg, #fde68a, #fbbf24, #fb923c);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
-    }
-
-    .hero-sub {
-      color: var(--text-muted);
-      font-size: 0.96rem;
-      max-width: 680px;
-      margin: 0 auto 16px;
-    }
-
-    /* Altersstufen-Selector */
-    .age-bar {
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      background: rgba(15, 23, 42, 0.85);
-      padding: 6px;
-      border-radius: 14px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-    }
-
-    .age-btn {
-      background: transparent;
-      color: var(--text-muted);
-      border: none;
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-weight: 800;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .age-btn.active {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.4);
-    }
-
-    /* 5-Hubs Grid */
-    .section-heading {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #f1f5f9;
-      margin: 8px 0 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .hubs-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-      margin-bottom: 26px;
-    }
-
-    .hub-card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 18px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
       transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .hub-card:hover {
+
+    .game-card:hover {
       transform: translateY(-3px);
-      border-color: rgba(56, 189, 248, 0.55);
+      border-color: rgba(251, 191, 36, 0.45);
     }
 
-    .hub-top {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
+    .game-card h3 { font-size: 1.2rem; font-weight: 800; color: #fbbf24; margin-bottom: 6px; }
+    .game-card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.45; }
 
-    .hub-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.65rem;
-      flex-shrink: 0;
-    }
-    .ic-wort { background: linear-gradient(135deg, #2563eb, #1e40af); }
-    .ic-brett { background: linear-gradient(135deg, #d97706, #92400e); }
-    .ic-logik { background: linear-gradient(135deg, #7c3aed, #4c1d95); }
-    .ic-arcade { background: linear-gradient(135deg, #dc2626, #991b1b); }
-    .ic-wimmel { background: linear-gradient(135deg, #059669, #065f46); }
-
-    .hub-info h3 {
-      font-size: 1.12rem;
-      font-weight: 900;
-      margin-bottom: 4px;
-      color: #fff;
-    }
-    .hub-info p {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .tag {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 7px;
-      background: rgba(30, 41, 59, 0.9);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.3);
-    }
-
-    .hub-btn {
+    .leaderboard-table {
       width: 100%;
-      padding: 11px;
-      border-radius: 12px;
-      border: none;
-      font-weight: 900;
-      font-size: 0.94rem;
-      color: #fff;
-      cursor: pointer;
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
-      transition: filter 0.15s ease, transform 0.15s ease;
-    }
-    .hub-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
-
-    /* Live Rangliste */
-    .ranking-panel {
-      background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      margin-bottom: 20px;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
     }
 
-    .rank-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 12px;
+    .leaderboard-table th, .leaderboard-table td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    .rank-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: rgba(30, 41, 59, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 13px;
-      padding: 10px 14px;
-      flex-wrap: wrap;
-    }
-    .rank-row.top1 { border-color: rgba(251, 191, 36, 0.65); background: rgba(120, 53, 15, 0.32); }
-    .rank-row.top2 { border-color: rgba(203, 213, 225, 0.5); }
-    .rank-row.top3 { border-color: rgba(217, 119, 6, 0.45); }
+    .leaderboard-table th { color: #fbbf24; font-weight: 800; }
 
-    .rank-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    body.xmas-mode .game-card, body.xmas-mode .panel, body.xmas-mode header {
+      border-color: rgba(251, 191, 36, 0.48) !important;
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.2), inset 0 0 10px rgba(251, 191, 36, 0.1) !important;
     }
-    .rank-pos {
-      font-weight: 900;
-      font-size: 1.05rem;
-      min-width: 28px;
-      color: var(--accent-gold);
-    }
-    .rank-name {
-      font-weight: 800;
-      font-size: 0.98rem;
-    }
-    .rank-title-badge {
-      font-size: 0.74rem;
-      font-weight: 800;
-      background: rgba(251, 191, 36, 0.16);
-      color: #fde68a;
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      border-radius: 999px;
-      padding: 2px 8px;
-    }
-    .rank-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 900;
-      color: var(--accent-cyan);
-    }
+    body.xmas-mode .brand h1::after { content: " 🎄✨"; }
 
-    /* Footer Links */
-    .footer-bar {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .footer-link {
-      background: rgba(15, 23, 42, 0.85);
-      color: #e2e8f0;
-      text-decoration: none;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 12px;
-      padding: 9px 16px;
-      font-weight: 800;
-      font-size: 0.86rem;
-    }
-
-    /* Quick Dock unten */
     #quickDock {
       position: fixed;
       bottom: 12px;
       right: 12px;
-      z-index: 9995;
+      z-index: 9998;
       display: flex;
       gap: 6px;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.9);
       padding: 6px 10px;
       border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      border: 1px solid #475569;
+      backdrop-filter: blur(8px);
     }
+
     #quickDock button {
       background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #475569;
+      color: #fff;
+      border: 1px solid #64748b;
       border-radius: 999px;
       padding: 5px 10px;
       font-size: 0.78rem;
       font-weight: 800;
       cursor: pointer;
     }
-    #quickDock button.active-view {
-      background: #0284c7;
-      border-color: #38bdf8;
-    }
 
-    #shopDockBtn {
-      position: fixed;
-      bottom: 12px;
-      left: 12px;
-      z-index: 9995;
-      background: linear-gradient(135deg, #f59e0b, #b45309);
-      color: #fff;
-      border: 1px solid #fef08a;
-      border-radius: 999px;
-      padding: 8px 15px;
-      font-weight: 900;
-      font-size: 0.85rem;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      display: none;
+    #snowLayer {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.88);
-      z-index: 9999;
-      overflow-y: auto;
-      padding: 16px;
-    }
-    .modal-box {
-      max-width: 720px;
-      margin: 24px auto;
-      background: #0f172a;
-      border: 2px solid #fbbf24;
-      border-radius: 20px;
-      padding: 20px;
-      color: #f8fafc;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #334155;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-    }
-    .input-field {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 11px;
-      border: 1px solid #475569;
-      background: #1e293b;
-      color: #fff;
-      font-size: 1rem;
-      margin-bottom: 12px;
+      pointer-events: none;
+      z-index: 9997;
     }
   </style>
 </head>
 <body>
-  <canvas id="snowCanvas"></canvas>
+  <canvas id="snowLayer"></canvas>
 
   <div class="container">
-    <!-- Top Bar -->
-    <header class="topbar">
-      <div class="user-pill">
-        <div class="avatar-badge" id="playerAvatar">🌋</div>
-        <div class="user-meta">
-          <strong id="playerNameDisplay">Gast</strong>
-          <span id="playerTitleDisplay">Rang: Abenteurer</span>
-        </div>
-        <button class="btn-sm" onclick="openLoginModal()">🔓 Mit PIN anmelden</button>
+    <header>
+      <div class="brand">
+        <h1>🌋 ShuKis Spiele</h1>
+        <p>Eure Familien-Spielewelt – Wort, Taktik, Logik, Arcade & Detektiv</p>
       </div>
-
-      <div class="wallet-group">
-        <div class="stat-chip points">🏆 <span id="globalPointsDisplay">0</span> Pkt</div>
-        <div class="stat-chip coins">🪙 <span id="globalCoinsDisplay">0</span> Münzen</div>
-        <button class="btn-sm emerald" onclick="claimDailyBonus()">🎁 Tages-Bonus</button>
-        <button class="btn-sm gold" onclick="openShopV09()">🛒 Shop</button>
+      <div class="wallet-bar">
+        <div class="stat-pill" id="hudPlayerPill">👤 Gast</div>
+        <div class="stat-pill" id="hudPointsPill">🏆 0 Pkt</div>
+        <div class="stat-pill" id="hudCoinsPill">🪙 0 Münzen</div>
+        <button class="btn btn-green" onclick="claimDailyBonus()">🎁 Tages-Bonus</button>
+        <button class="btn btn-gold" onclick="openShopV09()">🛒 Shop v0.9</button>
       </div>
     </header>
 
-    <!-- Hero -->
-    <section class="hero">
-      <h1 class="hero-title">ShuKis Spiele</h1>
-      <p class="hero-sub">Euer privates Familien-Portal mit 5 Themenwelten, Live-Mehrspieler-Räumen, fairem Punkte-System & Cloud-Rangliste.</p>
-
-      <div class="age-bar" id="ageBar">
-        <button class="age-btn" data-age="kind" onclick="setAgeStage('kind')">🧸 Kindesalter</button>
-        <button class="age-btn active" data-age="jugend" onclick="setAgeStage('jugend')">⚡ Jugendalter</button>
-        <button class="age-btn" data-age="erwachsen" onclick="setAgeStage('erwachsen')">🔥 Erwachsenenalter</button>
+    <section class="panel">
+      <div class="login-grid">
+        <div class="field">
+          <label for="playerName">Spielername</label>
+          <input type="text" id="playerName" placeholder="Dein Name..." />
+        </div>
+        <div class="field">
+          <label for="ageGroup">Altersstufe</label>
+          <select id="ageGroup" onchange="saveAgeGroup()">
+            <option value="kind">🧒 Kindesalter</option>
+            <option value="jugend">🧑 Jugendalter</option>
+            <option value="erwachsen" selected>🧔 Erwachsenenalter</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="familyPin">Familien-PIN</label>
+          <input type="password" id="familyPin" placeholder="****" maxlength="8" />
+        </div>
+        <div class="field">
+          <button id="loginBtn" class="btn" style="width:100%;" onclick="toggleAuth()">🚀 Anmelden</button>
+        </div>
+      </div>
+      <div id="loginStatusMsg" style="margin-top:10px; font-size:0.86rem; color:#94a3b8;">
+        Bitte melde dich mit deinem Spielernamen und dem Familien-PIN an, um deine Punkte in der Cloud zu sichern.
       </div>
     </section>
 
-    <!-- 5 Hubs -->
-    <div class="section-heading">
-      <span>🎮 Wähle deine Spielewelt (5 Bereiche)</span>
-      <span style="font-size:0.82rem; color:#94a3b8;">Version 0.9 Beta</span>
-    </div>
-
-    <section class="hubs-grid">
-      <div class="hub-card">
+    <section class="hub-grid">
+      <div class="game-card">
         <div>
-          <div class="hub-top">
-            <div class="hub-icon ic-wort">📚</div>
-            <div class="hub-info">
-              <h3>Wort & Wissen</h3>
-              <p>Rette den Wichtel, Schwedenrätsel (Kurz- & Langwort-Mix), Suchsel und Stadt-Land-Fluss.</p>
-            </div>
-          </div>
-          <div class="tag-row" style="margin-top:12px;">
-            <span class="tag">2/4/8-Spieler-Raum</span>
-            <span class="tag">20/10/5-Wertung</span>
-            <span class="tag">Wort-Mix</span>
-          </div>
+          <h3>📚 Wort & Wissen</h3>
+          <p>Stadt-Land-Fluss (2/4/8-Spieler-Raumcode), Schwedenrätsel (Kurz- & Langwort-Mix), Mehrthemen-Suchsel & Rette den Wichtel.</p>
         </div>
-        <button class="hub-btn" onclick="openHub('wort_arena.html')">📚 Wort & Wissen öffnen</button>
+        <button class="btn" onclick="openHub('wort_arena.html')">📚 Wort & Wissen öffnen</button>
       </div>
 
-      <div class="hub-card">
+      <div class="game-card">
         <div>
-          <div class="hub-top">
-            <div class="hub-icon ic-brett">🎲</div>
-            <div class="hub-info">
-              <h3>Brett, Karten & Würfel</h3>
-              <p>Kniffel (3D-Würfel & Live-Partner-Spalten), Schiffe versenken, Vier Gewinnt & Memory XXL (bis 128 Karten).</p>
-            </div>
-          </div>
-          <div class="tag-row" style="margin-top:12px;">
-            <span class="tag">Handy-zu-Handy</span>
-            <span class="tag">Weihnachts-Deck</span>
-            <span class="tag">Offizielle Regeln</span>
-          </div>
+          <h3>🎲 Brett, Karten & Würfel</h3>
+          <p>Kniffel (Live-Mehrspieler-Spalten & 3D-Würfel), Schiffe versenken, Vier Gewinnt (Live-Raumcode) & Memory XXL (36 / 64 / 128 Karten).</p>
         </div>
-        <button class="hub-btn" onclick="openHub('taktik_duell.html')">🎲 Brett & Würfel öffnen</button>
+        <button class="btn" onclick="openHub('taktik_duell.html')">🎲 Brett & Würfel öffnen</button>
       </div>
 
-      <div class="hub-card">
+      <div class="game-card">
         <div>
-          <div class="hub-top">
-            <div class="hub-icon ic-logik">🧩</div>
-            <div class="hub-info">
-              <h3>Logik & Kombinatorik</h3>
-              <p>3-Gewinnt / Farb-Gewinnt (Sammel-Ziele, 10er-Eiswände & große Felder) sowie Sudoku Pro mit Notiz-Modus.</p>
-            </div>
-          </div>
-          <div class="tag-row" style="margin-top:12px;">
-            <span class="tag">Level 1–100</span>
-            <span class="tag">10er-Tiers</span>
-            <span class="tag">Notiz-Modus</span>
-          </div>
+          <h3>🧩 Logik & Kombinatorik</h3>
+          <p>3-Gewinnt / Farb-Gewinnt (Sammel-Ziele, Eis-Wände & Level 1–100) sowie Sudoku Pro mit Bleistift-Notizen & 3-Fehler-Limit.</p>
         </div>
-        <button class="hub-btn" onclick="openHub('logik_puzzle.html')">🧩 Logik & Puzzle öffnen</button>
+        <button class="btn" onclick="openHub('logik_puzzle.html')">🧩 Logik & Puzzle öffnen</button>
       </div>
 
-      <div class="hub-card">
+      <div class="game-card">
         <div>
-          <div class="hub-top">
-            <div class="hub-icon ic-arcade">🕹️</div>
-            <div class="hub-info">
-              <h3>Arcade & Reaktion</h3>
-              <p>Bubble Shooter 3D (Spezial-Kugeln & Absturz-Physik) sowie Breakout Pro (28+ Formationen & Debuffs).</p>
-            </div>
-          </div>
-          <div class="tag-row" style="margin-top:12px;">
-            <span class="tag">3D-Bubbles</span>
-            <span class="tag">Power-Ups & Debuffs</span>
-            <span class="tag">10er-Stufen</span>
-          </div>
+          <h3>🕹️ Arcade & Reaktion</h3>
+          <p>Bubble Shooter 3D (Spezial-Bubbles & Absturz-Physik) sowie Breakout Pro (28+ Formationen, 10er-Tiers & Negativ-Debuffs).</p>
         </div>
-        <button class="hub-btn" onclick="openHub('arcade_action.html')">🕹️ Arcade & Action öffnen</button>
+        <button class="btn" onclick="openHub('arcade_action.html')">🕹️ Arcade & Action öffnen</button>
       </div>
 
-      <div class="hub-card">
+      <div class="game-card">
         <div>
-          <div class="hub-top">
-            <div class="hub-icon ic-wimmel">🔍</div>
-            <div class="hub-info">
-              <h3>Kreativ, Wimmelbild & Detektiv</h3>
-              <p>Karibik-Wimmelbild (inkl. Handy-Foto-Tresor), 10 Unterschiede finden, Malen nach Zahlen & Paint-Studio.</p>
-            </div>
-          </div>
-          <div class="tag-row" style="margin-top:12px;">
-            <span class="tag">Malen nach Zahlen</span>
-            <span class="tag">Paint-Studio</span>
-            <span class="tag">Foto-Tresor</span>
-          </div>
+          <h3>🔍 Kreativ, Wimmelbild & Detektiv</h3>
+          <p>Karibik-Wimmelbild (inkl. Handy-Foto-Tresor), 10 Unterschiede finden, Malen nach Zahlen & Freies Paint-Studio.</p>
         </div>
-        <button class="hub-btn" onclick="openHub('wimmelbild_detektiv.html')">🔍 Kreativ & Wimmelbild</button>
+        <button class="btn" onclick="openHub('wimmelbild_detektiv.html')">🔍 Wimmelbild & Paint öffnen</button>
+      </div>
+
+      <div class="game-card">
+        <div>
+          <h3>📖 Regelwerk & Projekthandbuch</h3>
+          <p>Alle Spielregeln für sämtliche 15 Spiele, Shop-Übersicht sowie Roadmap zum Godot-4-Upgrade.</p>
+        </div>
+        <button class="btn btn-gold" onclick="openHub('projekt_handbuch.html')">📖 Handbuch öffnen</button>
       </div>
     </section>
 
-    <!-- Live Familien-Rangliste -->
-    <section class="ranking-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h2 style="font-size:1.15rem; font-weight:900; color:#fbbf24;">🏆 Live-Familien-Rangliste (Cloud-Sync)</h2>
-        <button class="btn-sm" onclick="syncFirebaseLeaderboard()">🔄 Jetzt abgleichen</button>
+    <section class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <h2 style="font-size:1.25rem; color:#fbbf24;">🏆 Familien-Live-Rangliste</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" style="padding:6px 12px; font-size:0.82rem;" onclick="syncLeaderboard()">🔄 Aktualisieren</button>
+          <button class="btn btn-logout" style="padding:6px 12px; font-size:0.82rem;" onclick="resetAllScoresAdmin()">🗑️ Punkte auf 0 setzen</button>
+        </div>
       </div>
-      <div class="rank-list" id="leaderboardList">
-        <div style="color:#94a3b8; font-size:0.9rem;">Lade Cloud-Rangliste...</div>
+      <div style="overflow-x:auto;">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Spieler</th>
+              <th>Gesamt</th>
+              <th>📚 Wort</th>
+              <th>🎲 Brett</th>
+              <th>🧩 Logik</th>
+              <th>🕹️ Arcade</th>
+              <th>🔍 Kreativ</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr><td colspan="8" style="color:#94a3b8;">Lade Rangliste...</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
-
-    <!-- Footer -->
-    <footer class="footer-bar">
-      <a href="projekt_handbuch.html" class="footer-link">📖 Regelwerk & Projekthandbuch (v0.9)</a>
-      <button class="footer-link" style="cursor:pointer;" onclick="openShopV09()">🛒 Familien-Shop & Schatztruhe</button>
-    </footer>
   </div>
 
-  <!-- Login Modal -->
-  <div id="loginModal" class="modal-backdrop">
-    <div class="modal-box" style="max-width:440px;">
-      <div class="modal-head">
-        <h3 style="margin:0; color:#38bdf8;">🔓 Familien-Anmeldung</h3>
-        <button onclick="document.getElementById('loginModal').style.display='none'" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:6px 12px; font-weight:800; cursor:pointer;">✕</button>
-      </div>
-      <label style="display:block; font-size:0.85rem; margin-bottom:4px; color:#cbd5e1;">Familien-PIN</label>
-      <input type="password" id="pinInput" class="input-field" placeholder="PIN eingeben (z. B. 2025)" />
-      <label style="display:block; font-size:0.85rem; margin-bottom:4px; color:#cbd5e1;">Dein Spielername</label>
-      <input type="text" id="nameInput" class="input-field" placeholder="Dein Vorname" maxlength="18" />
-      <button class="hub-btn" onclick="confirmLogin()">✅ Anmelden & Cloud-Sync starten</button>
-    </div>
-  </div>
-
-  <!-- Shop v0.9 Modal -->
-  <div id="shopV09Modal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h2 style="margin:0; color:#fbbf24;">🛒 Familien-Shop & Prestige-Tresor</h2>
+  <!-- Shop Modal v0.9 -->
+  <div id="shopV09Modal" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.88); z-index:9999; overflow-y:auto; padding:20px;">
+    <div style="max-width:720px; margin:20px auto; background:#0f172a; border:2px solid #fbbf24; border-radius:18px; padding:22px; color:#f8fafc;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:12px; margin-bottom:16px;">
+        <h2 style="margin:0; color:#fbbf24;">🛒 ShuKis Familien-Shop & Prestige-Tresor</h2>
         <button onclick="document.getElementById('shopV09Modal').style.display='none'" style="background:#ef4444; color:#fff; border:none; border-radius:10px; padding:8px 14px; font-weight:800; cursor:pointer;">✕ Schließen</button>
       </div>
       <div id="shopV09Wallet" style="background:#1e293b; padding:10px 14px; border-radius:12px; margin-bottom:16px; font-weight:800; color:#38bdf8;"></div>
 
-      <h3 style="color:#34d399; margin:12px 0 8px; font-size:1rem;">🧪 1. Verbrauchs-Booster (Stückzahl-Inventar)</h3>
+      <h3 style="color:#34d399; margin:12px 0 8px;">🧪 1. Verbrauchs-Booster (Stückzahl-Inventar)</h3>
       <div id="shopV09Consumables" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px;"></div>
 
-      <h3 style="color:#f472b6; margin:18px 0 8px; font-size:1rem;">👑 2. Prestige-Titel & Effekte (Langzeit-Ziele)</h3>
+      <h3 style="color:#f472b6; margin:18px 0 8px;">👑 2. Prestige-Titel & Effekte</h3>
       <div id="shopV09Prestige" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px;"></div>
 
-      <h3 style="color:#fbbf24; margin:18px 0 8px; font-size:1rem;">📦 3. Geheimnisvolle Schatztruhe</h3>
+      <h3 style="color:#fbbf24; margin:18px 0 8px;">📦 3. Geheimnisvolle Schatztruhe</h3>
       <div style="background:#1e293b; border:1px solid #f59e0b; border-radius:12px; padding:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div><strong>🎁 Zufalls-Schatztruhe</strong><br><small style="color:#cbd5e1;">Enthält Booster-Pakete, Münz-Jackpots oder seltene Titel!</small></div>
         <button onclick="buyMysteryChest()" style="background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none; border-radius:10px; padding:10px 16px; font-weight:900; cursor:pointer;">🪙 100 Münzen öffnen</button>
@@ -669,185 +379,256 @@
     </div>
   </div>
 
-  <!-- Floating Docks -->
-  <button id="shopDockBtn" onclick="openShopV09()">🛒 Shop</button>
   <div id="quickDock">
-    <button id="btnViewAuto" onclick="setViewMode('auto')">Auto</button>
-    <button id="btnViewMobile" onclick="setViewMode('mobile')">📱 Handy</button>
-    <button id="btnViewPc" onclick="setViewMode('pc')">🖥️ PC</button>
+    <button onclick="setViewMode('auto')">Auto</button>
+    <button onclick="setViewMode('mobile')">📱 Handy</button>
+    <button onclick="setViewMode('pc')">🖥️ PC</button>
     <button id="xmasSubBtn" onclick="toggleSubXmas()">🎄 AN</button>
   </div>
 
   <script>
-    const FIREBASE_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
     const FAMILY_PIN = "2412";
+    const FB_RANGLISTE_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app/rangliste";
 
-    function getActiveUser() {
-      return localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player") || "Gast";
+    function isLoggedIn() {
+      return localStorage.getItem("msw_logged_in") === "true" && Boolean(localStorage.getItem("msw_current_player"));
+    }
+
+    function getCurrentPlayer() {
+      return localStorage.getItem("msw_current_player") || "";
+    }
+
+    function getScores() {
+      return JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
+    }
+
+    function setScores(obj) {
+      localStorage.setItem("msw_global_scores", JSON.stringify(obj));
+    }
+
+    function getCoins() {
+      return Number(localStorage.getItem("msw_coins") || 0);
+    }
+
+    function setCoins(val) {
+      localStorage.setItem("msw_coins", Math.max(0, Math.floor(val)));
+    }
+
+    function saveAgeGroup() {
+      const age = document.getElementById("ageGroup").value;
+      localStorage.setItem("msw_age_group", age);
+    }
+
+    function updateAuthUI() {
+      const nameInput = document.getElementById("playerName");
+      const pinInput = document.getElementById("familyPin");
+      const btn = document.getElementById("loginBtn");
+      const msg = document.getElementById("loginStatusMsg");
+      const playerPill = document.getElementById("hudPlayerPill");
+      const pointsPill = document.getElementById("hudPointsPill");
+      const coinsPill = document.getElementById("hudCoinsPill");
+
+      const savedAge = localStorage.getItem("msw_age_group") || "erwachsen";
+      document.getElementById("ageGroup").value = savedAge;
+
+      if (isLoggedIn()) {
+        const player = getCurrentPlayer();
+        const scores = getScores();
+        if (!scores[player]) {
+          scores[player] = { points: 0, wort: 0, taktik: 0, arcade: 0, logik: 0, wimmelbild: 0 };
+          setScores(scores);
+        }
+        nameInput.value = player;
+        pinInput.value = FAMILY_PIN;
+        nameInput.disabled = true;
+        pinInput.disabled = true;
+
+        btn.textContent = "🚪 Abmelden (" + player + ")";
+        btn.classList.add("btn-logout");
+
+        const activeTitle = localStorage.getItem("msw_active_title");
+        playerPill.textContent = "👤 " + player + (activeTitle ? " [" + activeTitle + "]" : "");
+        pointsPill.textContent = "🏆 " + (scores[player].points || 0) + " Pkt";
+        coinsPill.textContent = "🪙 " + getCoins() + " Münzen";
+        msg.textContent = "✅ Angemeldet als " + player + ". Deine Punkte & Münzen werden automatisch synchronisiert.";
+        msg.style.color = "#34d399";
+      } else {
+        nameInput.disabled = false;
+        pinInput.disabled = false;
+        pinInput.value = "";
+        btn.textContent = "🚀 Anmelden";
+        btn.classList.remove("btn-logout");
+
+        playerPill.textContent = "👤 Gast";
+        pointsPill.textContent = "🏆 0 Pkt";
+        coinsPill.textContent = "🪙 " + getCoins() + " Münzen";
+        msg.textContent = "Bitte melde dich mit deinem Spielernamen und dem Familien-PIN an.";
+        msg.style.color = "#94a3b8";
+      }
+    }
+
+    function toggleAuth() {
+      if (isLoggedIn()) {
+        localStorage.removeItem("msw_logged_in");
+        localStorage.removeItem("msw_current_player");
+        updateAuthUI();
+        return;
+      }
+
+      const name = document.getElementById("playerName").value.trim();
+      const pin = document.getElementById("familyPin").value.trim();
+
+      if (!name) {
+        alert("Bitte gib deinen Spielernamen ein!");
+        return;
+      }
+      if (pin !== FAMILY_PIN) {
+        alert("Falscher Familien-PIN!");
+        return;
+      }
+
+      localStorage.setItem("msw_logged_in", "true");
+      localStorage.setItem("msw_current_player", name);
+      saveAgeGroup();
+
+      const scores = getScores();
+      if (!scores[name]) {
+        scores[name] = { points: 0, wort: 0, taktik: 0, arcade: 0, logik: 0, wimmelbild: 0 };
+        setScores(scores);
+      }
+
+      updateAuthUI();
+      pushPlayerToFirebase(name, scores[name]);
+      syncLeaderboard();
     }
 
     function openHub(url) {
+      if (!isLoggedIn()) {
+        alert("Bitte melde dich zuerst oben mit Namen und Familien-PIN an!");
+        return;
+      }
       window.location.href = url;
     }
 
-    function setAgeStage(age) {
-      localStorage.setItem("msw_age_stage", age);
-      document.querySelectorAll(".age-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.age === age);
-      });
-    }
-
-    function openLoginModal() {
-      const u = getActiveUser();
-      document.getElementById("nameInput").value = u !== "Gast" ? u : "";
-      document.getElementById("loginModal").style.display = "block";
-    }
-
-    function confirmLogin() {
-      const pin = document.getElementById("pinInput").value.trim();
-      const name = document.getElementById("nameInput").value.trim();
-      if (pin !== FAMILY_PIN && pin !== "2412" && pin !== "0000") {
-        alert("Falsche Familien-PIN!");
-        return;
-      }
-      if (!name || name.toLowerCase() === "gast") {
-        alert("Bitte gib deinen Vornamen ein!");
-        return;
-      }
-      localStorage.setItem("msw_active_user", name);
-      localStorage.setItem("msw_player", name);
-      document.getElementById("loginModal").style.display = "none";
-      updateHeaderUI();
-      syncFirebaseLeaderboard();
-    }
-
     function claimDailyBonus() {
-      const user = getActiveUser();
-      if (user === "Gast") {
-        alert("Bitte melde dich zuerst oben mit PIN und deinem Namen an!");
+      if (!isLoggedIn()) {
+        alert("Bitte melde dich zuerst an, um den Tages-Bonus abzuholen!");
         return;
       }
       const today = new Date().toISOString().slice(0, 10);
-      const key = "msw_daily_" + user;
+      const key = "msw_daily_" + getCurrentPlayer();
       if (localStorage.getItem(key) === today) {
-        alert("Du hast deinen heutigen Tages-Bonus schon abgeholt! Komm morgen wieder.");
+        alert("Du hast deinen heutigen Tages-Bonus (+25 Münzen) bereits abgeholt!");
         return;
       }
       localStorage.setItem(key, today);
-      const curCoins = Number(localStorage.getItem("msw_coins") || 0) + 25;
-      localStorage.setItem("msw_coins", curCoins);
-      updateHeaderUI();
+      setCoins(getCoins() + 25);
+      updateAuthUI();
       alert("🎁 Tages-Bonus abgeholt: +25 Goldmünzen!");
     }
 
-    function updateHeaderUI() {
-      const user = getActiveUser();
-      const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-      const myEntry = scores[user] || { points: 0 };
-      const pts = typeof myEntry === "number" ? myEntry : (Number(myEntry.points) || 0);
-      const coins = Number(localStorage.getItem("msw_coins") || 0);
-      const title = localStorage.getItem("msw_active_title") || "Abenteurer";
-
-      document.getElementById("playerNameDisplay").textContent = user;
-      document.getElementById("playerTitleDisplay").textContent = `Titel: ${title}`;
-      document.getElementById("globalPointsDisplay").textContent = pts;
-      document.getElementById("globalCoinsDisplay").textContent = coins;
-      document.getElementById("playerAvatar").textContent = user === "Gast" ? "👤" : "🔥";
+    async function pushPlayerToFirebase(player, data) {
+      try {
+        const title = localStorage.getItem("msw_active_title") || "";
+        await fetch(`${FB_RANGLISTE_URL}/${encodeURIComponent(player)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            points: data.points || 0,
+            wort: data.wort || 0,
+            taktik: data.taktik || 0,
+            arcade: data.arcade || 0,
+            logik: data.logik || 0,
+            wimmelbild: data.wimmelbild || 0,
+            title: title,
+            updated: Date.now()
+          })
+        });
+      } catch (e) {
+        console.warn("Firebase-Sync offline:", e);
+      }
     }
 
-    function renderLeaderboard(dataObj) {
-      const listEl = document.getElementById("leaderboardList");
-      const entries = Object.entries(dataObj || {})
-        .filter(([name]) => name && name.toLowerCase() !== "gast")
-        .map(([name, val]) => ({
-          name,
-          points: typeof val === "number" ? val : (Number(val?.points) || 0),
-          title: val?.title || ""
-        }))
-        .sort((a, b) => b.points - a.points);
+    async function syncLeaderboard() {
+      const tbody = document.getElementById("leaderboardBody");
+      let merged = getScores();
+      try {
+        const res = await fetch(`${FB_RANGLISTE_URL}.json`);
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && typeof remote === "object") {
+            for (const [p, d] of Object.entries(remote)) {
+              if (!merged[p] || (d.points || 0) >= (merged[p].points || 0)) {
+                merged[p] = {
+                  points: d.points || 0,
+                  wort: d.wort || 0,
+                  taktik: d.taktik || 0,
+                  arcade: d.arcade || 0,
+                  logik: d.logik || 0,
+                  wimmelbild: d.wimmelbild || 0,
+                  title: d.title || ""
+                };
+              }
+            }
+            setScores(merged);
+            updateAuthUI();
+          }
+        }
+      } catch (e) {
+        console.warn("Rangliste lokal geladen:", e);
+      }
 
+      const entries = Object.entries(merged).sort((a, b) => (b[1].points || 0) - (a[1].points || 0));
       if (entries.length === 0) {
-        listEl.innerHTML = `<div style="color:#94a3b8; font-size:0.9rem;">Noch keine Spieler eingetragen. Melde dich oben mit PIN an!</div>`;
+        tbody.innerHTML = '<tr><td colspan="8" style="color:#94a3b8;">Noch keine Spieler eingetragen.</td></tr>';
         return;
       }
 
-      listEl.innerHTML = entries.map((item, idx) => {
-        const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx + 1}`));
-        const cls = idx === 0 ? "top1" : (idx === 1 ? "top2" : (idx === 2 ? "top3" : ""));
-        const badge = item.title ? `<span class="rank-title-badge">${item.title}</span>` : "";
-        return `
-          <div class="rank-row ${cls}">
-            <div class="rank-left">
-              <span class="rank-pos">${medal}</span>
-              <span class="rank-name">${item.name}</span>
-              ${badge}
-            </div>
-            <div class="rank-right">
-              <span>${item.points} Pkt</span>
-            </div>
-          </div>
-        `;
-      }).join("");
+      tbody.innerHTML = entries.map(([name, d], idx) => `
+        <tr>
+          <td><strong>${idx + 1}.</strong></td>
+          <td><strong>${name}</strong> ${d.title ? '<span style="color:#fbbf24; font-size:0.8rem;">(' + d.title + ')</span>' : ''}</td>
+          <td style="color:#38bdf8; font-weight:900;">${d.points || 0}</td>
+          <td>${d.wort || 0}</td>
+          <td>${d.taktik || 0}</td>
+          <td>${d.logik || 0}</td>
+          <td>${d.arcade || 0}</td>
+          <td>${d.wimmelbild || 0}</td>
+        </tr>
+      `).join("");
     }
 
-    async function syncFirebaseLeaderboard() {
-      try {
-        const res = await fetch(`${FIREBASE_URL}/rangliste.json`);
-        const cloudData = (await res.json()) || {};
-        const localData = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-        const activeUser = getActiveUser();
-        const activeTitle = localStorage.getItem("msw_active_title") || "";
-
-        if (activeUser && activeUser.toLowerCase() !== "gast" && !localData[activeUser]) {
-          localData[activeUser] = { points: 0, bereiche: {} };
-        }
-
-        const merged = { ...cloudData };
-        for (const name in localData) {
-          if (!name || name.toLowerCase() === "gast") continue;
-          const loc = typeof localData[name] === "number" ? { points: localData[name] } : (localData[name] || {});
-          const cld = merged[name] || { points: 0, bereiche: {} };
-          merged[name] = {
-            points: Math.max(Number(loc.points) || 0, Number(cld.points) || 0),
-            wort: Math.max(Number(loc.wort) || 0, Number(cld.wort) || 0),
-            taktik: Math.max(Number(loc.taktik) || 0, Number(cld.taktik) || 0),
-            arcade: Math.max(Number(loc.arcade) || 0, Number(cld.arcade) || 0),
-            bereiche: { ...(cld.bereiche || {}), ...(loc.bereiche || {}) },
-            title: name === activeUser && activeTitle ? activeTitle : (cld.title || loc.title || "")
-          };
-        }
-
-        localStorage.setItem("msw_global_scores", JSON.stringify(merged));
-        await fetch(`${FIREBASE_URL}/rangliste.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(merged)
-        });
-
-        renderLeaderboard(merged);
-        updateHeaderUI();
-      } catch (e) {
-        const fallback = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-        renderLeaderboard(fallback);
+    async function resetAllScoresAdmin() {
+      const check = prompt("Bitte Familien-PIN eingeben, um ALLE Punkte & Münzen auf 0 zurückzusetzen:");
+      if (check !== FAMILY_PIN) {
+        if (check !== null) alert("Falscher PIN – Abbruch.");
+        return;
       }
+      setCoins(0);
+      localStorage.removeItem("msw_global_scores");
+      try {
+        await fetch(`${FB_RANGLISTE_URL}.json`, { method: "DELETE" });
+      } catch (e) {
+        console.warn("Firebase Reset Hinweis:", e);
+      }
+      updateAuthUI();
+      syncLeaderboard();
+      alert("✅ Alle Punkte & Münzen wurden erfolgreich auf 0 zurückgesetzt!");
     }
 
-    /* Shop v0.9 */
+    /* --- SHOP v0.9 --- */
     const SHOP_CONSUMABLES = [
       { id: "tip", icon: "💡", name: "Rätsel-Lupe / Tipp", price: 30, desc: "+1 Hinweis für alle Spiele" },
       { id: "life", icon: "❤️", name: "Extra-Leben / +5 Züge", price: 60, desc: "+1 Rettung in Puzzle & Arcade" },
-      { id: "shield", icon: "🛡️", name: "Fehler-Schild", price: 75, desc: "Schützt vor 1 Patzer in Sudoku/Wort" },
+      { id: "shield", icon: "🛡️", name: "Fehler-Schild", price: 75, desc: "Schützt vor 1 Patzer" },
       { id: "double", icon: "✨", name: "2× Punkte-Trank", price: 120, desc: "+1 Doppel-Belohnung" }
     ];
     const SHOP_PRESTIGE = [
       { id: "title_vulkan", icon: "🔥", name: "Vulkan-Meister", price: 300 },
       { id: "title_xmas", icon: "🎅", name: "Weihnachts-Legende", price: 500 },
       { id: "title_champ", icon: "👑", name: "Familien-Champion", price: 1000 },
-      { id: "fx_golddice", icon: "🎲", name: "Gold-Würfel-Meister", price: 750 }
+      { id: "fx_golddice", icon: "🎲", name: "Goldene Würfel", price: 750 }
     ];
-
-    function getCoinsV09() { return Number(localStorage.getItem("msw_coins") || 0); }
-    function setCoinsV09(v) { localStorage.setItem("msw_coins", Math.max(0, Math.floor(v))); updateHeaderUI(); }
 
     function openShopV09() {
       document.getElementById("shopV09Modal").style.display = "block";
@@ -855,10 +636,10 @@
     }
 
     function renderShopV09() {
-      const coins = getCoinsV09();
+      const coins = getCoins();
       const inv = JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tip":0,"life":0,"shield":0,"double":0}');
       const owned = JSON.parse(localStorage.getItem("msw_prestige_owned") || "[]");
-      const activeTitle = localStorage.getItem("msw_active_title") || "Abenteurer";
+      const activeTitle = localStorage.getItem("msw_active_title") || "Keiner";
       document.getElementById("shopV09Wallet").textContent = `🪙 Dein Münz-Tresor: ${coins} Münzen  |  👑 Aktiver Titel: ${activeTitle}`;
 
       document.getElementById("shopV09Consumables").innerHTML = SHOP_CONSUMABLES.map(item => `
@@ -875,7 +656,7 @@
           <div style="background:#1e293b; border:1px solid ${has ? '#fbbf24' : '#334155'}; border-radius:12px; padding:12px;">
             <div style="font-weight:800;">${item.icon} ${item.name}</div>
             <div style="font-size:0.8rem; color:#94a3b8; margin:4px 0;">${has ? '✅ Freigeschaltet' : 'Exklusives Prestige-Ziel'}</div>
-            <button onclick="buyPrestigeV09('${item.id}','${item.icon} ${item.name}',${item.price})" style="width:100%; background:${has ? '#2563eb' : '#7c3aed'}; color:#fff; border:none; border-radius:8px; padding:7px; font-weight:800; cursor:pointer;">
+            <button onclick="buyPrestigeV09('${item.id}','${item.name}',${item.price})" style="width:100%; background:${has ? '#2563eb' : '#7c3aed'}; color:#fff; border:none; border-radius:8px; padding:7px; font-weight:800; cursor:pointer;">
               ${has ? '✨ Aktivieren' : '🪙 ' + item.price + ' Freischalten'}
             </button>
           </div>
@@ -884,34 +665,35 @@
     }
 
     function buyConsumableV09(id, price) {
-      if (getCoinsV09() < price) { alert("Nicht genug Münzen!"); return; }
-      setCoinsV09(getCoinsV09() - price);
+      if (getCoins() < price) { alert("Nicht genug Münzen!"); return; }
+      setCoins(getCoins() - price);
       const inv = JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tip":0,"life":0,"shield":0,"double":0}');
       inv[id] = (inv[id] || 0) + 1;
       localStorage.setItem("msw_shop_inv", JSON.stringify(inv));
+      updateAuthUI();
       renderShopV09();
     }
 
-    function buyPrestigeV09(id, titleLabel, price) {
+    function buyPrestigeV09(id, name, price) {
       const owned = JSON.parse(localStorage.getItem("msw_prestige_owned") || "[]");
       if (owned.includes(id)) {
-        localStorage.setItem("msw_active_title", titleLabel);
+        localStorage.setItem("msw_active_title", name);
+        updateAuthUI();
         renderShopV09();
-        syncFirebaseLeaderboard();
         return;
       }
-      if (getCoinsV09() < price) { alert("Noch nicht genug Münzen!"); return; }
-      setCoinsV09(getCoinsV09() - price);
+      if (getCoins() < price) { alert("Noch nicht genug Münzen!"); return; }
+      setCoins(getCoins() - price);
       owned.push(id);
       localStorage.setItem("msw_prestige_owned", JSON.stringify(owned));
-      localStorage.setItem("msw_active_title", titleLabel);
+      localStorage.setItem("msw_active_title", name);
+      updateAuthUI();
       renderShopV09();
-      syncFirebaseLeaderboard();
     }
 
     function buyMysteryChest() {
-      if (getCoinsV09() < 100) { alert("Du brauchst 100 Münzen für eine Schatztruhe!"); return; }
-      setCoinsV09(getCoinsV09() - 100);
+      if (getCoins() < 100) { alert("Du brauchst 100 Münzen für eine Schatztruhe!"); return; }
+      setCoins(getCoins() - 100);
       const roll = Math.random();
       const inv = JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tip":0,"life":0,"shield":0,"double":0}');
       if (roll < 0.45) {
@@ -919,75 +701,53 @@
         localStorage.setItem("msw_shop_inv", JSON.stringify(inv));
         alert("🎁 Schatztruhe: +2× 💡 Tipps und +1× ❤️ Extra-Leben!");
       } else if (roll < 0.8) {
-        setCoinsV09(getCoinsV09() + 140);
-        alert("💰 Münz-Jackpot! Du hast 140 Goldmünzen gewonnen!");
+        setCoins(getCoins() + 140);
+        alert("💰 Münz-Jackpot: +140 Goldmünzen!");
       } else {
         const owned = JSON.parse(localStorage.getItem("msw_prestige_owned") || "[]");
         if (!owned.includes("title_chest")) owned.push("title_chest");
         localStorage.setItem("msw_prestige_owned", JSON.stringify(owned));
         localStorage.setItem("msw_active_title", "💎 Schatzsucher-König");
-        alert("👑 JACKPOT! Exklusiver Titel '💎 Schatzsucher-König' freigeschaltet!");
-        syncFirebaseLeaderboard();
+        alert("👑 JACKPOT! Exklusiver Titel '💎 Schatzsucher-König'!");
       }
+      updateAuthUI();
       renderShopV09();
     }
 
-    /* View Mode & Weihnachts-Sync */
+    /* --- ANSICHT & WEIHNACHTEN --- */
     let subXmas = localStorage.getItem("msw_xmas") !== "off";
     function setViewMode(m) {
       localStorage.setItem("msw_view", m);
       document.body.classList.remove("view-pc", "view-mobile");
       if (m === "pc") document.body.classList.add("view-pc");
       if (m === "mobile") document.body.classList.add("view-mobile");
-      document.getElementById("btnViewAuto").classList.toggle("active-view", m === "auto");
-      document.getElementById("btnViewMobile").classList.toggle("active-view", m === "mobile");
-      document.getElementById("btnViewPc").classList.toggle("active-view", m === "pc");
     }
-
     function toggleSubXmas() {
       subXmas = !subXmas;
       localStorage.setItem("msw_xmas", subXmas ? "on" : "off");
       applySubXmas();
     }
-
     function applySubXmas() {
       document.body.classList.toggle("xmas-mode", subXmas);
       document.getElementById("xmasSubBtn").textContent = subXmas ? "🎄 AN" : "❄️ AUS";
     }
 
-    const sc = document.getElementById("snowCanvas"), sctx = sc.getContext("2d");
-    let sf = Array.from({length: 60}, () => ({
-      x: Math.random() * innerWidth,
-      y: Math.random() * innerHeight,
-      r: 1.5 + Math.random() * 2.8,
-      s: 0.6 + Math.random() * 1.3,
-      d: Math.random() * Math.PI * 2
-    }));
-
+    const sc = document.getElementById("snowLayer"), sctx = sc.getContext("2d");
+    let sf = Array.from({ length: 60 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1.5 + Math.random() * 2.5, s: 0.7 + Math.random() * 1.2 }));
     function snowLoop() {
-      sc.width = innerWidth;
-      sc.height = innerHeight;
+      sc.width = innerWidth; sc.height = innerHeight;
       if (subXmas) {
-        sctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-        sctx.beginPath();
-        sf.forEach(f => {
-          f.y += f.s;
-          f.x += Math.sin(f.d += 0.015) * 0.5;
-          if (f.y > sc.height) { f.y = -5; f.x = Math.random() * sc.width; }
-          sctx.moveTo(f.x, f.y);
-          sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        });
+        sctx.fillStyle = "rgba(255,255,255,0.82)"; sctx.beginPath();
+        sf.forEach(f => { f.y += f.s; if (f.y > sc.height) f.y = -5; sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); });
         sctx.fill();
       }
       requestAnimationFrame(snowLoop);
     }
 
-    /* Init */
-    setAgeStage(localStorage.getItem("msw_age_stage") || "jugend");
     setViewMode(localStorage.getItem("msw_view") || "auto");
     applySubXmas();
-    updateHeaderUI();
-    syncFirebaseLeaderboard();
+    updateAuthUI();
+    syncLeaderboard();
     snowLoop();
   </script>
 </body>
