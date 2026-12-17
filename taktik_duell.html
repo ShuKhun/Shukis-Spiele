@@ -1030,5 +1030,64 @@
   initC4();
   initMemory();
 </script>
+  <style>
+  body.view-pc .container, body.view-pc .wrap { max-width: 960px !important; }
+  body.view-mobile .container, body.view-mobile .wrap { max-width: 460px !important; }
+  body.xmas-mode .panel, body.xmas-mode .card {
+    border: 1px solid rgba(251, 191, 36, 0.5) !important;
+    box-shadow: 0 0 16px rgba(220, 38, 38, 0.2) !important;
+  }
+  #quickDock {
+    position: fixed; bottom: 12px; right: 12px; z-index: 9998;
+    display: flex; gap: 6px; background: rgba(15,23,42,0.88);
+    padding: 6px 10px; border-radius: 999px; border: 1px solid #475569;
+  }
+  #quickDock button {
+    background: #1e293b; color: #fff; border: 1px solid #64748b;
+    border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+  }
+  #snowLayer { position: fixed; inset: 0; pointer-events: none; z-index: 9997; }
+</style>
+<canvas id="snowLayer"></canvas>
+<div id="quickDock">
+  <button onclick="setViewMode('auto')">Auto</button>
+  <button onclick="setViewMode('mobile')">📱 Handy</button>
+  <button onclick="setViewMode('pc')">🖥️ PC</button>
+  <button id="xmasSubBtn" onclick="toggleSubXmas()">🎄 AN</button>
+</div>
+<script>
+  let subXmas = localStorage.getItem("msw_xmas") !== "off";
+  function setViewMode(m) {
+    localStorage.setItem("msw_view", m);
+    document.body.classList.remove("view-pc", "view-mobile");
+    if (m === "pc") document.body.classList.add("view-pc");
+    if (m === "mobile") document.body.classList.add("view-mobile");
+  }
+  function toggleSubXmas() {
+    subXmas = !subXmas;
+    localStorage.setItem("msw_xmas", subXmas ? "on" : "off");
+    applySubXmas();
+  }
+  function applySubXmas() {
+    document.body.classList.toggle("xmas-mode", subXmas);
+    document.getElementById("xmasSubBtn").textContent = subXmas ? "🎄 AN" : "❄️ AUS";
+  }
+  setViewMode(localStorage.getItem("msw_view") || "auto");
+  applySubXmas();
+
+  const sc = document.getElementById("snowLayer"), sctx = sc.getContext("2d");
+  let sf = Array.from({length: 55}, () => ({ x: Math.random()*innerWidth, y: Math.random()*innerHeight, r: 1.5+Math.random()*2.5, s: 0.7+Math.random()*1.2 }));
+  function snowLoop() {
+    sc.width = innerWidth; sc.height = innerHeight;
+    if (subXmas) {
+      sctx.fillStyle = "rgba(255,255,255,0.8)"; sctx.beginPath();
+      sf.forEach(f => { f.y += f.s; if (f.y > sc.height) f.y = -5; sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI*2); });
+      sctx.fill();
+    }
+    requestAnimationFrame(snowLoop);
+  }
+  snowLoop();
+</script>
+
 </body>
 </html>
