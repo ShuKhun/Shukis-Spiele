@@ -1,656 +1,1217 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Müllers Spielewelt – Logik & Kombinatorik</title>
-  <style>
-    :root {
-      --bg-overlay: rgba(15, 23, 42, 0.86);
-      --card-bg: rgba(30, 41, 59, 0.92);
-      --border: #334155;
-      --accent: #38bdf8;
-      --gold: #fbbf24;
-      --text: #f8fafc;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: 'Segoe UI', system-ui, sans-serif;
-      background: #0f172a url('vulkan_hintergrund.jpg') center/cover fixed no-repeat;
-      color: var(--text); min-height: 100vh; padding: 14px;
-      display: flex; flex-direction: column; align-items: center;
-    }
-    .container {
-      width: 100%; max-width: 960px; background: var(--bg-overlay);
-      border: 1px solid var(--border); border-radius: 18px; padding: 18px;
-      backdrop-filter: blur(8px); box-shadow: 0 12px 35px rgba(0,0,0,0.55);
-      transition: max-width 0.25s ease;
-    }
-    body.view-mobile .container { max-width: 440px; padding: 12px; }
-    body.view-pc .container { max-width: 1120px; padding: 22px; }
-    body.xmas-mode .container {
-      border-color: rgba(251, 191, 36, 0.65);
-      box-shadow: 0 0 24px rgba(220, 38, 38, 0.28), inset 0 0 16px rgba(251, 191, 36, 0.12);
-    }
-    .top-bar {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
-      align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;
-    }
-    .btn {
-      background: #1e293b; color: #fff; border: 1px solid #475569;
-      padding: 8px 13px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.88rem;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn:hover { background: #334155; }
-    .btn.active { background: #0284c7; border-color: #38bdf8; }
-    .btn.gold { background: linear-gradient(135deg, #d97706, #b45309); border-color: #fbbf24; }
-    .stats-pill {
-      background: rgba(15, 23, 42, 0.85); border: 1px solid #475569;
-      padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem;
-    }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .panel { display: none; background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    .panel.active { display: block; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<title>Müllers Spielewelt – Logik & Kombinatorik v0.9</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: rgba(30, 41, 59, 0.92);
+    --border: #475569;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg) url('vulkan_hintergrund.png') center/cover fixed no-repeat;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 12px;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    transition: max-width 0.25s ease;
+  }
+  body.view-pc .wrap { max-width: 1120px !important; }
+  body.view-mobile .wrap { max-width: 460px !important; }
 
-    /* 3-GEWINNT / MATCH-3 */
-    .m3-hud {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
-      align-items: center; margin-bottom: 12px; background: rgba(15,23,42,0.75);
-      padding: 10px 14px; border-radius: 12px; border: 1px solid #334155;
-    }
-    .m3-grid {
-      display: grid; gap: 5px; margin: 0 auto; background: rgba(15, 23, 42, 0.9);
-      padding: 10px; border-radius: 14px; border: 2px solid #475569;
-      width: 100%; max-width: 520px; aspect-ratio: 1 / 1; user-select: none; touch-action: manipulation;
-    }
-    body.view-mobile .m3-grid { max-width: 380px; gap: 3px; padding: 6px; }
-    body.view-pc .m3-grid { max-width: 580px; gap: 6px; padding: 12px; }
-    .m3-cell {
-      position: relative; border-radius: 10px; display: flex; align-items: center; justify-content: center;
-      font-size: clamp(1.2rem, 3.2vw, 1.85rem); cursor: pointer;
-      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease, box-shadow 0.2s;
-    }
-    .m3-cell.selected { outline: 3px solid #fbbf24; transform: scale(1.1); z-index: 2; box-shadow: 0 0 14px #fbbf24; }
-    .m3-cell.hint { outline: 3px dashed #38bdf8; animation: pulseHint 0.8s infinite alternate; }
-    .m3-cell.popping { transform: scale(0.1) rotate(25deg); opacity: 0; }
-    .m3-cell.dropping { animation: dropIn 0.28s ease-out; }
-    .m3-cell.ice { box-shadow: inset 0 0 12px #38bdf8, 0 0 6px #7dd3fc; border: 2px solid #7dd3fc; }
-    .m3-cell.ice::after {
-      content: "❄️"; position: absolute; top: 1px; right: 2px; font-size: 0.7rem; opacity: 0.9;
-    }
-    .m3-cell.crate { background: #78350f; border: 2px solid #d97706; }
-    .m3-cell.special-row::before { content: "⚡"; position: absolute; bottom: 1px; left: 3px; font-size: 0.75rem; }
-    .m3-cell.special-bomb::before { content: "💣"; position: absolute; bottom: 1px; left: 3px; font-size: 0.75rem; }
-    @keyframes dropIn { from { transform: translateY(-28px); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
-    @keyframes pulseHint { from { transform: scale(0.96); } to { transform: scale(1.07); } }
+  /* Einheitlicher Kopf & Haus-Button */
+  .top-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  body.xmas-mode .top-header, body.xmas-mode .panel {
+    border-color: rgba(251, 191, 36, 0.55) !important;
+    box-shadow: 0 0 18px rgba(220, 38, 38, 0.22) !important;
+  }
+  .home-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 800;
+    padding: 9px 15px;
+    border-radius: 12px;
+    border: 1px solid #60a5fa;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+  }
+  .hud-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .badge {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    padding: 6px 11px;
+    border-radius: 999px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: #cbd5e1;
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0284c7, #0369a1);
+    color: #fff;
+    border-color: #38bdf8;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+  .hidden { display: none !important; }
+  .btn {
+    background: #1e293b;
+    color: #fff;
+    border: 1px solid #64748b;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+  .btn:hover { background: #334155; }
+  .btn-primary { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #4ade80; }
+  .btn-gold { background: linear-gradient(135deg, #d97706, #b45309); border-color: #fbbf24; }
+  .btn-active-tool { background: #0284c7; border-color: #38bdf8; }
 
-    /* SUDOKU */
-    .sudoku-grid {
-      display: grid; grid-template-columns: repeat(9, 1fr); width: 100%; max-width: 440px;
-      margin: 0 auto 12px; border: 2px solid #94a3b8; background: #0f172a;
-    }
-    .s-cell {
-      aspect-ratio: 1/1; border: 1px solid #334155; display: flex; align-items: center;
-      justify-content: center; font-weight: 800; font-size: 1.15rem; cursor: pointer; position: relative;
-    }
-    .s-cell:nth-child(3n) { border-right: 2px solid #94a3b8; }
-    .s-cell:nth-child(9n) { border-right: 1px solid #334155; }
-    .s-cell.b-bottom { border-bottom: 2px solid #94a3b8; }
-    .s-cell.given { background: rgba(51, 65, 85, 0.65); color: #93c5fd; cursor: default; }
-    .s-cell.selected { background: rgba(56, 189, 248, 0.28); outline: 2px solid #38bdf8; z-index: 2; }
-    .s-cell.error { background: rgba(220, 38, 38, 0.35); color: #fca5a5; }
-    .notes-mini {
-      display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; height: 100%;
-      font-size: 0.55rem; color: #94a3b8; line-height: 1; padding: 1px; text-align: center;
-    }
-    .numpad { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
-    .num-btn { width: 40px; height: 40px; font-size: 1.05rem; justify-content: center; padding: 0; }
-    #snowCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9997; }
-  </style>
+  /* 3-Gewinnt Styles */
+  .m3-hud {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .m3-goals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .goal-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  .goal-pill.done {
+    border-color: #22c55e;
+    background: rgba(22, 163, 74, 0.25);
+    color: #86efac;
+  }
+  .m3-board-wrap {
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+    padding: 6px 0;
+  }
+  .m3-grid {
+    display: grid;
+    gap: 3px;
+    background: rgba(15, 23, 42, 0.92);
+    padding: 8px;
+    border-radius: 14px;
+    border: 2px solid #475569;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .m3-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(30, 41, 59, 0.85);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, background 0.2s;
+  }
+  .m3-cell.hole {
+    background: transparent;
+    cursor: default;
+    pointer-events: none;
+  }
+  .m3-cell.selected {
+    outline: 3px solid #fbbf24;
+    transform: scale(1.1);
+    z-index: 3;
+    background: rgba(251, 191, 36, 0.2);
+  }
+  .m3-cell.hint {
+    outline: 3px dashed #38bdf8;
+    animation: pulseHint 0.8s infinite alternate;
+  }
+  .m3-cell.popping {
+    transform: scale(0.1) rotate(25deg);
+    opacity: 0;
+  }
+  .m3-cell.dropping {
+    animation: dropIn 0.26s ease-out;
+  }
+  .m3-cell.ice-1 {
+    box-shadow: inset 0 0 0 3px #7dd3fc, inset 0 0 12px rgba(125, 211, 252, 0.55);
+    background: rgba(14, 116, 144, 0.45);
+  }
+  .m3-cell.ice-2 {
+    box-shadow: inset 0 0 0 4px #e0f2fe, inset 0 0 16px rgba(186, 230, 253, 0.85);
+    background: rgba(2, 132, 199, 0.65);
+  }
+  .m3-cell.crate {
+    background: linear-gradient(135deg, #92400e, #78350f);
+    border: 2px solid #d97706;
+  }
+  .special-badge {
+    position: absolute;
+    bottom: 1px;
+    right: 2px;
+    font-size: 0.62rem;
+    line-height: 1;
+    background: rgba(0,0,0,0.65);
+    border-radius: 4px;
+    padding: 1px 2px;
+  }
+  @keyframes pulseHint {
+    from { transform: scale(0.95); }
+    to { transform: scale(1.08); }
+  }
+  @keyframes dropIn {
+    from { transform: translateY(-22px); opacity: 0.5; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* Sudoku Styles */
+  .sudoku-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .sudoku-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    width: 100%;
+    max-width: 432px;
+    aspect-ratio: 1;
+    background: #0f172a;
+    border: 3px solid #94a3b8;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .s-cell {
+    border: 1px solid #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: clamp(1rem, 3.5vw, 1.35rem);
+    cursor: pointer;
+    background: #1e293b;
+    position: relative;
+    user-select: none;
+  }
+  .s-cell.b-right { border-right: 3px solid #94a3b8; }
+  .s-cell.b-bottom { border-bottom: 3px solid #94a3b8; }
+  .s-cell.given { background: #0f172a; color: #94a3b8; }
+  .s-cell.user-val { color: #38bdf8; }
+  .s-cell.selected { background: rgba(56, 189, 248, 0.28); outline: 2px solid #38bdf8; z-index: 2; }
+  .s-cell.same-num { background: rgba(251, 191, 36, 0.16); }
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    height: 100%;
+    font-size: 0.55rem;
+    line-height: 1;
+    color: #cbd5e1;
+    padding: 1px;
+  }
+  .notes-grid span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    width: 100%;
+    max-width: 432px;
+  }
+  .numpad button {
+    padding: 10px 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    border-radius: 10px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  /* Quick Dock (Ansicht + Weihnacht) */
+  #quickDock {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 9998;
+    display: flex;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.9);
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid #475569;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+  }
+  #quickDock button {
+    background: #1e293b;
+    color: #fff;
+    border: 1px solid #64748b;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  #quickDock button.active-view {
+    background: #0284c7;
+    border-color: #38bdf8;
+  }
+  #snowLayer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9997;
+  }
+</style>
 </head>
 <body>
-  <canvas id="snowCanvas"></canvas>
-  <div class="container">
-    <div class="top-bar">
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <a href="index.html" class="btn">⬅️ Startseite</a>
-        <h2 style="margin:0; font-size:1.25rem;">🧩 Logik & Kombinatorik</h2>
+<div class="wrap">
+  <header class="top-header">
+    <a href="index.html" class="home-btn">🏠 Startseite</a>
+    <div style="font-weight:900; font-size:1.1rem;">🧩 Logik &amp; Kombinatorik</div>
+    <div class="hud-stats">
+      <span class="badge">👤 <span id="hudPlayer">Gast</span> (<span id="hudAge">Erwachsene</span>)</span>
+      <span class="badge">🏆 <span id="hudPoints">0</span> Pkt</span>
+      <span class="badge">🪙 <span id="hudCoins">0</span></span>
+      <span class="badge">💡 <span id="hudHints">0</span> | ❤️ <span id="hudLives">0</span> | 🛡️ <span id="hudShields">0</span></span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" id="tabM3Btn" onclick="switchTab('m3')">💎 3-Gewinnt / Farb-Gewinnt</button>
+    <button class="tab-btn" id="tabSudBtn" onclick="switchTab('sud')">🔢 Sudoku Pro</button>
+  </nav>
+
+  <!-- BEREICH 1: 3-GEWINNT -->
+  <section id="secM3" class="panel">
+    <div class="m3-hud">
+      <div>
+        <strong style="font-size:1.05rem;">Level <span id="m3Level">1</span> / <span id="m3MaxLevel">100</span></strong>
+        <span class="badge" style="margin-left:6px;">Tier <span id="m3Tier">1</span></span>
+        <span class="badge" style="margin-left:4px;">Raster: <span id="m3DimLabel">10×10</span></span>
       </div>
-      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-        <button class="btn active" id="viewAutoBtn" onclick="setViewMode('auto')">🔄 Auto</button>
-        <button class="btn" id="viewMobBtn" onclick="setViewMode('mobile')">📱 Handy</button>
-        <button class="btn" id="viewPcBtn" onclick="setViewMode('pc')">🖥️ PC</button>
-        <span class="stats-pill" id="headerStats">👤 Gast | ⭐ 0 Pkt</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <span class="badge" style="border-color:#fbbf24;">🎯 Züge: <strong id="m3Moves">25</strong></span>
+        <button class="btn" onclick="useM3Hint()">💡 Tipp</button>
+        <button class="btn" onclick="useM3ExtraMoves()">❤️ +5 Züge</button>
+        <button class="btn btn-primary" onclick="initM3Level(m3CurrentLevel)">🔄 Neu</button>
       </div>
     </div>
 
-    <div class="tabs">
-      <button class="btn active" id="tabM3" onclick="switchTab('m3')">💎 3-Gewinnt / Farb-Gewinnt XXL</button>
-      <button class="btn" id="tabSudoku" onclick="switchTab('sudoku')">🔢 Sudoku Pro</button>
+    <div class="m3-hud" style="margin-top:-4px;">
+      <div class="m3-goals" id="m3GoalsBar"></div>
+      <div id="m3StatusMsg" style="font-weight:800; color:#fbbf24;">Tausche benachbarte Steine!</div>
     </div>
 
-    <!-- PANEL 1: 3-GEWINNT XXL -->
-    <div class="panel active" id="panelM3">
-      <div class="m3-hud">
-        <div>
-          <strong id="m3LevelLabel">Level 1</strong> ·
-          <span id="m3GoalLabel">Ziel: 1.200 Pkt</span>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <span>🎯 Züge: <strong id="m3Moves">24</strong></span>
-          <span>⭐ Score: <strong id="m3Score">0</strong></span>
-          <span>🔥 Kombo: <strong id="m3Combo">1x</strong></span>
-        </div>
-      </div>
-
-      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:10px;">
-        <button class="btn" onclick="changeM3Size(7)">7×7 Kompakt</button>
-        <button class="btn active" id="size8Btn" onclick="changeM3Size(8)">8×8 Standard</button>
-        <button class="btn" onclick="changeM3Size(9)">9×9 XXL-Arena</button>
-        <button class="btn gold" onclick="useM3Hint()">💡 Tipp (-25 Münzen)</button>
-        <button class="btn" onclick="useM3ExtraMoves()">❤️ +5 Züge (-40 Münzen)</button>
-        <button class="btn" onclick="initMatch3()">🔄 Neu mischen</button>
-      </div>
-
-      <div class="m3-grid" id="m3Grid"></div>
-      <p id="m3Status" style="text-align:center; font-weight:700; color:#fbbf24; min-height:22px; margin-top:10px;">
-        Tausche zwei benachbarte Steine! 4er-Reihe = ⚡ Blitz · 5er-Reihe = 💣 Farbbombe · ❄️ Eis & 📦 Kisten sprengen!
-      </p>
+    <div class="m3-board-wrap">
+      <div id="m3Grid" class="m3-grid"></div>
     </div>
+  </section>
 
-    <!-- PANEL 2: SUDOKU PRO -->
-    <div class="panel" id="panelSudoku">
-      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div>
-          <strong>Altersstufe:</strong> <span id="sAgeLabel">Erwachsene</span> ·
-          <strong>Fehler:</strong> <span id="sErrLabel">0 / 3</span>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn" id="noteToggleBtn" onclick="toggleNoteMode()">✏️ Notiz-Modus: AUS</button>
-          <button class="btn gold" onclick="useSudokuHint()">💡 Tipp (-30 Münzen)</button>
-          <button class="btn" onclick="initSudoku()">🔄 Neues Sudoku</button>
-        </div>
+  <!-- BEREICH 2: SUDOKU PRO -->
+  <section id="secSud" class="panel hidden">
+    <div class="m3-hud">
+      <div>
+        <strong style="font-size:1.05rem;">🔢 Sudoku Pro – Level <span id="sudLevel">1</span></strong>
+        <span class="badge" style="margin-left:6px;">❌ Fehler: <span id="sudMistakes">0</span> / 3</span>
       </div>
-      <div class="sudoku-grid" id="sudokuGrid"></div>
-      <div class="numpad" id="sudokuNumpad"></div>
-      <p id="sudokuMsg" style="text-align:center; font-weight:700; color:#38bdf8; min-height:22px;"></p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn" id="noteToggleBtn" onclick="toggleNoteMode()">✏️ Notizen: AUS</button>
+        <button class="btn" onclick="useSudokuHint()">💡 Tipp</button>
+        <button class="btn btn-primary" onclick="initSudoku(sudLevel)">🔄 Neues Brett</button>
+      </div>
     </div>
-  </div>
+    <div class="sudoku-wrap">
+      <div id="sudokuGrid" class="sudoku-grid"></div>
+      <div class="numpad">
+        <button onclick="inputSudokuNum(1)">1</button>
+        <button onclick="inputSudokuNum(2)">2</button>
+        <button onclick="inputSudokuNum(3)">3</button>
+        <button onclick="inputSudokuNum(4)">4</button>
+        <button onclick="inputSudokuNum(5)">5</button>
+        <button onclick="inputSudokuNum(6)">6</button>
+        <button onclick="inputSudokuNum(7)">7</button>
+        <button onclick="inputSudokuNum(8)">8</button>
+        <button onclick="inputSudokuNum(9)">9</button>
+        <button onclick="inputSudokuNum(0)" style="background:#7f1d1d;">⌫</button>
+      </div>
+      <div id="sudStatus" style="font-weight:800; color:#38bdf8;">Wähle ein Feld und eine Zahl!</div>
+    </div>
+  </section>
+</div>
 
-  <script>
-    const FIREBASE_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
-    const player = localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player") || "Gast";
-    const stufe = localStorage.getItem("msw_age_group") || "erwachsen";
+<canvas id="snowLayer"></canvas>
+<div id="quickDock">
+  <button id="viewAutoBtn" onclick="setViewMode('auto')">Auto</button>
+  <button id="viewMobBtn" onclick="setViewMode('mobile')">📱 Handy</button>
+  <button id="viewPcBtn" onclick="setViewMode('pc')">🖥️ PC</button>
+  <button id="xmasSubBtn" onclick="toggleSubXmas()">🎄 AN</button>
+</div>
 
-    function setViewMode(mode) {
-      document.body.classList.remove("view-mobile", "view-pc");
-      ["viewAutoBtn", "viewMobBtn", "viewPcBtn"].forEach(id => document.getElementById(id).classList.remove("active"));
-      if (mode === "mobile") { document.body.classList.add("view-mobile"); document.getElementById("viewMobBtn").classList.add("active"); }
-      else if (mode === "pc") { document.body.classList.add("view-pc"); document.getElementById("viewPcBtn").classList.add("active"); }
-      else { document.getElementById("viewAutoBtn").classList.add("active"); }
-      localStorage.setItem("msw_view_mode", mode);
+<script>
+  const FB_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app/rangliste.json";
+  const player = localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player") || "Gast";
+  const stufe = localStorage.getItem("msw_age_group") || localStorage.getItem("msw_stufe") || "erwachsen";
+
+  function getInv() {
+    return JSON.parse(localStorage.getItem("msw_inventory_" + player) || localStorage.getItem("msw_shop_inv") || '{"hints":3,"lives":2,"shields":1}');
+  }
+  function saveInv(inv) {
+    localStorage.setItem("msw_inventory_" + player, JSON.stringify(inv));
+    localStorage.setItem("msw_shop_inv", JSON.stringify(inv));
+    updateHud();
+  }
+  function getCoins() {
+    return Number(localStorage.getItem("msw_coins_" + player) || localStorage.getItem("msw_coins") || 50);
+  }
+  function addCoins(c) {
+    const next = Math.max(0, getCoins() + c);
+    localStorage.setItem("msw_coins_" + player, String(next));
+    localStorage.setItem("msw_coins", String(next));
+  }
+
+  async function addPointsAndCoins(pts, coins) {
+    if (coins > 0) addCoins(coins);
+    const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
+    if (!scores[player] || typeof scores[player] === "number") {
+      const oldP = typeof scores[player] === "number" ? scores[player] : 0;
+      scores[player] = { points: oldP, wort: 0, taktik: 0, arcade: 0, bereiche: { logik: 0 } };
     }
-    setViewMode(localStorage.getItem("msw_view_mode") || "auto");
+    scores[player].points = (Number(scores[player].points) || 0) + pts;
+    scores[player].bereiche = scores[player].bereiche || {};
+    scores[player].bereiche.logik = (Number(scores[player].bereiche.logik) || 0) + pts;
+    localStorage.setItem("msw_global_scores", JSON.stringify(scores));
+    updateHud();
 
-    function updateHeader() {
-      const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-      const pts = scores[player] ? (scores[player].points || 0) : 0;
-      const coins = Number(localStorage.getItem("msw_shop_coins_" + player) ?? pts);
-      document.getElementById("headerStats").textContent = `👤 ${player} | ⭐ ${pts} Pkt | 🪙 ${coins}`;
-    }
-
-    async function addPoints(pts) {
-      if (!player || player === "Gast") return;
-      const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-      if (!scores[player]) scores[player] = { points: 0, wort: 0, taktik: 0, arcade: 0, bereiche: {} };
-      if (!scores[player].bereiche) scores[player].bereiche = {};
-      scores[player].points = (scores[player].points || 0) + pts;
-      scores[player].bereiche.logik = (scores[player].bereiche.logik || 0) + pts;
-      localStorage.setItem("msw_global_scores", JSON.stringify(scores));
-      const curCoins = Number(localStorage.getItem("msw_shop_coins_" + player) ?? scores[player].points);
-      localStorage.setItem("msw_shop_coins_" + player, String(curCoins + pts));
-      updateHeader();
+    if (player && player !== "Gast") {
       try {
-        await fetch(`${FIREBASE_URL}/rangliste/${encodeURIComponent(player)}.json`, {
-          method: "PATCH", body: JSON.stringify(scores[player])
-        });
+        const res = await fetch(FB_URL);
+        const cloud = (await res.json()) || {};
+        const cur = cloud[player] || { points: 0, wort: 0, taktik: 0, arcade: 0, bereiche: {} };
+        cur.points = Math.max(Number(cur.points) || 0, scores[player].points);
+        cur.bereiche = cur.bereiche || {};
+        cur.bereiche.logik = Math.max(Number(cur.bereiche.logik) || 0, scores[player].bereiche.logik);
+        cloud[player] = cur;
+        await fetch(FB_URL, { method: "PUT", body: JSON.stringify(cloud) });
       } catch (e) {}
     }
+  }
 
-    function spendCoins(cost) {
-      const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-      const pts = scores[player] ? (scores[player].points || 0) : 0;
-      const coins = Number(localStorage.getItem("msw_shop_coins_" + player) ?? pts);
-      if (coins < cost) { alert("Nicht genug Shop-Münzen!"); return false; }
-      localStorage.setItem("msw_shop_coins_" + player, String(coins - cost));
-      updateHeader();
-      return true;
+  function updateHud() {
+    document.getElementById("hudPlayer").textContent = player;
+    const ageMap = { kind: "Kindesalter (bis Lvl 30)", jugend: "Jugendalter", erwachsen: "Erwachsene" };
+    document.getElementById("hudAge").textContent = ageMap[stufe] || "Erwachsene";
+    const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
+    const pObj = scores[player];
+    const pts = typeof pObj === "number" ? pObj : (pObj && pObj.points ? pObj.points : 0);
+    document.getElementById("hudPoints").textContent = pts;
+    document.getElementById("hudCoins").textContent = getCoins();
+    const inv = getInv();
+    document.getElementById("hudHints").textContent = inv.hints || 0;
+    document.getElementById("hudLives").textContent = inv.lives || 0;
+    document.getElementById("hudShields").textContent = inv.shields || 0;
+  }
+
+  function switchTab(t) {
+    document.getElementById("secM3").classList.toggle("hidden", t !== "m3");
+    document.getElementById("secSud").classList.toggle("hidden", t !== "sud");
+    document.getElementById("tabM3Btn").classList.toggle("active", t === "m3");
+    document.getElementById("tabSudBtn").classList.toggle("active", t === "sud");
+  }
+
+  /* --- 3-GEWINNT / FARB-GEWINNT (DYNAMISCHE GRÖSSE, SAMMEL-ZIELE & 10ER-TIERS) --- */
+  const GEMS = ["💎", "🔥", "🍀", "🌟", "🔮", "🍒"];
+  let m3CurrentLevel = Number(localStorage.getItem("msw_m3_lvl_" + player) || 1);
+  let m3Rows = 8, m3Cols = 8;
+  let m3Board = []; // { gem: 0..5, ice: 0..2, crate: bool, hole: bool, special: ''|'row'|'col'|'bomb' }
+  let m3Selected = null;
+  let m3Animating = false;
+  let m3Moves = 25;
+  let m3Goals = []; // { type: 'gem'|'ice'|'crate', gemIdx?: number, label: string, current: 0, target: 15 }
+  let m3LevelFinished = false;
+
+  function getMaxLevelForAge() {
+    return stufe === "kind" ? 30 : 100;
+  }
+
+  function computeM3Dimensions(lvl) {
+    const viewPref = localStorage.getItem("msw_view") || "auto";
+    const isMobile = viewPref === "mobile" || (viewPref === "auto" && window.innerWidth < 680);
+    const tier = Math.floor((lvl - 1) / 10); // 0..9
+
+    if (stufe === "kind") {
+      // Kindesalter: kompakt 6x6 bis max 8x8 (Handy) bzw. 10x10 (PC)
+      const size = Math.min(isMobile ? 8 : 10, 6 + tier);
+      return { rows: size, cols: size };
     }
-
-    function switchTab(t) {
-      document.getElementById("panelM3").classList.toggle("active", t === "m3");
-      document.getElementById("panelSudoku").classList.toggle("active", t === "sudoku");
-      document.getElementById("tabM3").classList.toggle("active", t === "m3");
-      document.getElementById("tabSudoku").classList.toggle("active", t === "sudoku");
+    if (stufe === "jugend") {
+      // Jugendalter: 8x8 bis 10x10 (Handy) bzw. 12x12 (PC)
+      const size = Math.min(isMobile ? 10 : 12, 8 + Math.floor(tier / 2));
+      return { rows: size, cols: size };
     }
-
-    /* ================= 1. 3-GEWINNT / FARB-GEWINNT XXL ================= */
-    const GEMS = ["💎", "🔥", "🍀", "🔮", "🌟", "🍎"];
-    let m3Size = 8, m3Level = 1, m3Score = 0, m3Goal = 1200, m3Moves = 24, m3Combo = 1;
-    let board = [], selected = null, busy = false, hintCells = [];
-
-    function changeM3Size(sz) {
-      m3Size = sz;
-      initMatch3();
+    // Erwachsenenalter: startet bei 9x9 / 10x10 und wächst auf PC bis 14x14 / 16x16!
+    if (isMobile) {
+      const size = Math.min(10, 8 + Math.floor(tier / 3));
+      return { rows: size, cols: size };
+    } else {
+      const size = Math.min(16, 10 + Math.floor(tier * 0.7));
+      return { rows: size, cols: size };
     }
+  }
 
-    function initMatch3() {
-      const gridEl = document.getElementById("m3Grid");
-      gridEl.style.gridTemplateColumns = `repeat(${m3Size}, 1fr)`;
-      const numColors = stufe === "kind" ? 4 : (stufe === "jugend" ? 5 : 6);
-      m3Goal = 1000 + (m3Level - 1) * 450;
-      m3Moves = 22 + Math.floor(m3Size / 2);
-      m3Score = 0; m3Combo = 1; selected = null; busy = false; hintCells = [];
+  function isPatternHole(r, c, rows, cols, patternId) {
+    const midR = (rows - 1) / 2;
+    const midC = (cols - 1) / 2;
+    const dist = Math.abs(r - midR) + Math.abs(c - midC);
+    if (patternId === 1) {
+      // Abgeschnittene Ecken (Diamant-Arena)
+      return (r < 2 && c < 2) || (r < 2 && c >= cols - 2) || (r >= rows - 2 && c < 2) || (r >= rows - 2 && c >= cols - 2);
+    }
+    if (patternId === 2) {
+      // Mittel-Insel ausgespart
+      return Math.abs(r - midR) < 1.2 && Math.abs(c - midC) < 1.2 && rows >= 8;
+    }
+    if (patternId === 3) {
+      // Sanduhr-Einbuchtung links/rechts
+      return Math.abs(r - midR) < 1.2 && (c === 0 || c === cols - 1) && cols >= 8;
+    }
+    if (patternId === 4) {
+      // Vier Eck-Nischen
+      return (r === 0 || r === rows - 1) && (c === 0 || c === cols - 1);
+    }
+    return false;
+  }
 
-      board = [];
-      for (let r = 0; r < m3Size; r++) {
-        board[r] = [];
-        for (let c = 0; c < m3Size; c++) {
-          let gem;
-          do {
-            gem = GEMS[Math.floor(Math.random() * numColors)];
-          } while (
-            (c >= 2 && board[r][c-1]?.gem === gem && board[r][c-2]?.gem === gem) ||
-            (r >= 2 && board[r-1][c]?.gem === gem && board[r-2][c]?.gem === gem)
-          );
-          const isCrate = m3Level >= 2 && (r === Math.floor(m3Size/2)) && (c === 1 || c === m3Size - 2) && Math.random() < 0.65;
-          const isIce = m3Level >= 2 && !isCrate && Math.random() < Math.min(0.28, m3Level * 0.04);
-          board[r][c] = { gem: isCrate ? "📦" : gem, ice: isIce, crate: isCrate, special: null, anim: "dropping" };
+  function initM3Level(lvl) {
+    const maxLvl = getMaxLevelForAge();
+    if (lvl > maxLvl) lvl = 1;
+    m3CurrentLevel = lvl;
+    localStorage.setItem("msw_m3_lvl_" + player, String(lvl));
+    m3LevelFinished = false;
+    m3Selected = null;
+    m3Animating = false;
+
+    const dims = computeM3Dimensions(lvl);
+    m3Rows = dims.rows;
+    m3Cols = dims.cols;
+    const tier = Math.floor((lvl - 1) / 10) + 1;
+    const gemCount = stufe === "kind" ? 4 : (stufe === "jugend" ? 5 : 6);
+    const patternId = (lvl - 1) % 5;
+
+    document.getElementById("m3Level").textContent = lvl;
+    document.getElementById("m3MaxLevel").textContent = maxLvl;
+    document.getElementById("m3Tier").textContent = tier;
+    document.getElementById("m3DimLabel").textContent = `${m3Cols}×${m3Rows}`;
+
+    m3Moves = (stufe === "kind" ? 28 : 24) + Math.floor(m3Cols / 4) * 3;
+    document.getElementById("m3Moves").textContent = m3Moves;
+
+    m3Board = Array.from({ length: m3Rows }, (_, r) =>
+      Array.from({ length: m3Cols }, (_, c) => ({
+        gem: Math.floor(Math.random() * gemCount),
+        ice: 0,
+        crate: false,
+        hole: isPatternHole(r, c, m3Rows, m3Cols, patternId),
+        special: ""
+      }))
+    );
+
+    // Start-Matches vermeiden
+    for (let r = 0; r < m3Rows; r++) {
+      for (let c = 0; c < m3Cols; c++) {
+        if (m3Board[r][c].hole) continue;
+        while (
+          (c >= 2 && !m3Board[r][c-1].hole && !m3Board[r][c-2].hole && m3Board[r][c-1].gem === m3Board[r][c].gem && m3Board[r][c-2].gem === m3Board[r][c].gem) ||
+          (r >= 2 && !m3Board[r-1][c].hole && !m3Board[r-2][c].hole && m3Board[r-1][c].gem === m3Board[r][c].gem && m3Board[r-2][c].gem === m3Board[r][c].gem)
+        ) {
+          m3Board[r][c].gem = (m3Board[r][c].gem + 1) % gemCount;
         }
       }
-      updateM3Hud();
-      renderM3();
     }
 
-    function updateM3Hud() {
-      document.getElementById("m3LevelLabel").textContent = `Level ${m3Level} (${m3Size}×${m3Size})`;
-      document.getElementById("m3GoalLabel").textContent = `Ziel: ${m3Goal} Pkt`;
-      document.getElementById("m3Moves").textContent = m3Moves;
-      document.getElementById("m3Score").textContent = m3Score;
-      document.getElementById("m3Combo").textContent = `${m3Combo}x`;
+    // 10er-Tier Hindernisse einbauen (Eiswände & Kisten)
+    let iceCount = 0;
+    let crateCount = 0;
+    if (lvl >= 4) {
+      const targetIce = Math.min(Math.floor(m3Rows * m3Cols * 0.22), 4 + tier * 3);
+      let placed = 0, tries = 0;
+      while (placed < targetIce && tries < 300) {
+        tries++;
+        const rr = Math.floor(Math.random() * m3Rows);
+        const cc = Math.floor(Math.random() * m3Cols);
+        if (!m3Board[rr][cc].hole && m3Board[rr][cc].ice === 0) {
+          m3Board[rr][cc].ice = (tier >= 3 && Math.random() < 0.4) ? 2 : 1;
+          iceCount += m3Board[rr][cc].ice;
+          placed++;
+        }
+      }
     }
-
-    function renderM3(popSet = new Set()) {
-      const gridEl = document.getElementById("m3Grid");
-      gridEl.innerHTML = "";
-      for (let r = 0; r < m3Size; r++) {
-        for (let c = 0; c < m3Size; c++) {
-          const cell = board[r][c];
-          const div = document.createElement("div");
-          div.className = "m3-cell";
-          if (selected && selected.r === r && selected.c === c) div.classList.add("selected");
-          if (hintCells.some(h => h.r === r && h.c === c)) div.classList.add("hint");
-          if (popSet.has(`${r},${c}`)) div.classList.add("popping");
-          if (cell.anim === "dropping") { div.classList.add("dropping"); cell.anim = null; }
-          if (cell.ice) div.classList.add("ice");
-          if (cell.crate) div.classList.add("crate");
-          if (cell.special === "row") div.classList.add("special-row");
-          if (cell.special === "bomb") div.classList.add("special-bomb");
-          div.textContent = cell.gem;
-          div.onclick = () => onM3Click(r, c);
-          gridEl.appendChild(div);
+    if (tier >= 2) {
+      const targetCrates = Math.min(12, tier * 2);
+      let placed = 0, tries = 0;
+      while (placed < targetCrates && tries < 250) {
+        tries++;
+        const rr = Math.floor(Math.random() * (m3Rows - 2)) + 1;
+        const cc = Math.floor(Math.random() * (m3Cols - 2)) + 1;
+        if (!m3Board[rr][cc].hole && m3Board[rr][cc].ice === 0 && !m3Board[rr][cc].crate) {
+          m3Board[rr][cc].crate = true;
+          crateCount++;
+          placed++;
         }
       }
     }
 
-    async function onM3Click(r, c) {
-      if (busy || m3Moves <= 0) return;
-      if (board[r][c].crate) return;
-      hintCells = [];
+    // Sammel-Ziele aufbauen
+    const g1 = lvl % gemCount;
+    const g2 = (lvl + 2) % gemCount;
+    const baseTarget = (stufe === "kind" ? 12 : 16) + tier * 3;
+    m3Goals = [
+      { type: "gem", gemIdx: g1, label: GEMS[g1], current: 0, target: baseTarget },
+      { type: "gem", gemIdx: g2, label: GEMS[g2], current: 0, target: Math.max(10, baseTarget - 4) }
+    ];
+    if (iceCount > 0) {
+      m3Goals.push({ type: "ice", label: "❄️ Eis", current: 0, target: iceCount });
+    }
+    if (crateCount > 0) {
+      m3Goals.push({ type: "crate", label: "📦 Kiste", current: 0, target: crateCount });
+    }
 
-      if (!selected) {
-        selected = { r, c };
-        renderM3();
-        return;
+    document.getElementById("m3StatusMsg").textContent = `Tier ${tier}: Erfülle alle Sammel-Ziele!`;
+    renderM3Goals();
+    renderM3Board();
+  }
+
+  function renderM3Goals() {
+    const bar = document.getElementById("m3GoalsBar");
+    bar.innerHTML = m3Goals.map(g => {
+      const done = g.current >= g.target;
+      return `<span class="goal-pill ${done ? "done" : ""}">${g.label}: ${Math.min(g.current, g.target)} / ${g.target} ${done ? "✅" : ""}</span>`;
+    }).join("");
+  }
+
+  function renderM3Board(popSet = null, dropSet = null, hintCells = null) {
+    const grid = document.getElementById("m3Grid");
+    const viewPref = localStorage.getItem("msw_view") || "auto";
+    const maxPx = (viewPref === "mobile" || (viewPref === "auto" && window.innerWidth < 680)) ? 340 : 540;
+    const cellSize = Math.max(24, Math.min(46, Math.floor(maxPx / m3Cols)));
+
+    grid.style.gridTemplateColumns = `repeat(${m3Cols}, ${cellSize}px)`;
+    grid.innerHTML = "";
+
+    for (let r = 0; r < m3Rows; r++) {
+      for (let c = 0; c < m3Cols; c++) {
+        const cell = m3Board[r][c];
+        const div = document.createElement("div");
+        div.className = "m3-cell";
+        div.style.width = cellSize + "px";
+        div.style.height = cellSize + "px";
+        div.style.fontSize = Math.floor(cellSize * 0.62) + "px";
+
+        if (cell.hole) {
+          div.classList.add("hole");
+          grid.appendChild(div);
+          continue;
+        }
+        if (cell.ice === 1) div.classList.add("ice-1");
+        if (cell.ice === 2) div.classList.add("ice-2");
+        if (cell.crate) {
+          div.classList.add("crate");
+          div.textContent = "📦";
+        } else {
+          div.textContent = GEMS[cell.gem];
+          if (cell.special === "row") div.innerHTML += `<span class="special-badge">↔️</span>`;
+          if (cell.special === "col") div.innerHTML += `<span class="special-badge">↕️</span>`;
+          if (cell.special === "bomb") div.innerHTML += `<span class="special-badge">💣</span>`;
+        }
+
+        const key = `${r},${c}`;
+        if (m3Selected && m3Selected.r === r && m3Selected.c === c) div.classList.add("selected");
+        if (popSet && popSet.has(key)) div.classList.add("popping");
+        if (dropSet && dropSet.has(key)) div.classList.add("dropping");
+        if (hintCells && hintCells.has(key)) div.classList.add("hint");
+
+        div.onclick = () => onM3CellClick(r, c);
+        grid.appendChild(div);
       }
-      const dr = Math.abs(selected.r - r), dc = Math.abs(selected.c - c);
-      if (dr + dc !== 1) {
-        selected = { r, c };
-        renderM3();
-        return;
-      }
+    }
+  }
 
-      const a = selected, b = { r, c };
-      selected = null;
-      busy = true;
-      m3Combo = 1;
+  async function onM3CellClick(r, c) {
+    if (m3Animating || m3LevelFinished) return;
+    const cell = m3Board[r][c];
+    if (cell.hole || cell.crate) return;
 
+    if (!m3Selected) {
+      m3Selected = { r, c };
+      renderM3Board();
+      return;
+    }
+    if (m3Selected.r === r && m3Selected.c === c) {
+      m3Selected = null;
+      renderM3Board();
+      return;
+    }
+    const dr = Math.abs(m3Selected.r - r);
+    const dc = Math.abs(m3Selected.c - c);
+    if (dr + dc !== 1) {
+      m3Selected = { r, c };
+      renderM3Board();
+      return;
+    }
+
+    const a = m3Selected;
+    const b = { r, c };
+    m3Selected = null;
+    m3Animating = true;
+
+    swapCells(a, b);
+    renderM3Board();
+    await sleep(200);
+
+    const matches = findAllMatches();
+    if (matches.length === 0) {
+      // Ungültiger Zug -> animiert zurückschnappen
       swapCells(a, b);
-      renderM3();
-      await sleep(220);
-
-      const matches = findMatches();
-      if (matches.matched.size === 0) {
-        swapCells(a, b);
-        renderM3();
-        await sleep(200);
-        busy = false;
-        return;
-      }
-
-      m3Moves--;
-      await resolveCascade(matches, b);
-      updateM3Hud();
-
-      if (m3Score >= m3Goal) {
-        const reward = 50 + m3Level * 15;
-        document.getElementById("m3Status").textContent = `🎉 Level ${m3Level} geschafft! +${reward} Punkte!`;
-        await addPoints(reward);
-        m3Level++;
-        await sleep(1100);
-        initMatch3();
-      } else if (m3Moves <= 0) {
-        document.getElementById("m3Status").textContent = "😢 Keine Züge mehr! Nutze ❤️ +5 Züge oder mische neu.";
-      }
-      busy = false;
+      renderM3Board();
+      await sleep(180);
+      m3Animating = false;
+      return;
     }
 
-    function swapCells(a, b) {
-      const tmp = board[a.r][a.c];
-      board[a.r][a.c] = board[b.r][b.c];
-      board[b.r][b.c] = tmp;
-    }
+    m3Moves--;
+    document.getElementById("m3Moves").textContent = m3Moves;
+    await resolveMatchesChain(matches, b);
+    m3Animating = false;
+    checkM3EndState();
+  }
 
-    function findMatches() {
-      const matched = new Set();
-      const specialsToCreate = [];
+  function swapCells(a, b) {
+    const tmp = m3Board[a.r][a.c];
+    m3Board[a.r][a.c] = m3Board[b.r][b.c];
+    m3Board[b.r][b.c] = tmp;
+  }
 
-      // Horizontal
-      for (let r = 0; r < m3Size; r++) {
-        let run = 1;
-        for (let c = 1; c <= m3Size; c++) {
-          const cur = c < m3Size ? board[r][c] : null;
-          const prev = board[r][c-1];
-          if (cur && !cur.crate && !prev.crate && cur.gem === prev.gem) {
-            run++;
-          } else {
-            if (run >= 3) {
-              for (let k = c - run; k < c; k++) matched.add(`${r},${k}`);
-              if (run === 4) specialsToCreate.push({ r, c: c - 2, type: "row", gem: prev.gem });
-              if (run >= 5) specialsToCreate.push({ r, c: c - 3, type: "bomb", gem: prev.gem });
-            }
-            run = 1;
-          }
+  function findAllMatches() {
+    const groups = [];
+    // Horizontal
+    for (let r = 0; r < m3Rows; r++) {
+      let run = [];
+      for (let c = 0; c < m3Cols; c++) {
+        const cur = m3Board[r][c];
+        if (!cur.hole && !cur.crate && (run.length === 0 || m3Board[run[0].r][run[0].c].gem === cur.gem)) {
+          run.push({ r, c });
+        } else {
+          if (run.length >= 3) groups.push({ cells: run, dir: "h" });
+          run = (!cur.hole && !cur.crate) ? [{ r, c }] : [];
         }
       }
-      // Vertikal
-      for (let c = 0; c < m3Size; c++) {
-        let run = 1;
-        for (let r = 1; r <= m3Size; r++) {
-          const cur = r < m3Size ? board[r][c] : null;
-          const prev = board[r-1][c];
-          if (cur && !cur.crate && !prev.crate && cur.gem === prev.gem) {
-            run++;
-          } else {
-            if (run >= 3) {
-              for (let k = r - run; k < r; k++) matched.add(`${k},${c}`);
-              if (run === 4) specialsToCreate.push({ r: r - 2, c, type: "row", gem: prev.gem });
-              if (run >= 5) specialsToCreate.push({ r: r - 3, c, type: "bomb", gem: prev.gem });
-            }
-            run = 1;
-          }
+      if (run.length >= 3) groups.push({ cells: run, dir: "h" });
+    }
+    // Vertikal
+    for (let c = 0; c < m3Cols; c++) {
+      let run = [];
+      for (let r = 0; r < m3Rows; r++) {
+        const cur = m3Board[r][c];
+        if (!cur.hole && !cur.crate && (run.length === 0 || m3Board[run[0].r][run[0].c].gem === cur.gem)) {
+          run.push({ r, c });
+        } else {
+          if (run.length >= 3) groups.push({ cells: run, dir: "v" });
+          run = (!cur.hole && !cur.crate) ? [{ r, c }] : [];
         }
       }
-      return { matched, specialsToCreate };
+      if (run.length >= 3) groups.push({ cells: run, dir: "v" });
     }
+    return groups;
+  }
 
-    async function resolveCascade(matchInfo) {
-      let current = matchInfo;
-      const numColors = stufe === "kind" ? 4 : (stufe === "jugend" ? 5 : 6);
+  async function resolveMatchesChain(initialGroups, focusPos) {
+    let groups = initialGroups;
+    let combo = 1;
+    const gemCount = stufe === "kind" ? 4 : (stufe === "jugend" ? 5 : 6);
 
-      while (current.matched.size > 0) {
-        // Spezialsteine auslösen, falls getroffen
-        const extra = new Set();
-        current.matched.forEach(key => {
-          const [r, c] = key.split(",").map(Number);
-          const cell = board[r][c];
-          if (cell.special === "row") {
-            for (let cc = 0; cc < m3Size; cc++) extra.add(`${r},${cc}`);
-          } else if (cell.special === "bomb") {
-            for (let rr = Math.max(0, r-1); rr <= Math.min(m3Size-1, r+1); rr++) {
-              for (let cc = Math.max(0, c-1); cc <= Math.min(m3Size-1, c+1); cc++) extra.add(`${rr},${cc}`);
-            }
-          }
-          // Benachbarte Kisten aufbrechen
-          [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr, nc]) => {
-            if (nr >= 0 && nr < m3Size && nc >= 0 && nc < m3Size && board[nr][nc].crate) {
-              extra.add(`${nr},${nc}`);
-            }
+    while (groups.length > 0) {
+      const popSet = new Set();
+      const spawnSpecials = [];
+
+      groups.forEach(g => {
+        if (g.cells.length >= 4) {
+          const target = g.cells.find(p => focusPos && p.r === focusPos.r && p.c === focusPos.c) || g.cells[1];
+          spawnSpecials.push({
+            r: target.r,
+            c: target.c,
+            gem: m3Board[target.r][target.c].gem,
+            type: g.cells.length >= 5 ? "bomb" : (g.dir === "h" ? "row" : "col")
           });
-        });
-        extra.forEach(k => current.matched.add(k));
+        }
+        g.cells.forEach(p => addPopWithSpecials(p.r, p.c, popSet));
+      });
 
-        // Platz-Animation abspielen
-        renderM3(current.matched);
-        await sleep(230);
-
-        const gained = current.matched.size * 25 * m3Combo;
-        m3Score += gained;
-        document.getElementById("m3Status").textContent = m3Combo > 1
-          ? `🔥 ${m3Combo}x Kettenreaktion! +${gained} Punkte!`
-          : `✨ +${gained} Punkte!`;
-
-        // Felder leeren oder Eis auftauen
-        current.matched.forEach(key => {
-          const [r, c] = key.split(",").map(Number);
-          if (board[r][c].ice) {
-            board[r][c].ice = false;
-          } else {
-            board[r][c] = null;
-          }
-        });
-
-        // Neue Spezialsteine platzieren
-        current.specialsToCreate.forEach(sp => {
-          if (!board[sp.r][sp.c]) {
-            board[sp.r][sp.c] = { gem: sp.gem, ice: false, crate: false, special: sp.type, anim: "dropping" };
-          }
-        });
-
-        // Schwerkraft & Nachrutschen
-        for (let c = 0; c < m3Size; c++) {
-          let writeRow = m3Size - 1;
-          for (let r = m3Size - 1; r >= 0; r--) {
-            if (board[r][c]) {
-              if (writeRow !== r) {
-                board[writeRow][c] = board[r][c];
-                board[writeRow][c].anim = "dropping";
-                board[r][c] = null;
-              }
-              writeRow--;
+      // Angrenzende Eis-Felder & Kisten beschädigen
+      const adjacentChecked = new Set();
+      popSet.forEach(key => {
+        const [rr, cc] = key.split(",").map(Number);
+        const cell = m3Board[rr][cc];
+        if (cell.ice > 0) {
+          cell.ice--;
+          incrementGoal("ice", 1);
+        }
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
+          const nr = rr + dr, nc = cc + dc;
+          const nKey = `${nr},${nc}`;
+          if (nr >= 0 && nr < m3Rows && nc >= 0 && nc < m3Cols && !adjacentChecked.has(nKey)) {
+            adjacentChecked.add(nKey);
+            if (m3Board[nr][nc].crate) {
+              m3Board[nr][nc].crate = false;
+              popSet.add(nKey);
+              incrementGoal("crate", 1);
             }
           }
-          for (let r = writeRow; r >= 0; r--) {
-            board[r][c] = {
-              gem: GEMS[Math.floor(Math.random() * numColors)],
-              ice: false, crate: false, special: null, anim: "dropping"
-            };
+        });
+      });
+
+      // Sammel-Ziele für abgeräumte Edelsteine hochzählen
+      popSet.forEach(key => {
+        const [rr, cc] = key.split(",").map(Number);
+        const cell = m3Board[rr][cc];
+        if (!cell.hole && !cell.crate) {
+          incrementGoal("gem", 1, cell.gem);
+        }
+      });
+
+      renderM3Goals();
+      renderM3Board(popSet, null);
+      if (combo > 1) {
+        document.getElementById("m3StatusMsg").textContent = `🔥 ${combo}x Ketten-Kombo!`;
+      }
+      await sleep(230);
+
+      // Zellen leeren
+      popSet.forEach(key => {
+        const [rr, cc] = key.split(",").map(Number);
+        m3Board[rr][cc].gem = -1;
+        m3Board[rr][cc].special = "";
+      });
+
+      // Spezialsteine einsetzen
+      spawnSpecials.forEach(sp => {
+        if (!m3Board[sp.r][sp.c].hole && !m3Board[sp.r][sp.c].crate) {
+          m3Board[sp.r][sp.c].gem = sp.gem;
+          m3Board[sp.r][sp.c].special = sp.type;
+        }
+      });
+
+      // Nachrutschen von oben
+      const dropSet = new Set();
+      for (let c = 0; c < m3Cols; c++) {
+        let writeR = m3Rows - 1;
+        for (let r = m3Rows - 1; r >= 0; r--) {
+          if (m3Board[r][c].hole || m3Board[r][c].crate) {
+            writeR = r - 1;
+            continue;
+          }
+          if (m3Board[r][c].gem !== -1) {
+            if (writeR !== r) {
+              m3Board[writeR][c].gem = m3Board[r][c].gem;
+              m3Board[writeR][c].special = m3Board[r][c].special;
+              m3Board[r][c].gem = -1;
+              m3Board[r][c].special = "";
+              dropSet.add(`${writeR},${c}`);
+            }
+            writeR--;
           }
         }
+        for (let r = writeR; r >= 0; r--) {
+          if (m3Board[r][c].hole || m3Board[r][c].crate) continue;
+          m3Board[r][c].gem = Math.floor(Math.random() * gemCount);
+          m3Board[r][c].special = "";
+          dropSet.add(`${r},${c}`);
+        }
+      }
 
-        renderM3();
-        updateM3Hud();
-        await sleep(250);
-        m3Combo++;
-        current = findMatches();
+      renderM3Board(null, dropSet);
+      await sleep(230);
+
+      focusPos = null;
+      groups = findAllMatches();
+      combo++;
+    }
+  }
+
+  function addPopWithSpecials(r, c, popSet) {
+    const key = `${r},${c}`;
+    if (popSet.has(key)) return;
+    const cell = m3Board[r][c];
+    if (cell.hole || cell.crate) return;
+    popSet.add(key);
+
+    if (cell.special === "row") {
+      for (let cc = 0; cc < m3Cols; cc++) addPopWithSpecials(r, cc, popSet);
+    } else if (cell.special === "col") {
+      for (let rr = 0; rr < m3Rows; rr++) addPopWithSpecials(rr, c, popSet);
+    } else if (cell.special === "bomb") {
+      for (let rr = Math.max(0, r - 1); rr <= Math.min(m3Rows - 1, r + 1); rr++) {
+        for (let cc = Math.max(0, c - 1); cc <= Math.min(m3Cols - 1, c + 1); cc++) {
+          addPopWithSpecials(rr, cc, popSet);
+        }
       }
     }
+  }
 
-    function useM3Hint() {
-      if (!spendCoins(25)) return;
-      for (let r = 0; r < m3Size; r++) {
-        for (let c = 0; c < m3Size; c++) {
-          if (board[r][c].crate) continue;
-          for (const [nr, nc] of [[r, c+1], [r+1, c]]) {
-            if (nr < m3Size && nc < m3Size && !board[nr][nc].crate) {
-              swapCells({r, c}, {r: nr, c: nc});
-              const ok = findMatches().matched.size > 0;
-              swapCells({r, c}, {r: nr, c: nc});
-              if (ok) {
-                hintCells = [{r, c}, {r: nr, c: nc}];
-                renderM3();
-                return;
-              }
+  function incrementGoal(type, amount, gemIdx = -1) {
+    m3Goals.forEach(g => {
+      if (g.type === type && (type !== "gem" || g.gemIdx === gemIdx)) {
+        g.current += amount;
+      }
+    });
+  }
+
+  function checkM3EndState() {
+    const allDone = m3Goals.every(g => g.current >= g.target);
+    if (allDone) {
+      m3LevelFinished = true;
+      const pts = 18 + Math.floor(m3CurrentLevel / 5) * 2;
+      const coins = 8 + Math.floor(m3CurrentLevel / 10) * 2;
+      addPointsAndCoins(pts, coins);
+      document.getElementById("m3StatusMsg").textContent = `🎉 Level ${m3CurrentLevel} geschafft! (+${pts} Pkt, +${coins} 🪙)`;
+      setTimeout(() => initM3Level(m3CurrentLevel + 1), 1600);
+      return;
+    }
+    if (m3Moves <= 0) {
+      m3LevelFinished = true;
+      document.getElementById("m3StatusMsg").textContent = `❌ Keine Züge mehr! Nutze ❤️ +5 Züge oder starte neu.`;
+    }
+  }
+
+  function useM3Hint() {
+    if (m3Animating) return;
+    const inv = getInv();
+    if ((inv.hints || 0) <= 0) {
+      document.getElementById("m3StatusMsg").textContent = "Keine 💡 Tipps mehr im Inventar!";
+      return;
+    }
+    for (let r = 0; r < m3Rows; r++) {
+      for (let c = 0; c < m3Cols; c++) {
+        if (m3Board[r][c].hole || m3Board[r][c].crate) continue;
+        for (const [dr, dc] of [[0,1],[1,0]]) {
+          const nr = r + dr, nc = c + dc;
+          if (nr < m3Rows && nc < m3Cols && !m3Board[nr][nc].hole && !m3Board[nr][nc].crate) {
+            swapCells({r,c}, {r:nr,c:nc});
+            const found = findAllMatches().length > 0;
+            swapCells({r,c}, {r:nr,c:nc});
+            if (found) {
+              inv.hints--;
+              saveInv(inv);
+              renderM3Board(null, null, new Set([`${r},${c}`, `${nr},${nc}`]));
+              return;
             }
           }
         }
       }
     }
+  }
 
-    function useM3ExtraMoves() {
-      if (!spendCoins(40)) return;
-      m3Moves += 5;
-      updateM3Hud();
+  function useM3ExtraMoves() {
+    const inv = getInv();
+    if ((inv.lives || 0) <= 0) {
+      document.getElementById("m3StatusMsg").textContent = "Keine ❤️ Extra-Leben mehr im Inventar!";
+      return;
     }
+    inv.lives--;
+    saveInv(inv);
+    m3Moves += 5;
+    m3LevelFinished = false;
+    document.getElementById("m3Moves").textContent = m3Moves;
+    document.getElementById("m3StatusMsg").textContent = "❤️ +5 Extra-Züge aktiviert!";
+  }
 
-    function sleep(ms) { return new Promise(res => setTimeout(res, ms)); }
+  function sleep(ms) { return new Promise(res => setTimeout(res, ms)); }
 
-    /* ================= 2. SUDOKU PRO ================= */
-    const BASE_SUDOKU = [
+  /* --- SUDOKU PRO (NOTIZ-MODUS & 3-FEHLER-LIMIT) --- */
+  let sudLevel = 1, sudSol = [], sudGrid = [], sudGiven = [], sudNotes = [], sudSel = null, sudNoteMode = false, sudMistakes = 0;
+
+  function initSudoku(lvl) {
+    sudLevel = lvl;
+    sudMistakes = 0;
+    sudSel = null;
+    document.getElementById("sudLevel").textContent = lvl;
+    document.getElementById("sudMistakes").textContent = "0";
+    document.getElementById("sudStatus").textContent = "Wähle ein Feld und eine Zahl!";
+
+    const base = [
       [5,3,4,6,7,8,9,1,2],[6,7,2,1,9,5,3,4,8],[1,9,8,3,4,2,5,6,7],
       [8,5,9,7,6,1,4,2,3],[4,2,6,8,5,3,7,9,1],[7,1,3,9,2,4,8,5,6],
       [9,6,1,5,3,7,2,8,4],[2,8,7,4,1,9,6,3,5],[3,4,5,2,8,6,1,7,9]
     ];
-    let sSol = [], sBoard = [], sGiven = [], sNotes = [], sSel = null, sErrors = 0, noteMode = false;
+    const map = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+    sudSol = base.map(row => row.map(v => map[v - 1]));
+    sudGrid = sudSol.map(r => [...r]);
+    sudGiven = Array.from({ length: 9 }, () => Array(9).fill(true));
+    sudNotes = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
 
-    function initSudoku() {
-      sErrors = 0; sSel = null;
-      const map = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
-      sSol = BASE_SUDOKU.map(row => row.map(v => map[v - 1]));
-      const holes = stufe === "kind" ? 26 : (stufe === "jugend" ? 38 : 48);
-      document.getElementById("sAgeLabel").textContent = stufe === "kind" ? "Kindesalter" : (stufe === "jugend" ? "Jugendalter" : "Erwachsenenalter");
-
-      sBoard = sSol.map(r => [...r]);
-      sGiven = Array.from({length: 9}, () => Array(9).fill(true));
-      sNotes = Array.from({length: 9}, () => Array.from({length: 9}, () => new Set()));
-
-      let removed = 0;
-      while (removed < holes) {
-        const r = Math.floor(Math.random() * 9), c = Math.floor(Math.random() * 9);
-        if (sBoard[r][c] !== 0) { sBoard[r][c] = 0; sGiven[r][c] = false; removed++; }
+    const blanks = stufe === "kind" ? 26 : (stufe === "jugend" ? 38 : 48);
+    let removed = 0;
+    while (removed < blanks) {
+      const r = Math.floor(Math.random() * 9);
+      const c = Math.floor(Math.random() * 9);
+      if (sudGiven[r][c]) {
+        sudGiven[r][c] = false;
+        sudGrid[r][c] = 0;
+        removed++;
       }
-      document.getElementById("sudokuMsg").textContent = "";
-      renderSudoku();
     }
+    renderSudoku();
+  }
 
-    function toggleNoteMode() {
-      noteMode = !noteMode;
-      const btn = document.getElementById("noteToggleBtn");
-      btn.textContent = noteMode ? "✏️ Notiz-Modus: AN" : "✏️ Notiz-Modus: AUS";
-      btn.classList.toggle("active", noteMode);
-    }
+  function renderSudoku() {
+    const el = document.getElementById("sudokuGrid");
+    el.innerHTML = "";
+    const selVal = (sudSel && sudGrid[sudSel.r][sudSel.c]) ? sudGrid[sudSel.r][sudSel.c] : 0;
 
-    function renderSudoku() {
-      document.getElementById("sErrLabel").textContent = `${sErrors} / 3`;
-      const grid = document.getElementById("sudokuGrid");
-      grid.innerHTML = "";
-      for (let r = 0; r < 9; r++) {
-        for (let c = 0; c < 9; c++) {
-          const div = document.createElement("div");
-          div.className = "s-cell";
-          if (r === 2 || r === 5) div.classList.add("b-bottom");
-          if (sGiven[r][c]) div.classList.add("given");
-          if (sSel && sSel.r === r && sSel.c === c) div.classList.add("selected");
-          const val = sBoard[r][c];
-          if (val !== 0) {
-            div.textContent = val;
-            if (!sGiven[r][c] && val !== sSol[r][c]) div.classList.add("error");
-          } else if (sNotes[r][c].size > 0) {
-            const nm = document.createElement("div");
-            nm.className = "notes-mini";
-            for (let n = 1; n <= 9; n++) {
-              const sp = document.createElement("span");
-              sp.textContent = sNotes[r][c].has(n) ? n : "";
-              nm.appendChild(sp);
-            }
-            div.appendChild(nm);
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const d = document.createElement("div");
+        d.className = "s-cell";
+        if (c === 2 || c === 5) d.classList.add("b-right");
+        if (r === 2 || r === 5) d.classList.add("b-bottom");
+        if (sudGiven[r][c]) d.classList.add("given");
+        else if (sudGrid[r][c] !== 0) d.classList.add("user-val");
+        if (sudSel && sudSel.r === r && sudSel.c === c) d.classList.add("selected");
+        else if (selVal && sudGrid[r][c] === selVal) d.classList.add("same-num");
+
+        if (sudGrid[r][c] !== 0) {
+          d.textContent = sudGrid[r][c];
+        } else if (sudNotes[r][c].size > 0) {
+          const ng = document.createElement("div");
+          ng.className = "notes-grid";
+          for (let n = 1; n <= 9; n++) {
+            const sp = document.createElement("span");
+            sp.textContent = sudNotes[r][c].has(n) ? n : "";
+            ng.appendChild(sp);
           }
-          div.onclick = () => { sSel = { r, c }; renderSudoku(); };
-          grid.appendChild(div);
+          d.appendChild(ng);
         }
+        d.onclick = () => { sudSel = { r, c }; renderSudoku(); };
+        el.appendChild(d);
       }
     }
+  }
 
-    function inputSudokuNum(n) {
-      if (!sSel || sGiven[sSel.r][sSel.c] || sErrors >= 3) return;
-      const { r, c } = sSel;
-      if (noteMode) {
-        if (sNotes[r][c].has(n)) sNotes[r][c].delete(n); else sNotes[r][c].add(n);
-        renderSudoku();
+  function toggleNoteMode() {
+    sudNoteMode = !sudNoteMode;
+    const btn = document.getElementById("noteToggleBtn");
+    btn.textContent = sudNoteMode ? "✏️ Notizen: AN" : "✏️ Notizen: AUS";
+    btn.classList.toggle("btn-active-tool", sudNoteMode);
+  }
+
+  function inputSudokuNum(num) {
+    if (!sudSel) return;
+    const { r, c } = sudSel;
+    if (sudGiven[r][c]) return;
+
+    if (num === 0) {
+      sudGrid[r][c] = 0;
+      sudNotes[r][c].clear();
+      renderSudoku();
+      return;
+    }
+
+    if (sudNoteMode) {
+      if (sudGrid[r][c] !== 0) return;
+      if (sudNotes[r][c].has(num)) sudNotes[r][c].delete(num);
+      else sudNotes[r][c].add(num);
+      renderSudoku();
+      return;
+    }
+
+    if (sudSol[r][c] === num) {
+      sudGrid[r][c] = num;
+      sudNotes[r][c].clear();
+      // Notizen in Zeile, Spalte & Block bereinigen
+      for (let i = 0; i < 9; i++) {
+        sudNotes[r][i].delete(num);
+        sudNotes[i][c].delete(num);
+      }
+      const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+      for (let rr = br; rr < br + 3; rr++) {
+        for (let cc = bc; cc < bc + 3; cc++) sudNotes[rr][cc].delete(num);
+      }
+      renderSudoku();
+      if (sudGrid.every((row, rr) => row.every((v, cc) => v === sudSol[rr][cc]))) {
+        const pts = stufe === "kind" ? 15 : (stufe === "jugend" ? 22 : 30);
+        const coins = 10;
+        addPointsAndCoins(pts, coins);
+        document.getElementById("sudStatus").textContent = `🎉 Sudoku gelöst! (+${pts} Pkt, +${coins} 🪙)`;
+      }
+    } else {
+      const inv = getInv();
+      if ((inv.shields || 0) > 0) {
+        inv.shields--;
+        saveInv(inv);
+        document.getElementById("sudStatus").textContent = "🛡️ Dein Fehler-Schild hat diesen Patzer abgefangen!";
         return;
       }
-      sBoard[r][c] = n;
-      sNotes[r][c].clear();
-      if (n !== sSol[r][c]) {
-        sErrors++;
-        if (sErrors >= 3) document.getElementById("sudokuMsg").textContent = "❌ 3 Fehler erreicht! Starte ein neues Sudoku.";
-      } else {
-        for (let i = 0; i < 9; i++) { sNotes[r][i].delete(n); sNotes[i][c].delete(n); }
-        if (sBoard.every((row, rr) => row.every((v, cc) => v === sSol[rr][cc]))) {
-          document.getElementById("sudokuMsg").textContent = "🎉 Sudoku gelöst! +80 Punkte!";
-          addPoints(80);
+      sudMistakes++;
+      document.getElementById("sudMistakes").textContent = sudMistakes;
+      document.getElementById("sudStatus").textContent = `❌ Falsche Zahl! (${sudMistakes} / 3 Fehler)`;
+      if (sudMistakes >= 3) {
+        document.getElementById("sudStatus").textContent = "💥 3 Fehler erreicht – neues Sudoku wird gestartet!";
+        setTimeout(() => initSudoku(sudLevel), 1400);
+      }
+    }
+  }
+
+  function useSudokuHint() {
+    const inv = getInv();
+    if ((inv.hints || 0) <= 0) {
+      document.getElementById("sudStatus").textContent = "Keine 💡 Tipps mehr im Inventar!";
+      return;
+    }
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (sudGrid[r][c] === 0) {
+          inv.hints--;
+          saveInv(inv);
+          sudSel = { r, c };
+          const prevNote = sudNoteMode;
+          sudNoteMode = false;
+          inputSudokuNum(sudSol[r][c]);
+          sudNoteMode = prevNote;
+          return;
         }
       }
-      renderSudoku();
     }
+  }
 
-    function useSudokuHint() {
-      if (!spendCoins(30)) return;
-      for (let r = 0; r < 9; r++) {
-        for (let c = 0; c < 9; c++) {
-          if (sBoard[r][c] !== sSol[r][c]) {
-            sBoard[r][c] = sSol[r][c];
-            sGiven[r][c] = true;
-            renderSudoku();
-            return;
-          }
-        }
-      }
+  /* --- ANSICHT-UMSCHALTER & WEIHNACHTS-SYNC --- */
+  let subXmas = localStorage.getItem("msw_xmas") !== "off";
+  function setViewMode(m) {
+    localStorage.setItem("msw_view", m);
+    document.body.classList.remove("view-pc", "view-mobile");
+    if (m === "pc") document.body.classList.add("view-pc");
+    if (m === "mobile") document.body.classList.add("view-mobile");
+    ["viewAutoBtn", "viewMobBtn", "viewPcBtn"].forEach(id => document.getElementById(id).classList.remove("active-view"));
+    if (m === "auto") document.getElementById("viewAutoBtn").classList.add("active-view");
+    if (m === "mobile") document.getElementById("viewMobBtn").classList.add("active-view");
+    if (m === "pc") document.getElementById("viewPcBtn").classList.add("active-view");
+    if (m3Board.length > 0) renderM3Board();
+  }
+  function toggleSubXmas() {
+    subXmas = !subXmas;
+    localStorage.setItem("msw_xmas", subXmas ? "on" : "off");
+    applySubXmas();
+  }
+  function applySubXmas() {
+    document.body.classList.toggle("xmas-mode", subXmas);
+    document.getElementById("xmasSubBtn").textContent = subXmas ? "🎄 AN" : "❄️ AUS";
+  }
+
+  const sc = document.getElementById("snowLayer"), sctx = sc.getContext("2d");
+  let sf = Array.from({ length: 55 }, () => ({
+    x: Math.random() * innerWidth,
+    y: Math.random() * innerHeight,
+    r: 1.5 + Math.random() * 2.5,
+    s: 0.7 + Math.random() * 1.2
+  }));
+  function renderSnow() {
+    sc.width = innerWidth;
+    sc.height = innerHeight;
+    if (subXmas) {
+      sctx.fillStyle = "rgba(255,255,255,0.82)";
+      sctx.beginPath();
+      sf.forEach(f => {
+        f.y += f.s;
+        if (f.y > sc.height) f.y = -5;
+        sctx.moveTo(f.x, f.y);
+        sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      });
+      sctx.fill();
     }
+    requestAnimationFrame(renderSnow);
+  }
 
-    const pad = document.getElementById("sudokuNumpad");
-    for (let n = 1; n <= 9; n++) {
-      const b = document.createElement("button");
-      b.className = "btn num-btn"; b.textContent = n;
-      b.onclick = () => inputSudokuNum(n);
-      pad.appendChild(b);
-    }
-
-    /* ================= WEIHNACHTS-SYNC ================= */
-    const sCanvas = document.getElementById("snowCanvas");
-    const sCtx = sCanvas.getContext("2d");
-    let flakes = [];
-    function resizeSnow() { sCanvas.width = window.innerWidth; sCanvas.height = window.innerHeight; }
-    window.addEventListener("resize", resizeSnow); resizeSnow();
-    for (let i = 0; i < 55; i++) flakes.push({ x: Math.random()*sCanvas.width, y: Math.random()*sCanvas.height, r: 1.5+Math.random()*2.5, s: 0.6+Math.random()*1.2, d: Math.random()*6 });
-    function renderSnow() {
-      const active = localStorage.getItem("msw_xmas") !== "off";
-      document.body.classList.toggle("xmas-mode", active);
-      sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
-      if (active) {
-        sCtx.fillStyle = "rgba(255,255,255,0.8)"; sCtx.beginPath();
-        flakes.forEach(f => { f.y += f.s; f.x += Math.sin(f.d += 0.015)*0.5; if (f.y > sCanvas.height) f.y = -5; sCtx.moveTo(f.x, f.y); sCtx.arc(f.x, f.y, f.r, 0, Math.PI*2); });
-        sCtx.fill();
-      }
-      requestAnimationFrame(renderSnow);
-    }
-
-    updateHeader();
-    initMatch3();
-    initSudoku();
-    renderSnow();
-  </script>
+  updateHud();
+  setViewMode(localStorage.getItem("msw_view") || "auto");
+  applySubXmas();
+  initM3Level(m3CurrentLevel);
+  initSudoku(1);
+  renderSnow();
+</script>
 </body>
 </html>

@@ -3,781 +3,607 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>🕹️ Arcade & Action – Müllers Spielewelt</title>
+  <title>Arcade & Action – Müllers Spielewelt</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: rgba(30, 41, 59, 0.88);
-      --accent: #38bdf8;
-      --gold: #fbbf24;
-      --text: #f8fafc;
-      --maxw: 760px;
-    }
-    body.view-mobile { --maxw: 440px; }
-    body.view-pc { --maxw: 880px; }
-
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 14px; color: var(--text);
-      background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 100%);
-      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      margin: 0; font-family: system-ui, -apple-system, sans-serif; color: #f8fafc;
+      background: #0f172a url('vulkan_hintergrund.png') center/cover fixed no-repeat;
+      min-height: 100vh; padding: 14px;
     }
-    .container { width: 100%; max-width: var(--maxw); transition: max-width 0.25s ease; }
-
+    .wrap {
+      max-width: 960px; margin: 0 auto;
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px);
+      border: 1px solid #334155; border-radius: 18px; padding: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    }
+    body.view-pc .wrap { max-width: 1040px !important; }
+    body.view-mobile .wrap { max-width: 440px !important; }
+    body.xmas-mode .wrap {
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 0 24px rgba(220, 38, 38, 0.25);
+    }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 8px; background: var(--card); border: 1px solid #334155;
-      border-radius: 14px; padding: 10px 14px; margin-bottom: 12px;
-      backdrop-filter: blur(8px);
+      gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #334155; margin-bottom: 14px;
     }
-    .btn {
-      background: #1e293b; color: #fff; border: 1px solid #475569;
-      padding: 7px 12px; border-radius: 10px; cursor: pointer; font-weight: 700;
-      font-size: 0.85rem; transition: 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    .home-btn {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;
+      text-decoration: none; padding: 8px 14px; border-radius: 10px;
+      font-weight: 800; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid #60a5fa;
     }
-    .btn:hover { background: #334155; border-color: var(--accent); }
-    .btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; }
-    .btn.gold { background: linear-gradient(135deg, #d97706, #b45309); border-color: #fde68a; }
-
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .panel {
-      background: var(--card); border: 1px solid #334155; border-radius: 16px;
-      padding: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); backdrop-filter: blur(8px);
-    }
-    .hud {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 8px; background: rgba(15, 23, 42, 0.75); padding: 8px 12px;
-      border-radius: 12px; border: 1px solid #334155; margin-bottom: 10px; font-size: 0.9rem;
-    }
-    .fever-bar-wrap {
-      width: 100%; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 6px;
-    }
-    .fever-bar {
-      height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #ef4444, #ec4899); transition: width 0.2s;
-    }
-    canvas.game-canvas {
-      display: block; margin: 0 auto; border-radius: 14px; border: 2px solid #475569;
-      background: radial-gradient(circle at 50% 20%, #1e293b, #020617);
-      width: 100%; height: auto; touch-action: none; cursor: crosshair;
-    }
+    .hud-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; font-weight: 700; }
+    .pill { background: #1e293b; border: 1px solid #475569; padding: 5px 10px; border-radius: 999px; }
     .controls-row {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 14px;
     }
-    .legend {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
-      font-size: 0.78rem; color: #cbd5e1; margin-top: 8px;
+    .tabs, .view-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn {
+      background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+      padding: 8px 13px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.86rem;
     }
-
-    /* Weihnachts-Modus Sync */
-    body.xmas-mode .panel, body.xmas-mode .topbar {
-      border-color: rgba(251, 191, 36, 0.55);
-      box-shadow: 0 0 18px rgba(220, 38, 38, 0.22);
+    .btn.active { background: #f59e0b; color: #0f172a; border-color: #fde68a; }
+    .game-box { display: none; text-align: center; }
+    .game-box.active { display: block; }
+    canvas.game-cv {
+      background: radial-gradient(circle at top, #1e293b, #090d16);
+      border: 2px solid #475569; border-radius: 14px; max-width: 100%; height: auto;
+      touch-action: none; display: block; margin: 10px auto;
     }
-    #snowCanvas {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      pointer-events: none; z-index: 9997;
+    .status-banner {
+      background: #1e293b; border: 1px solid #f59e0b; color: #fde68a;
+      padding: 10px; border-radius: 10px; font-weight: 800; margin: 8px auto; max-width: 520px;
+      display: none;
     }
+    #snowLayer { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
   </style>
 </head>
 <body>
-  <canvas id="snowCanvas"></canvas>
-  <div class="container">
-    <div class="topbar">
-      <a href="index.html" class="btn">🏠 Startseite</a>
-      <div style="display:flex; gap:4px; align-items:center;">
-        <span style="font-size:0.78rem; color:#94a3b8;">Ansicht:</span>
-        <button class="btn active" id="viewAutoBtn" onclick="setViewMode('auto')">Auto</button>
-        <button class="btn" id="viewMobBtn" onclick="setViewMode('mobile')">📱 Handy</button>
-        <button class="btn" id="viewPcBtn" onclick="setViewMode('pc')">🖥️ PC</button>
-      </div>
-      <div style="font-weight:800; color:var(--gold);">
-        👤 <span id="playerName">Gast</span> | 🏆 <span id="globalPts">0</span>
-      </div>
-    </div>
-
-    <div class="tabs">
-      <button class="btn active" id="tabBubble" onclick="switchGame('bubble')">🫧 Bubble Shooter 3D</button>
-      <button class="btn" id="tabBreakout" onclick="switchGame('breakout')">🧱 Breakout Pro</button>
-    </div>
-
-    <!-- BUBBLE SHOOTER -->
-    <div id="secBubble" class="panel">
-      <div class="hud">
-        <div>Level: <strong id="bsLevel">1</strong></div>
-        <div>Punkte: <strong id="bsScore" style="color:#38bdf8;">0</strong></div>
-        <div>Schüsse: <strong id="bsShots" style="color:#fbbf24;">30</strong></div>
-        <div>Spezial: <strong id="bsSpecialLabel">Normal</strong></div>
-        <div class="fever-bar-wrap"><div class="fever-bar" id="bsFeverBar"></div></div>
-      </div>
-      <canvas id="bsCanvas" class="game-canvas" width="480" height="580"></canvas>
-      <div class="controls-row">
-        <button class="btn" onclick="swapBubble()">🔄 Kugel tauschen (<span id="bsNextColor">●</span>)</button>
-        <button class="btn gold" onclick="useBubbleLaserTip()">💡 Shop-Laser (<span id="shopTipsCount">0</span>)</button>
-        <button class="btn" onclick="initBubbleLevel(bsLevel)">↻ Level neu</button>
-      </div>
-      <div class="legend">
-        <span>💣 Bombe (Sprengt Umkreis)</span>
-        <span>🌈 Regenbogen (Passt immer)</span>
-        <span>⚡ Laser (Räumt Linie)</span>
-        <span>🧊 Eis (2 Treffer)</span>
-        <span>🪨 Stein (Nur Absturz!)</span>
-      </div>
-    </div>
-
-    <!-- BREAKOUT PRO -->
-    <div id="secBreakout" class="panel" style="display:none;">
-      <div class="hud">
-        <div>Level: <strong id="boLevel">1</strong> (<span id="boTier">Tier 1</span>)</div>
-        <div>Punkte: <strong id="boScore" style="color:#38bdf8;">0</strong></div>
-        <div>Leben: <strong id="boLives" style="color:#f87171;">❤️❤️❤️</strong></div>
-        <div>Status: <strong id="boBuffs" style="color:#a7f3d0;">Normal</strong></div>
-      </div>
-      <canvas id="boCanvas" class="game-canvas" width="560" height="440"></canvas>
-      <div class="controls-row">
-        <button class="btn gold" onclick="useBreakoutExtraLife()">❤️ Shop-Leben (<span id="shopLivesCount">0</span>)</button>
-        <button class="btn" onclick="initBreakoutLevel(boLevel)">↻ Level neu</button>
-      </div>
-      <div class="legend">
-        <span style="color:#4ade80;">[W] Breites Pad</span>
-        <span style="color:#38bdf8;">[M] Multiball</span>
-        <span style="color:#facc15;">[L] Laser</span>
-        <span style="color:#f87171;">[S] Mini-Pad (Debuff!)</span>
-        <span style="color:#fb7185;">[F] Turbo-Ball (Debuff!)</span>
-        <span style="color:#e879f9;">[U] Spiegel-Steuerung (Debuff!)</span>
-      </div>
+<canvas id="snowLayer"></canvas>
+<div class="wrap">
+  <div class="topbar">
+    <a href="index.html" class="home-btn">🏠 Startseite</a>
+    <div style="font-weight:900; font-size:1.1rem;">🕹️ Arcade & Action</div>
+    <div class="hud-pills">
+      <span class="pill" id="hudPlayer">👤 Gast</span>
+      <span class="pill" id="hudPts">🏆 0 Pkt</span>
+      <span class="pill" id="hudCoins">🪙 0</span>
     </div>
   </div>
 
+  <div class="controls-row">
+    <div class="tabs">
+      <button class="btn active" id="tabBubble" onclick="switchArcade('bubble')">🫧 Bubble Shooter 3D</button>
+      <button class="btn" id="tabBreakout" onclick="switchArcade('breakout')">🧱 Breakout Pro</button>
+    </div>
+    <div class="view-bar">
+      <button class="btn" id="vAuto" onclick="setView('auto')">Auto</button>
+      <button class="btn" id="vMobile" onclick="setView('mobile')">📱 Handy</button>
+      <button class="btn" id="vPc" onclick="setView('pc')">🖥️ PC</button>
+      <button class="btn" id="xmasBtn" onclick="toggleXmas()">🎄 AN</button>
+    </div>
+  </div>
+
+  <!-- BUBBLE SHOOTER -->
+  <div id="secBubble" class="game-box active">
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; align-items:center;">
+      <span class="pill" id="bbInfo">Level 1 | Schüsse: 25</span>
+      <button class="btn" onclick="swapBubble()">🔄 Kugel tauschen (<span id="bbNextLabel">Rot</span>)</button>
+      <button class="btn" onclick="useBubbleLaser()">💡 Laser-Hilfe</button>
+      <button class="btn" onclick="initBubble(bbLevel)">🔁 Neustart</button>
+    </div>
+    <div id="bbBanner" class="status-banner"></div>
+    <canvas id="bbCanvas" class="game-cv" width="480" height="540"></canvas>
+  </div>
+
+  <!-- BREAKOUT PRO -->
+  <div id="secBreakout" class="game-box">
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; align-items:center;">
+      <span class="pill" id="brkInfo">Level 1 (Tier 1) | Leben: 3</span>
+      <button class="btn" id="brkStartBtn" onclick="startBreakoutPlay()">▶️ Start / Weiter</button>
+      <button class="btn" onclick="initBreakout(brkLevel, true)">🔁 Level neu</button>
+    </div>
+    <div id="brkBanner" class="status-banner"></div>
+    <canvas id="brkCanvas" class="game-cv" width="520" height="460"></canvas>
+  </div>
+</div>
+
 <script>
-  const FIREBASE_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
+  const FB_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
   const player = localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player") || "Gast";
-  const stufe = localStorage.getItem("msw_age_group") || "erwachsen";
-  document.getElementById("playerName").textContent = player;
+  const ageGroup = localStorage.getItem("msw_age") || "erwachsen";
+  let activeTab = "bubble";
 
-  function setViewMode(mode) {
-    document.body.classList.remove("view-mobile", "view-pc");
-    ["viewAutoBtn", "viewMobBtn", "viewPcBtn"].forEach(id => document.getElementById(id).classList.remove("active"));
-    if (mode === "mobile") { document.body.classList.add("view-mobile"); document.getElementById("viewMobBtn").classList.add("active"); }
-    else if (mode === "pc") { document.body.classList.add("view-pc"); document.getElementById("viewPcBtn").classList.add("active"); }
-    else { document.getElementById("viewAutoBtn").classList.add("active"); }
-    localStorage.setItem("msw_view_arcade", mode);
+  function getScores() {
+    return JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
   }
-  setViewMode(localStorage.getItem("msw_view_arcade") || "auto");
-
   function updateHud() {
-    const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-    const entry = scores[player] || { points: 0 };
-    document.getElementById("globalPts").textContent = entry.points || 0;
-    const inv = JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tips":2,"lives":1}');
-    document.getElementById("shopTipsCount").textContent = inv.tips || 0;
-    document.getElementById("shopLivesCount").textContent = inv.lives || 0;
+    const db = getScores();
+    const u = db[player] || { points: 0, coins: 0 };
+    document.getElementById("hudPlayer").textContent = "👤 " + player;
+    document.getElementById("hudPts").textContent = "🏆 " + (u.points || 0) + " Pkt";
+    document.getElementById("hudCoins").textContent = "🪙 " + (u.coins || 0);
   }
-
-  async function addPoints(pts) {
-    if (!pts || pts <= 0) return;
-    const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-    if (!scores[player]) scores[player] = { points: 0, wort: 0, taktik: 0, arcade: 0, bereiche: {} };
-    scores[player].points = (Number(scores[player].points) || 0) + pts;
-    scores[player].arcade = (Number(scores[player].arcade) || 0) + pts;
-    if (!scores[player].bereiche) scores[player].bereiche = {};
-    scores[player].bereiche.arcade = (Number(scores[player].bereiche.arcade) || 0) + pts;
-    localStorage.setItem("msw_global_scores", JSON.stringify(scores));
+  async function rewardPlayer(pts, coins) {
+    if (pts <= 0 && coins <= 0) return;
+    const db = getScores();
+    if (!db[player]) db[player] = { points: 0, coins: 0, arcade: 0, bereiche: {} };
+    db[player].points = (db[player].points || 0) + pts;
+    db[player].coins = (db[player].coins || 0) + coins;
+    db[player].arcade = (db[player].arcade || 0) + pts;
+    if (!db[player].bereiche) db[player].bereiche = {};
+    db[player].bereiche.arcade = (db[player].bereiche.arcade || 0) + pts;
+    localStorage.setItem("msw_global_scores", JSON.stringify(db));
     updateHud();
     if (player !== "Gast") {
       try {
-        await fetch(`${FIREBASE_URL}/rangliste/${encodeURIComponent(player)}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(scores[player])
+        await fetch(`${FB_URL}/rangliste/${encodeURIComponent(player)}.json`, {
+          method: "PATCH", body: JSON.stringify(db[player])
         });
       } catch (e) {}
     }
   }
 
-  function switchGame(g) {
-    document.getElementById("secBubble").style.display = g === "bubble" ? "block" : "none";
-    document.getElementById("secBreakout").style.display = g === "breakout" ? "block" : "none";
-    document.getElementById("tabBubble").classList.toggle("active", g === "bubble");
-    document.getElementById("tabBreakout").classList.toggle("active", g === "breakout");
+  function switchArcade(tab) {
+    activeTab = tab;
+    brkRunning = false;
+    document.getElementById("secBubble").classList.toggle("active", tab === "bubble");
+    document.getElementById("secBreakout").classList.toggle("active", tab === "breakout");
+    document.getElementById("tabBubble").classList.toggle("active", tab === "bubble");
+    document.getElementById("tabBreakout").classList.toggle("active", tab === "breakout");
   }
 
-  /* ==================== 1. BUBBLE SHOOTER 3D ==================== */
-  const bsCanvas = document.getElementById("bsCanvas");
-  const bsCtx = bsCanvas.getContext("2d");
-  const BS_COLS = 11, BS_ROWS = 13, BS_R = 20;
-  const BS_COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7", "#ec4899"];
-  let bsGrid = [], bsLevel = 1, bsScore = 0, bsShots = 30, bsFever = 0, bsLaserTip = false;
-  let bsCur = null, bsNext = null, bsFlying = null, bsAimAngle = -Math.PI / 2;
-  let bsParticles = [], bsFalling = [];
-
-  function randomBubbleType(lvl) {
-    const maxCol = stufe === "kind" ? 4 : (stufe === "jugend" ? 5 : 6);
-    const color = BS_COLORS[Math.floor(Math.random() * maxCol)];
-    const roll = Math.random();
-    if (bsFever >= 100) { bsFever = 0; return { color: "#f97316", special: "bomb" }; }
-    if (roll < 0.08) return { color: "#f97316", special: "bomb" };
-    if (roll < 0.15) return { color: "#38bdf8", special: "rainbow" };
-    if (roll < 0.20) return { color: "#facc15", special: "laser" };
-    return { color, special: "normal" };
+  function setView(m) {
+    localStorage.setItem("msw_view", m);
+    document.body.classList.remove("view-pc", "view-mobile");
+    if (m === "pc") document.body.classList.add("view-pc");
+    if (m === "mobile") document.body.classList.add("view-mobile");
+    ["vAuto","vMobile","vPc"].forEach(id => document.getElementById(id).classList.remove("active"));
+    document.getElementById(m === "pc" ? "vPc" : m === "mobile" ? "vMobile" : "vAuto").classList.add("active");
   }
+  setView(localStorage.getItem("msw_view") || "auto");
 
-  function bsCellPos(r, c) {
-    const offset = (r % 2 === 1) ? BS_R : 0;
-    return { x: BS_R + 10 + c * (BS_R * 2) + offset, y: BS_R + 10 + r * (BS_R * 1.75) };
+  let xmasOn = localStorage.getItem("msw_xmas") !== "off";
+  function applyXmas() {
+    document.body.classList.toggle("xmas-mode", xmasOn);
+    document.getElementById("xmasBtn").textContent = xmasOn ? "🎄 AN" : "❄️ AUS";
   }
+  function toggleXmas() {
+    xmasOn = !xmasOn;
+    localStorage.setItem("msw_xmas", xmasOn ? "on" : "off");
+    applyXmas();
+  }
+  applyXmas();
 
-  function initBubbleLevel(lvl) {
-    bsLevel = lvl;
-    bsShots = stufe === "kind" ? 40 : (stufe === "jugend" ? 32 : 28);
-    bsGrid = Array.from({ length: BS_ROWS }, () => Array(BS_COLS).fill(null));
-    const fillRows = Math.min(8, 4 + Math.floor((lvl - 1) / 2));
-    const maxCol = stufe === "kind" ? 4 : (stufe === "jugend" ? 5 : 6);
-    for (let r = 0; r < fillRows; r++) {
-      const colsInRow = (r % 2 === 1) ? BS_COLS - 1 : BS_COLS;
-      for (let c = 0; c < colsInRow; c++) {
-        let kind = "normal", hp = 1;
-        if (lvl >= 2 && Math.random() < 0.14) { kind = "ice"; hp = 2; }
-        else if (lvl >= 3 && r > 1 && Math.random() < 0.10) { kind = "stone"; hp = 99; }
-        bsGrid[r][c] = { color: BS_COLORS[Math.floor(Math.random() * maxCol)], kind, hp };
+  /* --- 1. BUBBLE SHOOTER 3D (OHNE ALERT-LOOP) --- */
+  const bbC = document.getElementById("bbCanvas"), bbCtx = bbC.getContext("2d");
+  const BB_COLORS = [
+    { name: "Rot", c1: "#fca5a5", c2: "#dc2626" },
+    { name: "Blau", c1: "#93c5fd", c2: "#2563eb" },
+    { name: "Grün", c1: "#86efac", c2: "#16a34a" },
+    { name: "Gold", c1: "#fde047", c2: "#d97706" },
+    { name: "Lila", c1: "#d8b4fe", c2: "#7c3aed" }
+  ];
+  const R = 19, COLS = 11, ROWS = 12;
+  let bbLevel = 1, bbGrid = [], bbShots = 25, bbCur = 0, bbNext = 1;
+  let bbBullet = null, bbAimAngle = -Math.PI / 2, bbLaser = false;
+  let bbGameOver = false, bbLevelCleared = false, bbFalling = [], bbParticles = [];
+
+  function initBubble(lvl) {
+    bbLevel = lvl;
+    bbGameOver = false;
+    bbLevelCleared = false;
+    bbBullet = null;
+    bbFalling = [];
+    bbParticles = [];
+    const b = document.getElementById("bbBanner");
+    b.style.display = "none";
+    const numColors = ageGroup === "kind" ? 3 : ageGroup === "jugend" ? 4 : 5;
+    bbShots = 26 + Math.min(10, Math.floor(lvl / 3));
+    bbGrid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    const startRows = Math.min(7, 4 + Math.floor((lvl - 1) / 3));
+    for (let r = 0; r < startRows; r++) {
+      const maxC = r % 2 === 1 ? COLS - 1 : COLS;
+      for (let c = 0; c < maxC; c++) {
+        let special = "normal";
+        if (lvl >= 3 && Math.random() < 0.06) special = "bomb";
+        if (lvl >= 5 && Math.random() < 0.05) special = "rainbow";
+        bbGrid[r][c] = { col: Math.floor(Math.random() * numColors), special };
       }
     }
-    bsCur = randomBubbleType(lvl);
-    bsNext = randomBubbleType(lvl);
-    bsFlying = null;
-    updateBubbleHud();
+    bbCur = Math.floor(Math.random() * numColors);
+    bbNext = Math.floor(Math.random() * numColors);
+    updateBbHud();
   }
 
-  function updateBubbleHud() {
-    document.getElementById("bsLevel").textContent = bsLevel;
-    document.getElementById("bsScore").textContent = bsScore;
-    document.getElementById("bsShots").textContent = bsShots;
-    document.getElementById("bsFeverBar").style.width = Math.min(100, bsFever) + "%";
-    const mapSpec = { normal: "Standard", bomb: "💣 Bombe!", rainbow: "🌈 Regenbogen!", laser: "⚡ Laser-Strahl!" };
-    document.getElementById("bsSpecialLabel").textContent = mapSpec[bsCur.special];
-    document.getElementById("bsNextColor").style.color = bsNext.color;
+  function updateBbHud() {
+    document.getElementById("bbInfo").textContent = `Level ${bbLevel} | Schüsse: ${bbShots}`;
+    document.getElementById("bbNextLabel").textContent = BB_COLORS[bbNext].name;
   }
 
   function swapBubble() {
-    if (bsFlying) return;
-    [bsCur, bsNext] = [bsNext, bsCur];
-    updateBubbleHud();
+    if (bbGameOver || bbLevelCleared || bbBullet) return;
+    [bbCur, bbNext] = [bbNext, bbCur];
+    updateBbHud();
   }
 
-  function useBubbleLaserTip() {
-    const inv = JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tips":2,"lives":1}');
-    if ((inv.tips || 0) <= 0) { alert("Keine Shop-Tipps übrig!"); return; }
-    inv.tips--;
-    localStorage.setItem("msw_shop_inv", JSON.stringify(inv));
-    bsLaserTip = true;
-    updateHud();
+  function useBubbleLaser() {
+    bbLaser = true;
   }
 
-  function spawnPopParticles(x, y, color) {
-    for (let i = 0; i < 10; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const sp = 1.5 + Math.random() * 3.5;
-      bsParticles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, life: 26 });
+  function cellPos(r, c) {
+    const offset = (r % 2 === 1) ? R : 0;
+    return { x: 30 + c * R * 2 + offset, y: 30 + r * (R * 1.75) };
+  }
+
+  function drawSphere(x, y, colIdx, special = "normal") {
+    const col = BB_COLORS[colIdx] || BB_COLORS[0];
+    const g = bbCtx.createRadialGradient(x - R * 0.35, y - R * 0.35, 2, x, y, R);
+    if (special === "rainbow") {
+      g.addColorStop(0, "#fff"); g.addColorStop(0.4, "#f472b6"); g.addColorStop(0.7, "#38bdf8"); g.addColorStop(1, "#4ade80");
+    } else if (special === "bomb") {
+      g.addColorStop(0, "#94a3b8"); g.addColorStop(0.6, "#1e293b"); g.addColorStop(1, "#020617");
+    } else {
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.28, col.c1);
+      g.addColorStop(1, col.c2);
+    }
+    bbCtx.beginPath();
+    bbCtx.arc(x, y, R - 1, 0, Math.PI * 2);
+    bbCtx.fillStyle = g;
+    bbCtx.fill();
+    bbCtx.strokeStyle = "rgba(255,255,255,0.28)";
+    bbCtx.stroke();
+    if (special === "bomb") {
+      bbCtx.fillStyle = "#fff"; bbCtx.font = "14px sans-serif"; bbCtx.textAlign = "center";
+      bbCtx.fillText("💣", x, y + 5);
+    } else if (special === "rainbow") {
+      bbCtx.fillStyle = "#fff"; bbCtx.font = "14px sans-serif"; bbCtx.textAlign = "center";
+      bbCtx.fillText("🌈", x, y + 5);
     }
   }
 
   function getNeighbors(r, c) {
-    const even = r % 2 === 0;
-    const dirs = even
-      ? [[-1,-1],[-1,0],[0,-1],[0,1],[1,-1],[1,0]]
-      : [[-1,0],[-1,1],[0,-1],[0,1],[1,0],[1,1]];
+    const odd = r % 2 === 1;
+    const dirs = odd
+      ? [[-1,0],[-1,1],[0,-1],[0,1],[1,0],[1,1]]
+      : [[-1,-1],[-1,0],[0,-1],[0,1],[1,-1],[1,0]];
     return dirs.map(([dr, dc]) => [r + dr, c + dc])
-      .filter(([nr, nc]) => nr >= 0 && nr < BS_ROWS && nc >= 0 && nc < ((nr % 2 === 1) ? BS_COLS - 1 : BS_COLS));
+      .filter(([nr, nc]) => nr >= 0 && nr < ROWS && nc >= 0 && nc < (nr % 2 === 1 ? COLS - 1 : COLS));
   }
 
-  function resolveBubbleHit(r, c, shotType) {
-    let popped = 0;
-    if (shotType.special === "bomb") {
-      const targets = [[r, c], ...getNeighbors(r, c)];
-      targets.forEach(([tr, tc]) => {
-        if (bsGrid[tr] && bsGrid[tr][tc]) {
-          const pos = bsCellPos(tr, tc);
-          spawnPopParticles(pos.x, pos.y, bsGrid[tr][tc].color);
-          bsGrid[tr][tc] = null;
-          popped++;
-        }
-      });
+  function resolveBubbleHit(r, c) {
+    const target = bbGrid[r][c];
+    const toPop = new Set([`${r},${c}`]);
+    if (target.special === "bomb") {
+      getNeighbors(r, c).forEach(([nr, nc]) => { if (bbGrid[nr][nc]) toPop.add(`${nr},${nc}`); });
     } else {
-      const targetColor = shotType.special === "rainbow"
-        ? (getNeighbors(r, c).map(([nr, nc]) => bsGrid[nr][nc]?.color).find(Boolean) || shotType.color)
-        : shotType.color;
-      bsGrid[r][c] = { color: targetColor, kind: "normal", hp: 1 };
-
-      // Eis in Nachbarschaft anknacksen
-      getNeighbors(r, c).forEach(([nr, nc]) => {
-        const nb = bsGrid[nr][nc];
-        if (nb && nb.kind === "ice") {
-          nb.hp--;
-          if (nb.hp <= 0) { nb.kind = "normal"; }
-        }
-      });
-
-      // Zusammenhängende gleichfarbige Blasen suchen
-      const visited = new Set([`${r},${c}`]);
-      const queue = [[r, c]];
-      while (queue.length) {
-        const [cr, cc] = queue.shift();
+      const q = [[r, c]];
+      while (q.length) {
+        const [cr, cc] = q.shift();
         for (const [nr, nc] of getNeighbors(cr, cc)) {
-          const key = `${nr},${nc}`;
-          const cell = bsGrid[nr][nc];
-          if (!visited.has(key) && cell && cell.kind !== "stone" && cell.color === targetColor) {
-            visited.add(key);
-            queue.push([nr, nc]);
+          const k = `${nr},${nc}`;
+          const nb = bbGrid[nr][nc];
+          if (!toPop.has(k) && nb && (nb.col === target.col || nb.special === "rainbow" || target.special === "rainbow")) {
+            toPop.add(k); q.push([nr, nc]);
           }
         }
       }
-      if (visited.size >= 3) {
-        visited.forEach(key => {
-          const [pr, pc] = key.split(",").map(Number);
-          const pos = bsCellPos(pr, pc);
-          spawnPopParticles(pos.x, pos.y, bsGrid[pr][pc].color);
-          bsGrid[pr][pc] = null;
-          popped++;
-        });
-      }
     }
 
-    // Abgetrennte Inseln ohne Deckenkontakt finden & mit Schwerkraft fallen lassen!
-    const anchored = new Set();
-    const q = [];
-    for (let col = 0; col < BS_COLS; col++) {
-      if (bsGrid[0][col]) { anchored.add(`0,${col}`); q.push([0, col]); }
-    }
-    while (q.length) {
-      const [cr, cc] = q.shift();
-      for (const [nr, nc] of getNeighbors(cr, cc)) {
-        const key = `${nr},${nc}`;
-        if (!anchored.has(key) && bsGrid[nr][nc]) {
-          anchored.add(key);
-          q.push([nr, nc]);
+    if (toPop.size >= 3 || target.special === "bomb") {
+      toPop.forEach(k => {
+        const [pr, pc] = k.split(",").map(Number);
+        const p = cellPos(pr, pc);
+        for (let i = 0; i < 6; i++) {
+          bbParticles.push({ x: p.x, y: p.y, vx: (Math.random()-0.5)*5, vy: (Math.random()-0.5)*5, life: 22, col: BB_COLORS[bbGrid[pr][pc].col].c1 });
+        }
+        bbGrid[pr][pc] = null;
+      });
+      // Abgetrennte Inseln finden & fallen lassen
+      const connected = new Set();
+      const q2 = [];
+      for (let cc = 0; cc < COLS; cc++) {
+        if (bbGrid[0][cc]) { connected.add(`0,${cc}`); q2.push([0, cc]); }
+      }
+      while (q2.length) {
+        const [cr, cc] = q2.shift();
+        for (const [nr, nc] of getNeighbors(cr, cc)) {
+          const k = `${nr},${nc}`;
+          if (!connected.has(k) && bbGrid[nr][nc]) { connected.add(k); q2.push([nr, nc]); }
         }
       }
-    }
-    let dropped = 0;
-    for (let rr = 0; rr < BS_ROWS; rr++) {
-      for (let cc = 0; cc < BS_COLS; cc++) {
-        if (bsGrid[rr][cc] && !anchored.has(`${rr},${cc}`)) {
-          const pos = bsCellPos(rr, cc);
-          bsFalling.push({ x: pos.x, y: pos.y, vx: (Math.random() - 0.5) * 2, vy: 1, color: bsGrid[rr][cc].color });
-          bsGrid[rr][cc] = null;
-          dropped++;
+      for (let rr = 0; rr < ROWS; rr++) {
+        for (let cc = 0; cc < COLS; cc++) {
+          if (bbGrid[rr][cc] && !connected.has(`${rr},${cc}`)) {
+            const p = cellPos(rr, cc);
+            bbFalling.push({ x: p.x, y: p.y, vy: 2, col: bbGrid[rr][cc].col, special: bbGrid[rr][cc].special });
+            bbGrid[rr][cc] = null;
+          }
         }
       }
     }
 
-    if (popped > 0 || dropped > 0) {
-      const gained = popped * 15 + dropped * 35;
-      bsScore += gained;
-      bsFever = Math.min(100, bsFever + popped * 10 + dropped * 15);
-      addPoints(Math.round(gained / 5));
+    // Sieg / Niederlage einmalig prüfen
+    let remaining = 0, bottomDanger = false;
+    for (let rr = 0; rr < ROWS; rr++) {
+      for (let cc = 0; cc < COLS; cc++) {
+        if (bbGrid[rr][cc]) {
+          remaining++;
+          if (rr >= ROWS - 2) bottomDanger = true;
+        }
+      }
     }
-
-    // Prüfen ob Spielfeld leer ist -> Nächstes Level
-    const remaining = bsGrid.flat().filter(b => b && b.kind !== "stone").length;
-    if (remaining === 0) {
-      addPoints(50);
-      initBubbleLevel(bsLevel + 1);
-      return;
+    const banner = document.getElementById("bbBanner");
+    if (remaining === 0 && !bbLevelCleared) {
+      bbLevelCleared = true;
+      const pts = 18 + Math.min(15, bbLevel * 2);
+      const coins = 6 + Math.min(8, Math.floor(bbLevel / 2));
+      rewardPlayer(pts, coins);
+      banner.innerHTML = `🎉 Level ${bbLevel} geschafft! +${pts} Pkt & +${coins} 🪙 <button class="btn active" style="margin-left:8px;" onclick="initBubble(${bbLevel+1})">Nächstes Level ➡️</button>`;
+      banner.style.display = "block";
+    } else if ((bottomDanger || bbShots <= 0) && !bbGameOver) {
+      bbGameOver = true;
+      banner.innerHTML = `💥 Keine Züge mehr in Level ${bbLevel}! <button class="btn active" style="margin-left:8px;" onclick="initBubble(${bbLevel})">Nochmal versuchen 🔁</button>`;
+      banner.style.display = "block";
     }
-    if (bsShots <= 0) {
-      alert(`Keine Schüsse mehr! Neustart Level ${bsLevel}.`);
-      initBubbleLevel(bsLevel);
-    }
-    updateBubbleHud();
   }
 
-  function shootBubble() {
-    if (bsFlying || bsShots <= 0) return;
-    bsShots--;
-    if (bsCur.special === "laser") {
-      // Laser räumt direkt entlang der Ziellinie ab!
-      let lx = bsCanvas.width / 2, ly = bsCanvas.height - 36;
-      const vx = Math.cos(bsAimAngle) * 10, vy = Math.sin(bsAimAngle) * 10;
-      for (let step = 0; step < 80; step++) {
-        lx += vx; ly += vy;
-        if (lx < BS_R || lx > bsCanvas.width - BS_R) break;
-        for (let r = 0; r < BS_ROWS; r++) {
-          for (let c = 0; c < BS_COLS; c++) {
-            if (bsGrid[r][c]) {
-              const p = bsCellPos(r, c);
-              if (Math.hypot(p.x - lx, p.y - ly) < BS_R * 1.1) {
-                spawnPopParticles(p.x, p.y, bsGrid[r][c].color);
-                bsGrid[r][c] = null;
-                bsScore += 20;
+  function aimFromEvent(e) {
+    const rect = bbC.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const mx = (clientX - rect.left) * (bbC.width / rect.width);
+    const my = (clientY - rect.top) * (bbC.height / rect.height);
+    let ang = Math.atan2(my - (bbC.height - 34), mx - bbC.width / 2);
+    if (ang > -0.2) ang = -0.2;
+    if (ang < -Math.PI + 0.2) ang = -Math.PI + 0.2;
+    bbAimAngle = ang;
+  }
+
+  bbC.addEventListener("mousemove", aimFromEvent);
+  bbC.addEventListener("touchmove", aimFromEvent, { passive: true });
+  bbC.addEventListener("click", (e) => {
+    aimFromEvent(e);
+    if (bbGameOver || bbLevelCleared || bbBullet || bbShots <= 0) return;
+    bbShots--;
+    updateBbHud();
+    bbBullet = { x: bbC.width / 2, y: bbC.height - 34, vx: Math.cos(bbAimAngle) * 11, vy: Math.sin(bbAimAngle) * 11, col: bbCur };
+    const numColors = ageGroup === "kind" ? 3 : ageGroup === "jugend" ? 4 : 5;
+    bbCur = bbNext;
+    bbNext = Math.floor(Math.random() * numColors);
+    updateBbHud();
+  });
+
+  function loopBubble() {
+    if (activeTab === "bubble") {
+      bbCtx.clearRect(0, 0, bbC.width, bbC.height);
+      // Ziellinie
+      if (!bbGameOver && !bbLevelCleared) {
+        bbCtx.save();
+        bbCtx.setLineDash([6, 6]);
+        bbCtx.strokeStyle = bbLaser ? "#facc15" : "rgba(255,255,255,0.35)";
+        bbCtx.lineWidth = bbLaser ? 3 : 2;
+        bbCtx.beginPath();
+        bbCtx.moveTo(bbC.width / 2, bbC.height - 34);
+        bbCtx.lineTo(bbC.width / 2 + Math.cos(bbAimAngle) * (bbLaser ? 360 : 140), (bbC.height - 34) + Math.sin(bbAimAngle) * (bbLaser ? 360 : 140));
+        bbCtx.stroke();
+        bbCtx.restore();
+      }
+      // Grid zeichnen
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (bbGrid[r][c]) {
+            const p = cellPos(r, c);
+            drawSphere(p.x, p.y, bbGrid[r][c].col, bbGrid[r][c].special);
+          }
+        }
+      }
+      // Fliegende Kugel
+      if (bbBullet) {
+        bbBullet.x += bbBullet.vx;
+        bbBullet.y += bbBullet.vy;
+        if (bbBullet.x <= R + 6 || bbBullet.x >= bbC.width - R - 6) bbBullet.vx *= -1;
+        drawSphere(bbBullet.x, bbBullet.y, bbBullet.col);
+
+        let hit = bbBullet.y <= R + 12;
+        if (!hit) {
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              if (bbGrid[r][c]) {
+                const p = cellPos(r, c);
+                if (Math.hypot(bbBullet.x - p.x, bbBullet.y - p.y) < R * 1.82) { hit = true; break; }
+              }
+            }
+            if (hit) break;
+          }
+        }
+        if (hit) {
+          let bestR = 0, bestC = 0, bestD = 9999;
+          for (let r = 0; r < ROWS; r++) {
+            const maxC = r % 2 === 1 ? COLS - 1 : COLS;
+            for (let c = 0; c < maxC; c++) {
+              if (!bbGrid[r][c]) {
+                const p = cellPos(r, c);
+                const d = Math.hypot(bbBullet.x - p.x, bbBullet.y - p.y);
+                if (d < bestD) { bestD = d; bestR = r; bestC = c; }
               }
             }
           }
+          bbGrid[bestR][bestC] = { col: bbBullet.col, special: "normal" };
+          bbBullet = null;
+          bbLaser = false;
+          resolveBubbleHit(bestR, bestC);
         }
       }
-      bsCur = bsNext;
-      bsNext = randomBubbleType(bsLevel);
-      resolveBubbleHit(0, 0, { special: "laser_done" });
-      return;
+      // Kanone unten
+      drawSphere(bbC.width / 2, bbC.height - 34, bbCur);
+      // Fallende Inseln
+      bbFalling.forEach(f => { f.y += f.vy; f.vy += 0.45; drawSphere(f.x, f.y, f.col, f.special); });
+      bbFalling = bbFalling.filter(f => f.y < bbC.height + 30);
+      // Partikel
+      bbParticles.forEach(pt => {
+        pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+        bbCtx.fillStyle = pt.col; bbCtx.fillRect(pt.x, pt.y, 4, 4);
+      });
+      bbParticles = bbParticles.filter(pt => pt.life > 0);
     }
-    bsFlying = {
-      x: bsCanvas.width / 2, y: bsCanvas.height - 36,
-      vx: Math.cos(bsAimAngle) * 11, vy: Math.sin(bsAimAngle) * 11,
-      type: bsCur
-    };
-    bsCur = bsNext;
-    bsNext = randomBubbleType(bsLevel);
-    bsLaserTip = false;
-    updateBubbleHud();
-  }
-
-  function draw3DBubble(ctx, x, y, r, color, special = "normal", kind = "normal") {
-    const grad = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
-    if (kind === "stone") {
-      grad.addColorStop(0, "#94a3b8"); grad.addColorStop(1, "#334155");
-    } else if (special === "rainbow") {
-      grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.4, "#ec4899"); grad.addColorStop(0.7, "#3b82f6"); grad.addColorStop(1, "#22c55e");
-    } else {
-      grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.28, color); grad.addColorStop(1, "#090d16");
-    }
-    ctx.beginPath();
-    ctx.arc(x, y, r - 1, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.lineWidth = kind === "ice" ? 3 : 1.2;
-    ctx.strokeStyle = kind === "ice" ? "#bae6fd" : "rgba(255,255,255,0.35)";
-    ctx.stroke();
-
-    // Glanzpunkt
-    ctx.beginPath();
-    ctx.arc(x - r * 0.32, y - r * 0.32, r * 0.22, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
-    ctx.fill();
-
-    if (special !== "normal" || kind === "stone" || kind === "ice") {
-      ctx.font = "14px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      const icon = special === "bomb" ? "💣" : special === "rainbow" ? "🌈" : special === "laser" ? "⚡" : kind === "stone" ? "🪨" : "❄️";
-      ctx.fillText(icon, x, y + 1);
-    }
-  }
-
-  function updateAim(clientX, clientY) {
-    const rect = bsCanvas.getBoundingClientRect();
-    const scaleX = bsCanvas.width / rect.width;
-    const scaleY = bsCanvas.height / rect.height;
-    const mx = (clientX - rect.left) * scaleX;
-    const my = (clientY - rect.top) * scaleY;
-    let ang = Math.atan2(my - (bsCanvas.height - 36), mx - bsCanvas.width / 2);
-    if (ang > -0.2) ang = -0.2;
-    if (ang < -Math.PI + 0.2) ang = -Math.PI + 0.2;
-    bsAimAngle = ang;
-  }
-
-  bsCanvas.addEventListener("mousemove", e => updateAim(e.clientX, e.clientY));
-  bsCanvas.addEventListener("touchmove", e => { e.preventDefault(); updateAim(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-  bsCanvas.addEventListener("click", shootBubble);
-  bsCanvas.addEventListener("touchend", e => { e.preventDefault(); shootBubble(); });
-
-  function loopBubble() {
-    bsCtx.clearRect(0, 0, bsCanvas.width, bsCanvas.height);
-
-    // Ziellinie
-    bsCtx.save();
-    bsCtx.setLineDash([6, 6]);
-    bsCtx.strokeStyle = bsLaserTip ? "#facc15" : "rgba(148, 163, 184, 0.55)";
-    bsCtx.lineWidth = bsLaserTip ? 3 : 2;
-    bsCtx.beginPath();
-    bsCtx.moveTo(bsCanvas.width / 2, bsCanvas.height - 36);
-    bsCtx.lineTo(bsCanvas.width / 2 + Math.cos(bsAimAngle) * (bsLaserTip ? 380 : 140), bsCanvas.height - 36 + Math.sin(bsAimAngle) * (bsLaserTip ? 380 : 140));
-    bsCtx.stroke();
-    bsCtx.restore();
-
-    // Gitter zeichnen
-    for (let r = 0; r < BS_ROWS; r++) {
-      for (let c = 0; c < BS_COLS; c++) {
-        const cell = bsGrid[r][c];
-        if (cell) {
-          const p = bsCellPos(r, c);
-          draw3DBubble(bsCtx, p.x, p.y, BS_R, cell.color, "normal", cell.kind);
-        }
-      }
-    }
-
-    // Fliegende Kugel
-    if (bsFlying) {
-      bsFlying.x += bsFlying.vx;
-      bsFlying.y += bsFlying.vy;
-      if (bsFlying.x <= BS_R + 6 || bsFlying.x >= bsCanvas.width - BS_R - 6) bsFlying.vx *= -1;
-      draw3DBubble(bsCtx, bsFlying.x, bsFlying.y, BS_R, bsFlying.type.color, bsFlying.type.special);
-
-      let hit = bsFlying.y <= BS_R + 10;
-      if (!hit) {
-        for (let r = 0; r < BS_ROWS && !hit; r++) {
-          for (let c = 0; c < BS_COLS; c++) {
-            if (bsGrid[r][c]) {
-              const p = bsCellPos(r, c);
-              if (Math.hypot(p.x - bsFlying.x, p.y - bsFlying.y) < BS_R * 1.82) { hit = true; break; }
-            }
-          }
-        }
-      }
-      if (hit) {
-        // Nächsten freien Rasterplatz finden
-        let bestR = 0, bestC = 0, bestD = 9999;
-        for (let r = 0; r < BS_ROWS; r++) {
-          const maxC = (r % 2 === 1) ? BS_COLS - 1 : BS_COLS;
-          for (let c = 0; c < maxC; c++) {
-            if (!bsGrid[r][c]) {
-              const p = bsCellPos(r, c);
-              const d = Math.hypot(p.x - bsFlying.x, p.y - bsFlying.y);
-              if (d < bestD) { bestD = d; bestR = r; bestC = c; }
-            }
-          }
-        }
-        const shotType = bsFlying.type;
-        bsFlying = null;
-        resolveBubbleHit(bestR, bestC, shotType);
-      }
-    }
-
-    // Kanone unten
-    if (bsCur) draw3DBubble(bsCtx, bsCanvas.width / 2, bsCanvas.height - 36, BS_R + 2, bsCur.color, bsCur.special);
-
-    // Platz-Funken
-    bsParticles = bsParticles.filter(p => p.life > 0);
-    bsParticles.forEach(p => {
-      p.x += p.vx; p.y += p.vy; p.life--;
-      bsCtx.fillStyle = p.color;
-      bsCtx.globalAlpha = p.life / 26;
-      bsCtx.beginPath(); bsCtx.arc(p.x, p.y, 4, 0, Math.PI * 2); bsCtx.fill();
-      bsCtx.globalAlpha = 1;
-    });
-
-    // Fallende Blasen-Inseln
-    bsFalling = bsFalling.filter(f => f.y < bsCanvas.height + 30);
-    bsFalling.forEach(f => {
-      f.x += f.vx; f.vy += 0.45; f.y += f.vy;
-      draw3DBubble(bsCtx, f.x, f.y, BS_R, f.color);
-    });
-
     requestAnimationFrame(loopBubble);
   }
 
-  /* ==================== 2. BREAKOUT PRO (10er-TIERS & DEBUFFS) ==================== */
-  const boCanvas = document.getElementById("boCanvas");
-  const boCtx = boCanvas.getContext("2d");
-  let boLevel = 1, boScore = 0, boLives = 3;
-  let boPad = { x: 230, w: 100, h: 14 };
-  let boBalls = [], boBricks = [], boDrops = [], boLasers = [];
-  let boInvertTimer = 0, boLaserTimer = 0;
+  /* --- 2. BREAKOUT PRO (KEINE GEISTER-PUNKTE MEHR!) --- */
+  const brkC = document.getElementById("brkCanvas"), brkCtx = brkC.getContext("2d");
+  let brkLevel = 1, brkLives = 3, brkPad = { x: 210, w: 100 }, brkBalls = [], brkBricks = [], brkDrops = [];
+  let brkRunning = false, brkDone = false, brkInvert = 0;
 
-  function initBreakoutLevel(lvl) {
-    boLevel = lvl;
-    const tier = Math.floor((lvl - 1) / 10) + 1;
-    const baseSpeed = 4.2 + (tier - 1) * 0.9;
-    boPad = { x: boCanvas.width / 2 - 50, w: 100, h: 14 };
-    boBalls = [{ x: boCanvas.width / 2, y: boCanvas.height - 45, vx: baseSpeed * 0.7, vy: -baseSpeed, r: 8 }];
-    boDrops = []; boLasers = []; boInvertTimer = 0; boLaserTimer = 0;
-    boBricks = [];
-
-    const rows = 6, cols = 9, bw = 54, bh = 20, gap = 5, startX = 18, startY = 38;
-    const pattern = (lvl - 1) % 10;
-    const neonColors = ["#f43f5e", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#8b5cf6"];
-
+  function initBreakout(lvl, autoStart = false) {
+    brkLevel = lvl;
+    brkDone = false;
+    brkRunning = autoStart;
+    brkInvert = 0;
+    brkDrops = [];
+    brkPad = { x: 210, w: ageGroup === "kind" ? 120 : 96 };
+    const tier = 1 + Math.floor((lvl - 1) / 10);
+    const spd = 4.2 + Math.min(3.5, tier * 0.65);
+    brkBalls = [{ x: 260, y: 390, vx: spd * 0.75, vy: -spd }];
+    brkBricks = [];
+    const rows = 5 + Math.min(3, tier);
+    const cols = 8;
+    const bw = 56, bh = 20, gap = 6;
+    const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#a855f7", "#ec4899"];
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        let place = true;
-        if (pattern === 1 && Math.abs(c - 4) + Math.abs(r - 2.5) > 4) place = false; // Diamant
-        if (pattern === 2 && (r + c) % 2 === 1 && r > 1) place = false; // Schachbrett
-        if (pattern === 3 && (c === 4 && r < 4)) place = false; // Canyon
-        if (pattern === 4 && (r === 2 && c > 1 && c < 7)) place = false; // Festungshof
-        if (!place) continue;
-        const maxHp = Math.min(4, 1 + Math.floor((tier - 1) / 1) + (r === 0 ? 1 : 0));
-        boBricks.push({
-          x: startX + c * (bw + gap), y: startY + r * (bh + gap),
-          w: bw, h: bh, hp: maxHp, color: neonColors[r % neonColors.length]
-        });
+        if ((lvl % 4 === 2 && (r + c) % 2 === 1) || (lvl % 4 === 3 && Math.abs(c - 3.5) > r + 1)) continue;
+        const hp = r === 0 && tier >= 2 ? 2 : 1;
+        brkBricks.push({ x: 18 + c * (bw + gap), y: 40 + r * (bh + gap), w: bw, h: bh, hp, col: colors[(r + lvl) % colors.length] });
       }
     }
-    updateBreakoutHud();
+    document.getElementById("brkBanner").style.display = "none";
+    document.getElementById("brkInfo").textContent = `Level ${brkLevel} (Tier ${tier}) | Leben: ${brkLives}`;
   }
 
-  function updateBreakoutHud() {
-    const tier = Math.floor((boLevel - 1) / 10) + 1;
-    document.getElementById("boLevel").textContent = boLevel;
-    document.getElementById("boTier").textContent = `Tier ${tier}`;
-    document.getElementById("boScore").textContent = boScore;
-    document.getElementById("boLives").textContent = "❤️".repeat(Math.max(0, boLives));
-    const buffs = [];
-    if (boPad.w > 110) buffs.push("Breites Pad");
-    if (boPad.w < 80) buffs.push("⚠️ Mini-Pad");
-    if (boLaserTimer > 0) buffs.push("⚡ Laser");
-    if (boInvertTimer > 0) buffs.push("⚠️ Spiegel-Steuerung");
-    document.getElementById("boBuffs").textContent = buffs.length ? buffs.join(", ") : "Standard";
+  function startBreakoutPlay() {
+    if (brkDone) initBreakout(brkLevel, true);
+    else brkRunning = true;
   }
 
-  function useBreakoutExtraLife() {
-    const inv = JSON.parse(localStorage.getItem("msw_shop_inv") || '{"tips":2,"lives":1}');
-    if ((inv.lives || 0) <= 0) { alert("Keine Shop-Extra-Leben übrig!"); return; }
-    inv.lives--;
-    localStorage.setItem("msw_shop_inv", JSON.stringify(inv));
-    boLives++;
-    updateHud();
-    updateBreakoutHud();
+  function movePad(e) {
+    const rect = brkC.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    let relX = (cx - rect.left) * (brkC.width / rect.width);
+    if (brkInvert > 0) relX = brkC.width - relX;
+    brkPad.x = Math.max(0, Math.min(brkC.width - brkPad.w, relX - brkPad.w / 2));
   }
-
-  function movePad(clientX) {
-    const rect = boCanvas.getBoundingClientRect();
-    let relX = (clientX - rect.left) * (boCanvas.width / rect.width);
-    if (boInvertTimer > 0) relX = boCanvas.width - relX;
-    boPad.x = Math.max(0, Math.min(boCanvas.width - boPad.w, relX - boPad.w / 2));
-  }
-  boCanvas.addEventListener("mousemove", e => movePad(e.clientX));
-  boCanvas.addEventListener("touchmove", e => { e.preventDefault(); movePad(e.touches[0].clientX); }, { passive: false });
+  brkC.addEventListener("mousemove", movePad);
+  brkC.addEventListener("touchmove", movePad, { passive: true });
+  brkC.addEventListener("click", () => { if (!brkDone) brkRunning = true; });
 
   function loopBreakout() {
-    boCtx.clearRect(0, 0, boCanvas.width, boCanvas.height);
+    if (activeTab === "breakout" && !document.hidden) {
+      brkCtx.clearRect(0, 0, brkC.width, brkC.height);
+      if (brkInvert > 0) brkInvert--;
 
-    if (boInvertTimer > 0) { boInvertTimer--; if (boInvertTimer === 0) updateBreakoutHud(); }
-    if (boLaserTimer > 0) {
-      boLaserTimer--;
-      if (boLaserTimer % 22 === 0) {
-        boLasers.push({ x: boPad.x + 8, y: boCanvas.height - 26 });
-        boLasers.push({ x: boPad.x + boPad.w - 8, y: boCanvas.height - 26 });
-      }
-      if (boLaserTimer === 0) updateBreakoutHud();
-    }
+      brkBricks.forEach(b => {
+        if (b.hp <= 0) return;
+        brkCtx.fillStyle = b.hp > 1 ? "#cbd5e1" : b.col;
+        brkCtx.fillRect(b.x, b.y, b.w, b.h);
+        brkCtx.strokeStyle = "#0f172a"; brkCtx.strokeRect(b.x, b.y, b.w, b.h);
+      });
 
-    // Pad zeichnen
-    boCtx.fillStyle = boInvertTimer > 0 ? "#e879f9" : "#38bdf8";
-    boCtx.beginPath(); boCtx.roundRect(boPad.x, boCanvas.height - 24, boPad.w, boPad.h, 7); boCtx.fill();
+      brkCtx.fillStyle = brkInvert > 0 ? "#ef4444" : "#38bdf8";
+      brkCtx.fillRect(brkPad.x, brkC.height - 24, brkPad.w, 12);
 
-    // Steine zeichnen
-    boBricks.forEach(b => {
-      boCtx.fillStyle = b.hp >= 3 ? "#fbbf24" : (b.hp === 2 ? "#cbd5e1" : b.color);
-      boCtx.beginPath(); boCtx.roundRect(b.x, b.y, b.w, b.h, 5); boCtx.fill();
-      if (b.hp > 1) {
-        boCtx.fillStyle = "#0f172a"; boCtx.font = "bold 11px sans-serif"; boCtx.textAlign = "center";
-        boCtx.fillText(b.hp + "x", b.x + b.w / 2, b.y + 14);
-      }
-    });
-
-    // Laser-Schüsse
-    boLasers = boLasers.filter(l => l.y > 0);
-    boLasers.forEach(l => {
-      l.y -= 8;
-      boCtx.fillStyle = "#facc15"; boCtx.fillRect(l.x - 2, l.y, 4, 12);
-      for (let i = boBricks.length - 1; i >= 0; i--) {
-        const b = boBricks[i];
-        if (l.x > b.x && l.x < b.x + b.w && l.y < b.y + b.h && l.y > b.y) {
-          l.y = -20; b.hp--;
-          if (b.hp <= 0) { boBricks.splice(i, 1); boScore += 15; addPoints(3); }
-          break;
-        }
-      }
-    });
-
-    // Power-Ups & Negativ-Debuffs
-    boDrops = boDrops.filter(d => d.y < boCanvas.height + 20);
-    boDrops.forEach(d => {
-      d.y += 2.6;
-      boCtx.fillStyle = d.bad ? "#dc2626" : "#16a34a";
-      boCtx.beginPath(); boCtx.roundRect(d.x - 14, d.y - 10, 28, 20, 6); boCtx.fill();
-      boCtx.fillStyle = "#fff"; boCtx.font = "bold 12px sans-serif"; boCtx.textAlign = "center";
-      boCtx.fillText(d.type, d.x, d.y + 4);
-
-      if (d.y + 10 >= boCanvas.height - 24 && d.x >= boPad.x && d.x <= boPad.x + boPad.w) {
-        d.y = boCanvas.height + 50;
-        if (d.type === "W") boPad.w = 145;
-        if (d.type === "M" && boBalls.length < 4) boBalls.push({ ...boBalls[0], vx: -boBalls[0].vx });
-        if (d.type === "L") boLaserTimer = 360;
-        if (d.type === "S") boPad.w = 62; // Debuff: Mini-Pad
-        if (d.type === "F") boBalls.forEach(bl => { bl.vx *= 1.28; bl.vy *= 1.28; }); // Debuff: Turbo
-        if (d.type === "U") boInvertTimer = 360; // Debuff: Spiegel-Steuerung
-        updateBreakoutHud();
-      }
-    });
-
-    // Bälle
-    for (let bi = boBalls.length - 1; bi >= 0; bi--) {
-      const ball = boBalls[bi];
-      ball.x += ball.vx; ball.y += ball.vy;
-      if (ball.x < ball.r || ball.x > boCanvas.width - ball.r) ball.vx *= -1;
-      if (ball.y < ball.r) ball.vy *= -1;
-
-      if (ball.y + ball.r >= boCanvas.height - 24 && ball.x >= boPad.x && ball.x <= boPad.x + boPad.w && ball.vy > 0) {
-        const hitPos = (ball.x - (boPad.x + boPad.w / 2)) / (boPad.w / 2);
-        const speed = Math.hypot(ball.vx, ball.vy);
-        ball.vx = hitPos * speed * 0.85;
-        ball.vy = -Math.sqrt(Math.max(4, speed * speed - ball.vx * ball.vx));
-      }
-
-      for (let i = boBricks.length - 1; i >= 0; i--) {
-        const b = boBricks[i];
-        if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
-          ball.vy *= -1;
-          b.hp--;
-          if (b.hp <= 0) {
-            boBricks.splice(i, 1);
-            boScore += 20;
-            addPoints(4);
-            if (Math.random() < 0.28) {
-              const pool = [
-                { type: "W", bad: false }, { type: "M", bad: false }, { type: "L", bad: false },
-                { type: "S", bad: true }, { type: "F", bad: true }, { type: "U", bad: true }
-              ];
-              const pick = pool[Math.floor(Math.random() * pool.length)];
-              boDrops.push({ x: b.x + b.w / 2, y: b.y + b.h / 2, ...pick });
-            }
+      if (brkRunning && !brkDone) {
+        brkBalls.forEach(ball => {
+          ball.x += ball.vx; ball.y += ball.vy;
+          if (ball.x <= 8 || ball.x >= brkC.width - 8) ball.vx *= -1;
+          if (ball.y <= 8) ball.vy *= -1;
+          if (ball.y >= brkC.height - 32 && ball.y <= brkC.height - 16 && ball.x >= brkPad.x && ball.x <= brkPad.x + brkPad.w) {
+            ball.vy = -Math.abs(ball.vy);
+            ball.vx = ((ball.x - (brkPad.x + brkPad.w / 2)) / (brkPad.w / 2)) * 5.5;
           }
-          updateBreakoutHud();
-          break;
+          brkBricks.forEach(b => {
+            if (b.hp > 0 && ball.x > b.x && ball.x < b.x + b.w && ball.y > b.y && ball.y < b.y + b.h) {
+              b.hp--; ball.vy *= -1;
+              if (b.hp <= 0 && Math.random() < 0.22) {
+                const types = ["W", "M", "S", "U"];
+                brkDrops.push({ x: b.x + b.w / 2, y: b.y, type: types[Math.floor(Math.random() * types.length)] });
+              }
+            }
+          });
+        });
+
+        brkBalls = brkBalls.filter(b => b.y < brkC.height + 15);
+        if (brkBalls.length === 0) {
+          brkLives--;
+          brkRunning = false;
+          if (brkLives <= 0) {
+            brkDone = true;
+            brkLives = 3;
+            const ban = document.getElementById("brkBanner");
+            ban.innerHTML = `💥 Game Over in Level ${brkLevel}! <button class="btn active" onclick="initBreakout(${brkLevel}, true)">Neu starten 🔁</button>`;
+            ban.style.display = "block";
+          } else {
+            brkBalls = [{ x: brkPad.x + brkPad.w / 2, y: 390, vx: 4, vy: -4.5 }];
+          }
+          document.getElementById("brkInfo").textContent = `Level ${brkLevel} | Leben: ${brkLives}`;
+        }
+
+        brkDrops.forEach(d => {
+          d.y += 2.6;
+          const good = d.type === "W" || d.type === "M";
+          brkCtx.fillStyle = good ? "#22c55e" : "#ef4444";
+          brkCtx.fillRect(d.x - 11, d.y - 11, 22, 22);
+          brkCtx.fillStyle = "#fff"; brkCtx.font = "bold 12px sans-serif"; brkCtx.textAlign = "center";
+          brkCtx.fillText(d.type, d.x, d.y + 4);
+          if (d.y >= brkC.height - 28 && d.x >= brkPad.x && d.x <= brkPad.x + brkPad.w) {
+            d.y = 999;
+            if (d.type === "W") brkPad.w = Math.min(160, brkPad.w + 28);
+            if (d.type === "S") brkPad.w = Math.max(54, brkPad.w - 24);
+            if (d.type === "U") brkInvert = 360;
+            if (d.type === "M" && brkBalls.length < 3) brkBalls.push({ x: brkPad.x + 30, y: 380, vx: -4, vy: -4.5 });
+          }
+        });
+        brkDrops = brkDrops.filter(d => d.y < brkC.height + 20);
+
+        if (!brkDone && brkBricks.every(b => b.hp <= 0)) {
+          brkDone = true;
+          brkRunning = false;
+          const pts = 16 + Math.min(18, brkLevel);
+          const coins = 5 + Math.min(8, Math.floor(brkLevel / 2));
+          rewardPlayer(pts, coins);
+          const ban = document.getElementById("brkBanner");
+          ban.innerHTML = `🏆 Level ${brkLevel} abgeräumt! +${pts} Pkt & +${coins} 🪙 <button class="btn active" onclick="initBreakout(${brkLevel+1}, true)">Level ${brkLevel+1} ➡️</button>`;
+          ban.style.display = "block";
         }
       }
 
-      boCtx.fillStyle = "#ffffff";
-      boCtx.beginPath(); boCtx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); boCtx.fill();
-
-      if (ball.y > boCanvas.height + 15) boBalls.splice(bi, 1);
+      brkBalls.forEach(ball => {
+        brkCtx.beginPath(); brkCtx.arc(ball.x, ball.y, 7, 0, Math.PI * 2);
+        brkCtx.fillStyle = "#fde047"; brkCtx.fill();
+      });
     }
-
-    if (boBalls.length === 0) {
-      boLives--;
-      updateBreakoutHud();
-      if (boLives <= 0) {
-        alert(`Game Over in Level ${boLevel}!`);
-        boLives = 3; boScore = 0; initBreakoutLevel(1);
-      } else {
-        boBalls = [{ x: boCanvas.width / 2, y: boCanvas.height - 45, vx: 3.5, vy: -4.5, r: 8 }];
-      }
-    }
-
-    if (boBricks.length === 0) {
-      addPoints(60);
-      initBreakoutLevel(boLevel + 1);
-    }
-
     requestAnimationFrame(loopBreakout);
   }
 
-  /* ==================== WEIHNACHTS-SYNC ==================== */
-  const xmasOn = localStorage.getItem("msw_xmas") !== "off";
-  if (xmasOn) document.body.classList.add("xmas-mode");
-  const sC = document.getElementById("snowCanvas"), sX = sC.getContext("2d");
-  sC.width = window.innerWidth; sC.height = window.innerHeight;
-  const flakes = Array.from({ length: 45 }, () => ({ x: Math.random() * sC.width, y: Math.random() * sC.height, r: 1.5 + Math.random() * 2.5, s: 0.6 + Math.random() }));
+  /* --- SCHNEEFALL --- */
+  const sc = document.getElementById("snowLayer"), sctx = sc.getContext("2d");
+  const flakes = Array.from({ length: 50 }, () => ({ x: Math.random() * 1200, y: Math.random() * 800, r: 1.5 + Math.random() * 2.5, s: 0.7 + Math.random() * 1.1 }));
   function snowLoop() {
-    sX.clearRect(0, 0, sC.width, sC.height);
+    sc.width = window.innerWidth; sc.height = window.innerHeight;
     if (xmasOn) {
-      sX.fillStyle = "rgba(255,255,255,0.75)"; sX.beginPath();
-      flakes.forEach(f => { f.y += f.s; if (f.y > sC.height) f.y = -5; sX.moveTo(f.x, f.y); sX.arc(f.x, f.y, f.r, 0, Math.PI * 2); });
-      sX.fill();
+      sctx.fillStyle = "rgba(255,255,255,0.8)"; sctx.beginPath();
+      flakes.forEach(f => { f.y += f.s; if (f.y > sc.height) f.y = -5; sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); });
+      sctx.fill();
     }
     requestAnimationFrame(snowLoop);
   }
 
   updateHud();
-  initBubbleLevel(1);
-  initBreakoutLevel(1);
+  initBubble(1);
+  initBreakout(1, false);
   loopBubble();
   loopBreakout();
   snowLoop();

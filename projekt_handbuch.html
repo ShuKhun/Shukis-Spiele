@@ -1,159 +1,557 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Projekthandbuch v0.7 Beta – Müllers Spielewelt</title>
-<style>
-  :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --gold: #fbbf24; --green: #22c55e; --red: #ef4444; --text: #f8fafc; --muted: #94a3b8; }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: linear-gradient(135deg, #0f172a, #1e1b4b); color: var(--text); padding: 16px; min-height: 100vh; }
-  .wrap { max-width: 980px; margin: 0 auto; background: rgba(30,41,59,0.95); border-radius: 18px; padding: 20px; border: 1px solid rgba(56,189,248,0.25); box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
-  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 14px; margin-bottom: 16px; }
-  .btn-back { background: #334155; color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none; }
-  .badge { background: var(--accent); color: #0f172a; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-  .tab { flex: 1; min-width: 180px; padding: 12px; border: 1px solid rgba(255,255,255,0.12); background: #0f172a; color: var(--text); border-radius: 12px; font-weight: 700; cursor: pointer; }
-  .tab.active { background: var(--accent); color: #0f172a; }
-  .panel { display: none; }
-  .panel.active { display: block; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-  .card { background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 14px; }
-  .card h3 { color: var(--gold); margin-bottom: 8px; font-size: 1.05rem; }
-  .card p, .card li { color: #cbd5e1; font-size: 0.9rem; line-height: 1.48; }
-  .card ul { padding-left: 18px; margin-top: 6px; }
-  .hub-title { margin: 18px 0 10px; color: var(--accent); font-size: 1.15rem; border-left: 4px solid var(--accent); padding-left: 10px; }
-  .road-item { background: #0f172a; border-left: 4px solid var(--gold); padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; }
-  .road-item.done { border-left-color: var(--green); }
-  .road-item.godot { border-left-color: #a855f7; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>Müllers Spielewelt – Projekthandbuch & Regelwerk v0.9</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --glass: rgba(15, 23, 42, 0.78);
+      --glass-border: rgba(251, 191, 36, 0.28);
+      --gold: #fbbf24;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --pink: #f472b6;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(234, 88, 12, 0.26), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.14), transparent 50%),
+        url('vulkan_hintergrund.png') center/cover fixed no-repeat,
+        var(--bg-dark);
+      padding: 18px 14px 80px;
+      transition: max-width 0.25s ease;
+    }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      transition: max-width 0.25s ease;
+    }
+    body.view-pc .container { max-width: 1120px; }
+    body.view-mobile .container { max-width: 460px; }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(254, 240, 138, 0.5);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      transition: transform 0.15s ease;
+    }
+    .home-btn:hover { transform: translateY(-1px); }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+      background: linear-gradient(90deg, #fef08a, #fbbf24, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .title-wrap p {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    body.xmas-mode .title-wrap h1::after { content: " 🎄✨"; -webkit-text-fill-color: initial; }
+    body.xmas-mode .card, body.xmas-mode .top-bar {
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 0 22px rgba(220, 38, 38, 0.22), inset 0 0 12px rgba(251, 191, 36, 0.1);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(56, 189, 248, 0.22));
+      color: #fff;
+      border-color: var(--gold);
+      box-shadow: 0 6px 18px rgba(251, 191, 36, 0.2);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hub Filter Pills inside Rules */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .filter-pill {
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--gold);
+      color: #0f172a;
+      border-color: #fef08a;
+    }
+
+    /* Cards & Grids */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .card li { margin-bottom: 5px; }
+    .card li strong { color: #fff; }
+
+    /* Roadmap Timeline */
+    .milestone {
+      border-left: 3px solid var(--gold);
+      padding-left: 16px;
+      margin-bottom: 18px;
+      position: relative;
+    }
+    .milestone::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 4px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+    .milestone.done { border-color: var(--green); }
+    .milestone.done::before { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .milestone h4 { margin: 0 0 6px; font-size: 1.05rem; color: #fff; }
+    .milestone p { margin: 0; font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+
+    /* Quick Dock */
+    #quickDock {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 9998;
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+    #quickDock button {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #quickDock button.active-view {
+      background: var(--gold);
+      color: #0f172a;
+      border-color: #fef08a;
+    }
+    #snowLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9997;
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <div>
-      <a href="index.html" class="btn-back">⬅️ Startseite</a>
-      <strong style="font-size:1.25rem; margin-left:10px;">📖 Projekthandbuch <span class="badge">v0.7 Beta</span></strong>
-    </div>
-    <span style="color:var(--muted); font-size:0.88rem;">Müllers Spielewelt • 5 Hubs • 13 Spiele</span>
-  </div>
+  <canvas id="snowLayer"></canvas>
 
-  <div class="tabs">
-    <button class="tab active" onclick="showTab('regeln', this)">📜 1. Regelwerk (Alle 13 Spiele)</button>
-    <button class="tab" onclick="showTab('features', this)">✅ 2. Aktuelle Features (v0.7)</button>
-    <button class="tab" onclick="showTab('roadmap', this)">🗺️ 3. Roadmap & Godot 4</button>
-  </div>
-
-  <div id="tab-regeln" class="panel active">
-    <h2 class="hub-title">📚 Hub 1: Wort & Wissen (wort_arena.html)</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>🌍 Stadt – Land – Fluss (2/4/8-Spieler-Lobby)</h3>
-        <ul>
-          <li><strong>Raumcode:</strong> 2er-, 4er- oder 8er-Raum erstellen; Start ist auch mit freien Plätzen jederzeit möglich.</li>
-          <li><strong>Timer & Alphabet:</strong> 300s (Kind), 150s (Jugend), 120s (Erwachsen) • Buchstaben ohne Q, X, Y.</li>
-          <li><strong>20 / 10 / 5 Wertung:</strong> 20 Pkt als Einziger ein gültiges Wort • 10 Pkt bei unterschiedlichem Wort • 5 Pkt bei gleichem Wort.</li>
-        </ul>
+  <div class="container">
+    <div class="top-bar">
+      <a href="index.html" class="home-btn">🏠 Startseite</a>
+      <div class="title-wrap">
+        <h1>📖 Müllers Spielewelt – Handbuch v0.9</h1>
+        <p>Offizielles Regelwerk für alle 15 Spiele, Shop-Ökonomie &amp; Godot-4-Roadmap</p>
       </div>
-      <div class="card">
-        <h3>📝 Schwedenrätsel (Kurz- & Langwort-Mix)</h3>
-        <ul>
-          <li><strong>Wortlängen:</strong> Wechselnd Kurz & Lang, nur Langwörter (8–12 Buchstaben) oder Kompakt (5–7).</li>
-          <li><strong>Ziel:</strong> Goldene Markierungsspalte ergibt von oben nach unten das variable Lösungswort (+90 Pkt bei langen Rätseln).</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>🎅 Rette den Wichtel & 🔎 Suchsel</h3>
-        <ul>
-          <li><strong>Wichtel:</strong> Errate das gesuchte Wort vor 8 Fehlern, sonst verschwindet der Wichtel im geschlossenen Geschenkkarton.</li>
-          <li><strong>Suchsel:</strong> Finde alle versteckten Begriffe aus 5 Themenwelten (waagerecht, senkrecht, rückwärts).</li>
-        </ul>
+      <div id="playerBadge" style="font-size:0.85rem; font-weight:800; color:#38bdf8; background:rgba(30,41,59,0.8); padding:8px 12px; border-radius:12px; border:1px solid #334155;">
+        👤 Spieler wird geladen...
       </div>
     </div>
 
-    <h2 class="hub-title">🎲 Hub 2: Brett, Karten & Würfel (taktik_duell.html)</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>🎲 Kniffel Standard + Live-Partner-Ansicht</h3>
-        <ul>
-          <li><strong>13 Kategorien:</strong> Oberer Teil (1er–6er, +35 Bonus ab 63 Pkt) & Unterer Teil (3er/4er-Pasch, Full House, Kleine/Große Straße, Kniffel, Chance).</li>
-          <li><strong>Mehr-Kniffel & Joker:</strong> Jeder weitere Kniffel bringt +100 Bonus; ist das obere Zahlfeld voll, gilt der Kniffel als Joker für Straßen & Full House.</li>
-          <li><strong>Mehrspieler:</strong> 2/4/8-Raumcode mit Live-Spalte aller 13 Felder des Mitspielers.</li>
-        </ul>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('regeln', this)">📖 Spielregeln (15 Spiele)</button>
+      <button class="tab-btn" onclick="switchTab('features', this)">✨ System &amp; Shop v0.9</button>
+      <button class="tab-btn" onclick="switchTab('roadmap', this)">🗺️ Roadmap &amp; Godot 4</button>
+    </div>
+
+    <!-- TAB 1: SPIELREGELN -->
+    <div id="tab-regeln" class="tab-panel active">
+      <div class="filter-row">
+        <button class="filter-pill active" onclick="filterGames('all', this)">Alle 15 Spiele</button>
+        <button class="filter-pill" onclick="filterGames('wort', this)">📚 Wort &amp; Wissen</button>
+        <button class="filter-pill" onclick="filterGames('brett', this)">🎲 Brett, Karten &amp; Würfel</button>
+        <button class="filter-pill" onclick="filterGames('logik', this)">🧩 Logik &amp; Kombinatorik</button>
+        <button class="filter-pill" onclick="filterGames('arcade', this)">🕹️ Arcade &amp; Reaktion</button>
+        <button class="filter-pill" onclick="filterGames('kreativ', this)">🔍 Kreativ &amp; Wimmelbild</button>
       </div>
-      <div class="card">
-        <h3>🚢 Schiffe versenken (Offizielle Regeln)</h3>
-        <ul>
-          <li><strong>Flotte & Abstand:</strong> 1×5er, 1×4er, 2×3er, 1×2er mit strengem 1-Feld-Sicherheitsabstand (auch diagonal).</li>
-          <li><strong>Treffer & Versenkt:</strong> Treffer gibt Nachschuss; versenkte Schiffe markieren umliegendes Wasser automatisch.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>🔴 Vier Gewinnt & 🧠 Memory XXL</h3>
-        <ul>
-          <li><strong>Vier Gewinnt:</strong> Solo gegen Altersstufen-KI oder 2-Spieler-Duell (4 Steine in einer Reihe).</li>
-          <li><strong>Memory XXL:</strong> Raster bis 8×8 (64 Karten), Themenwahl, Paar = nochmal aufdecken, 2/4/8-Raumcode.</li>
-        </ul>
+
+      <div class="grid" id="gamesGrid">
+        <!-- WORT & WISSEN -->
+        <div class="card" data-hub="wort">
+          <h3>🎅 Rette den Wichtel <span class="badge">Wort &amp; Wissen</span></h3>
+          <ul>
+            <li><strong>Ziel:</strong> Errate das gesuchte Geheimwort Buchstabe für Buchstabe, bevor der Winter-Wichtel vollständig eingeschneit ist.</li>
+            <li><strong>Altersstufen:</strong> Kindesalter (kurze Alltagswörter, 9 Versuche), Jugendalter (8 Versuche), Erwachsenenalter (knifflige Begriffe, 7 Versuche).</li>
+            <li><strong>Shop-Booster:</strong> <strong>💡 Tipp</strong> deckt einen noch fehlenden Buchstaben sofort auf.</li>
+          </ul>
+        </div>
+
+        <div class="card" data-hub="wort">
+          <h3>📝 Schwedenrätsel <span class="badge">Kurz- &amp; Langwort-Mix</span></h3>
+          <ul>
+            <li><strong>Modus-Wahl:</strong> Wechselnd (Kurz &amp; Lang gemischt), Nur Lange Wörter (8–12 Buchstaben) oder Kompakte Wörter (5–7 Buchstaben).</li>
+            <li><strong>Steuerung:</strong> Direkte Tastatureingabe mit automatischem Sprung zum nächsten Kästchen sowie Pfeiltasten- und Backspace-Navigation.</li>
+            <li><strong>Lösungswort:</strong> Die farbig markierten Felder ergeben das Bonus-Lösungswort für Extra-Punkte.</li>
+          </ul>
+        </div>
+
+        <div class="card" data-hub="wort">
+          <h3>🔠 Mehrthemen-Suchsel <span class="badge">Wort &amp; Wissen</span></h3>
+          <ul>
+            <li><strong>Ziel:</strong> Finde alle versteckten Themenwörter (Piraten, Tiere, Weltraum, Winter, Technik) waagerecht, senkrecht und diagonal im Buchstabengitter.</li>
+            <li><strong>Bedienung:</strong> Start- und Endbuchstaben anklicken oder über das Wort ziehen.</li>
+          </ul>
+        </div>
+
+        <div class="card" data-hub="wort">
+          <h3>🌍 Stadt-Land-Fluss Live <span class="badge">2 / 4 / 8 Spieler</span></h3>
+          <ul>
+            <li><strong>Live-Lobby:</strong> Erstelle einen 4-stelligen Raumcode für 2, 4 oder 8 Spieler – die Runde kann jederzeit auch mit freien Plätzen gestartet werden.</li>
+            <li><strong>Timer &amp; Alphabet:</strong> Vollständiges Alphabet ohne Q, X, Y sowie großzügige Zeitpuffer (Kind: 300s, Jugend: 150s, Erwachsene: 120s).</li>
+            <li><strong>Offizielle Wertung:</strong> <strong>20 Punkte</strong> (als Einziger ein gültiges Wort), <strong>10 Punkte</strong> (unterschiedliches gültiges Wort), <strong>5 Punkte</strong> (gleiches Wort), <strong>0 Punkte</strong> (leer/ungültig).</li>
+          </ul>
+        </div>
+
+        <!-- BRETT, KARTEN & WÜRFEL -->
+        <div class="card" data-hub="brett">
+          <h3>🎲 Kniffel Live <span class="badge">2–8 Spieler Tabelle</span></h3>
+          <ul>
+            <li><strong>Vollständige 13 Felder:</strong> Einer bis Sechser oben (<strong>+35 Bonus</strong> ab 63 Punkten) sowie Dreierpasch, Viererpasch, Full House (25), Kleine Straße (30), Große Straße (40), Kniffel (50) und Chance.</li>
+            <li><strong>Mehr-Kniffel &amp; Joker-Regel:</strong> Jeder weitere Kniffel bringt <strong>+100 Extra-Punkte</strong> und darf als Joker in Full House oder Straßen eingetragen werden, falls das passende obere Zahlfeld schon belegt ist.</li>
+            <li><strong>Mehrspieler-Ansicht:</strong> Im Live-Raumcode erscheinen alle Mitspieler (Spieler 2–8) in eigenen Spalten nebeneinander.</li>
+          </ul>
+        </div>
+
+        <div class="card" data-hub="brett">
+          <h3>🚢 Schiffe versenken <span class="badge">Sonar-Taktik</span></h3>
+          <ul>
+            <li><strong>1-Feld-Abstandsregel:</strong> Schiffe dürfen sich weder horizontal, vertikal noch diagonal berühren.</li>
+            <li><strong>Treffer = Nachschuss:</strong> Wer ein gegnerisches Schiffsteil trifft, darf sofort noch einmal feuern.</li>
+            <li><strong>Versenkt-Automatik:</strong> Ist ein Schiff komplett versenkt, werden alle umliegenden Wasserfelder automatisch markiert.</li>
+          </ul>
+        </div>
+
+        <div class="card" data-hub="brett">
+          <h3>🔴 Vier Gewinnt Live <span class="badge">KI &amp; Raumcode</span></h3>
+          <ul>
+            <li><strong>Zwei Modi:</strong> Spiele solo gegen die altersangepasste Taktik-KI oder fordere ein Familienmitglied per 4-stelligen Live-Raumcode von Handy zu Handy heraus.</li>
+            <li><strong>Ziel:</strong> Bringe 4 eigene Spielsteine waagerecht, senkrecht oder diagonal in eine ununterbrochene Reihe.</li>
+          </ul>
+        </div>
+
+        <div class="card" data-hub="brett">
+          <h3>🧠 Memory XXL <span class="badge">36 / 64 / 128 Karten</span></h3>
+          <ul>
+            <li><strong>Echte XXL-Größen:</strong> Wähle zwischen Normal (<strong>36 Karten</strong>), Groß (<strong>64 Karten</strong>) und Gigantisch (<strong>128 Karten / 64 Paare</strong>).</li>
+            <li><strong>Vektor-Decks &amp; Boni:</strong> 64 gezeichnete SVG-Karten (Weihnachten, Karibik, Weltraum, Fantasy), <strong>Goldene Bonus-Paare</strong> für doppelte Punkte und Treffer-Serien-Kombo.</li>
+            <li><strong>Live-Duell:</strong> Über den 4-stelligen Raumcode teilen sich 2–4 Spieler dasselbe Kartenfeld in Echtzeit (Paar gefunden = nochmal dran).</li>
+          </ul>
+        </div>
+
+        <!-- LOGIK & KOMBINATORIK -->
+        <div class="card" data-hub="logik">
+          <h3>💎 3-Gewinnt / Farb-Gewinnt <span class="badge">Sammel-Ziele</span></h3>
+          <ul>
+            <li><strong>Echte Level-Ziele:</strong> Sammle die geforderten Edelsteine und taue Eis-Felder auf, bevor dein Züge-Limit abläuft.</li>
+            <li><strong>Alters- &amp; Geräte-Skalierung:</strong> Kindesalter spielt bis Level 30 (6×6 bis 8×8/10×10), Erwachsene bis Level 100 und am PC bis zu 16×16-Feldern.</li>
+            <li><strong>Spezialsteine &amp; Hindernisse:</strong> 4er-Reihen erzeugen Linien-Blitze, 5er-Reihen Farbbomben; alle 10 Level kommen Eis-Wände, Doppel-Eis und Kisten hinzu.</li>
+          </ul>
+        </div>
+
+        <div class="card" data-hub="logik">
+          <h3>🔢 Sudoku Pro <span class="badge">Notiz-Modus</span></h3>
+          <ul>
+            <li><strong>Bleistift-Notizen:</strong> Umschaltbarer Notiz-Modus für Kandidatenzahlen – inklusive automatischer Bereinigung beim Eintragen einer Zahl.</li>
+            <li><strong>3-Fehler-Limit:</strong> Nach 3 falschen Zahlen endet die Partie, sofern kein <strong>🛡️ Fehler-Schild</strong> aus dem Shop den Patzer abfängt.</li>
+          </ul>
+        </div>
+
+        <!-- ARCADE & REAKTION -->
+        <div class="card" data-hub="arcade">
+          <h3>🫧 Bubble Shooter 3D <span class="badge">Spezial-Bubbles</span></h3>
+          <ul>
+            <li><strong>Spezialkugeln:</strong> Nutze <strong>💣 Bomben-Bubbles</strong> (Flächensprengung), <strong>🌈 Regenbogen-Bubbles</strong> (Universal-Farbe) und <strong>⚡ Laser-Bubbles</strong> (räumt ganze Schusslinien).</li>
+            <li><strong>Gravitations-Absturz:</strong> Schiesst du oben die Halterung weg, stürzen alle abgetrennten Blasen-Inseln mit Bonus-Punkten nach unten ab.</li>
+          </ul>
+        </div>
+
+        <div class="card" data-hub="arcade">
+          <h3>🧱 Breakout Pro <span class="badge">10er-Tier-System</span></h3>
+          <ul>
+            <li><strong>28+ Formationen &amp; Panzersteine:</strong> Wechselnde Muster mit 1x- bis 4x-Treffer-Steinen und alle 10 Level steigender Geschwindigkeit.</li>
+            <li><strong>Buffs &amp; Negativ-Debuffs:</strong> Fange positive Kapseln (<strong>[W]</strong> Breites Pad, <strong>[M]</strong> Multiball, <strong>[L]</strong> Laser), aber weiche roten Debuffs (<strong>[S]</strong> Mini-Pad, <strong>[F]</strong> Turbo-Ball, <strong>[U]</strong> Spiegel-Steuerung) aus!</li>
+          </ul>
+        </div>
+
+        <!-- KREATIV & WIMMELBILD -->
+        <div class="card" data-hub="kreativ">
+          <h3>🏴‍☠️ Karibik-Wimmelbild <span class="badge">Foto-Tresor</span></h3>
+          <ul>
+            <li><strong>Suchjagd:</strong> Finde alle versteckten Gegenstände in der Kapitänskajüte (max. 5 Fehlklicks, erweiterbar mit <strong>❤️ Extra-Leben</strong>).</li>
+            <li><strong>Familien-Foto-Tresor:</strong> Lade eigene Handy-Fotos privat in die lokale <strong>IndexedDB</strong> hoch und setze eigene Verstecke für die Familie.</li>
+          </ul>
+        </div>
+
+        <div class="card" data-hub="kreativ">
+          <h3>🔎 10 Unterschiede finden <span class="badge">Tatort-Szenen</span></h3>
+          <ul>
+            <li><strong>Vergleichsbilder:</strong> Untersuche die Original- und Fälschungs-Szene (Weihnachtsmarkt, Ritterburg, Tiefsee-Riff) und markiere alle 10 Abweichungen.</li>
+          </ul>
+        </div>
+
+        <div class="card" data-hub="kreativ">
+          <h3>🎨 Malen nach Zahlen &amp; Paint <span class="badge">Kreativ-Studio</span></h3>
+          <ul>
+            <li><strong>Malen nach Zahlen:</strong> Wähle eine Zahl aus der Farbpalette und male Pixel- &amp; Vektormotive aus (inkl. 1-Klick-Füllhilfe und Münz-Belohnung beim Abschluss).</li>
+            <li><strong>Freies Paint-Studio:</strong> Zeichne frei mit verschiedenen Pinselgrößen, Farben, Radiergummi und PNG-Speicherfunktion.</li>
+          </ul>
+        </div>
       </div>
     </div>
 
-    <h2 class="hub-title">🧩 Hub 3: Logik & Kombinatorik (logik_puzzle.html)</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>🔢 Sudoku Pro</h3>
-        <ul>
-          <li><strong>Regeln:</strong> Jede Zahl 1–9 einmal pro Zeile, Spalte und 3×3-Block.</li>
-          <li><strong>Notizen & Limit:</strong> Bleistift-Kandidatennotizen mit Auto-Bereinigung • 3-Fehler-Limit (abgesichert durch Shop-Fehler-Schild).</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>💎 3-Gewinnt / Farb-Gewinnt</h3>
-        <ul>
-          <li><strong>Kombos:</strong> 3 Gleiche räumen ab; 4 Gleiche erzeugen Reihen-Blitze; 5 Gleiche erzeugen Farbbomben.</li>
-          <li><strong>Ziel:</strong> Zielpunktzahl innerhalb des Züge-Limits erreichen (+5 Extra-Züge über Shop-Leben).</li>
-        </ul>
+    <!-- TAB 2: SYSTEM & SHOP v0.9 -->
+    <div id="tab-features" class="tab-panel">
+      <div class="grid">
+        <div class="card">
+          <h3>⚖️ Gebremstes Punkte- &amp; Münzen-Balancing</h3>
+          <ul>
+            <li><strong>Spannende Rangliste:</strong> Gewonnene Partien bringen realistische <strong>10 bis 35 Ranglisten-Punkte</strong> (statt Hunderter-Sprüngen), damit Duelle dauerhaft spannend bleiben.</li>
+            <li><strong>Wertvolle Goldmünzen:</strong> Pro Sieg gibt es <strong>5 bis 15 Münzen</strong> plus den täglichen <strong>🎁 +25 Münzen Tages-Bonus</strong> auf der Startseite.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>🛒 Der 3-Kategorien-Shop (v0.9)</h3>
+          <ul>
+            <li><strong>🧪 Verbrauchs-Booster:</strong> Tipps (30 🪙), Extra-Leben (60 🪙), Fehler-Schilde (75 🪙) und 2× Punkte-Tränke (120 🪙) werden im Inventar gespeichert und beim Einsatz verbraucht.</li>
+            <li><strong>👑 Prestige-Titel:</strong> Exklusive Langzeit-Ziele (300 – 1.000 🪙) wie <em>Vulkan-Meister</em>, <em>Weihnachts-Legende</em> oder <em>Familien-Champion</em> erscheinen direkt in der Live-Rangliste.</li>
+            <li><strong>📦 Geheimnisvolle Schatztruhe (100 🪙):</strong> Zufalls-Truhe mit Booster-Paketen, Münz-Jackpots oder dem exklusiven Titel <em>💎 Schatzsucher-König</em>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>☁️ Echtzeit-Cloud &amp; Mehrspieler-Architektur</h3>
+          <ul>
+            <li><strong>Firebase Realtime Database:</strong> Synchronisiert Rangliste, Prestige-Titel und alle 4-stelligen Live-Raumcodes (<em>Stadt-Land-Fluss, Kniffel, Vier Gewinnt, Memory XXL</em>) geräteübergreifend.</li>
+            <li><strong>Einheitliche Steuerung:</strong> Alle Seiten teilen sich denselben <strong>🏠 Startseite</strong>-Kopf, den <strong>🎄 Weihnachts-Modus</strong> und den <strong>Auto / 📱 Handy / 🖥️ PC</strong>-Umschalter unten rechts.</li>
+          </ul>
+        </div>
       </div>
     </div>
 
-    <h2 class="hub-title">🕹️ Hub 4 & 🔍 Hub 5: Arcade & Wimmelbild</h2>
-    <div class="grid">
+    <!-- TAB 3: ROADMAP & GODOT 4 -->
+    <div id="tab-roadmap" class="tab-panel">
       <div class="card">
-        <h3>🧱 Breakout Pro & 🫧 Bubble Shooter</h3>
-        <ul>
-          <li><strong>Breakout Pro:</strong> 28+ Formationen, 1x–4x Panzersteine, Power-Ups ([W] Breites Pad, [M] Multiball, [L] Laser) & Negativ-Debuffs ([S] Mini-Pad, [F] Turbo-Ball, [U] Spiegel-Steuerung).</li>
-          <li><strong>Bubble Shooter:</strong> 3D-Glanzblasen, Banden-Abpraller, Kugel-Tausch & Bonus-Absturz für abgehängte Cluster.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>🏴‍☠️ Karibik-Wimmelbild & 🔎 10 Unterschiede</h3>
-        <ul>
-          <li><strong>Wimmelbild:</strong> Finde alle Objekte in der Kapitänskajüte (max. 5 Fehlklicks) oder nutze den privaten IndexedDB-Foto-Tresor.</li>
-          <li><strong>10 Unterschiede:</strong> Vergleiche Original & Fälschung in detailreichen Szenen (Piratenbucht, Ritterburg, Tiefsee).</li>
-        </ul>
+        <div class="milestone done">
+          <h4>✅ v0.1 – v0.5: Fundament, PIN-Login &amp; Firebase-Sync</h4>
+          <p>Aufbau der Startseite, Altersstufen-System (Kindes-, Jugend-, Erwachsenenalter), globale Cloud-Rangliste und privater IndexedDB-Foto-Tresor.</p>
+        </div>
+        <div class="milestone done">
+          <h4>✅ v0.6 – v0.8: Die 5 Themen-Hubs &amp; Echtzeit-Lobbys</h4>
+          <p>Erweiterung auf 5 spezialisierte Spielbereiche, 2/4/8-Spieler-Raumcodes für Stadt-Land-Fluss, Kniffel, Vier Gewinnt und Memory XXL (bis 128 Karten) sowie Weihnachts-Theme.</p>
+        </div>
+        <div class="milestone done">
+          <h4>✅ v0.9 (Aktuell): Regelwerk-Vollendung, Kreativ-Studio &amp; Shop-Ökonomie</h4>
+          <p>Vollständige Standardregeln für alle 15 Spiele, Malen nach Zahlen &amp; Paint-Studio, gebremstes Punkte-Balancing, 3-Kategorien-Shop mit Prestige-Titeln und Dark-Glassmorphism-Design.</p>
+        </div>
+        <div class="milestone">
+          <h4>🔜 v1.0: Das große Godot-4-Upgrade (Handgezeichnetes 2D-Abenteuer)</h4>
+          <p>Export eines eigenständigen 2D-Abenteuerspiels aus <strong>Godot 4 (HTML5 / WebAssembly)</strong> mit handgezeichneten Welten, Charakter-Animationen, Soundeffekten und direkter Punkte-Anbindung an eure bestehende Firebase-Rangliste.</p>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="tab-features" class="panel">
-    <div class="road-item done"><strong>✅ 5-Hub-Architektur & Filter-Tags:</strong> Saubere Trennung nach Spieltypen ohne überladene Seiten.</div>
-    <div class="road-item done"><strong>✅ Firebase-Cloud-Sync (Echtzeit):</strong> Rangliste, Bereichspunkte, Emoji-Reaktionen und 2/4/8-Spieler-Räume laufen synchron über alle Handys und PCs.</div>
-    <div class="road-item done"><strong>✅ PIN-Login, Altersstufen & Punkte-Shop:</strong> Gast-Modus oder geschützte PIN-Profile, 3 Schwierigkeitsstufen sowie einlösbare Shop-Booster (Tipps, Extra-Leben, Fehler-Schild, Doppelte Punkte).</div>
-    <div class="road-item done"><strong>✅ Privater IndexedDB-Foto-Tresor:</strong> Eigene Familienfotos bleiben zu 100 % lokal auf dem jeweiligen Gerät und werden nie ins Internet hochgeladen.</div>
+  <!-- Einheitliches Quick-Dock -->
+  <div id="quickDock">
+    <button id="btnAuto" onclick="setViewMode('auto')">Auto</button>
+    <button id="btnMobile" onclick="setViewMode('mobile')">📱 Handy</button>
+    <button id="btnPc" onclick="setViewMode('pc')">🖥️ PC</button>
+    <button id="xmasSubBtn" onclick="toggleSubXmas()">🎄 AN</button>
   </div>
 
-  <div id="tab-roadmap" class="panel">
-    <div class="road-item"><strong>🔜 v0.8 – Weitere Mehrspieler-Duelle & Soundeffekte:</strong> Optionale WebAudio-Soundeffekte (abschaltbar) sowie Live-Raumcode für Vier Gewinnt und 3-Gewinnt-Duell.</div>
-    <div class="road-item"><strong>🔜 v0.9 – Turnier-Modus & Wochen-Pokale:</strong> Automatische Familien-Wochenwertung und Pokal-Abzeichen in der Rangliste.</div>
-    <div class="road-item godot"><strong>🚀 v1.0 – Godot-4-Upgrade (Langfristziel):</strong> Portierung ausgewählter Highlights (wie dem Karibik-Wimmelbild-Abenteuer und Breakout) in die Godot-4-Engine mit handgezeichneten Sprites, Partikeleffekten und nativem Android-APK-Export.</div>
-  </div>
-</div>
-<script>
-  function showTab(id, btn) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('tab-' + id).classList.add('active');
-    btn.classList.add('active');
-  }
-</script>
+  <script>
+    // Spieler-Info aus localStorage laden
+    const activeUser = localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player") || "Gast";
+    const activeTitle = localStorage.getItem("msw_active_title") || "";
+    const coins = Number(localStorage.getItem("msw_coins") || 0);
+    document.getElementById("playerBadge").textContent = `👤 ${activeUser}${activeTitle ? ' [' + activeTitle + ']' : ''} • 🪙 ${coins}`;
+
+    // Tab-Wechsel
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    // Hub-Filter im Regelwerk
+    function filterGames(hub, btn) {
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll("#gamesGrid .card").forEach(card => {
+        card.style.display = (hub === "all" || card.dataset.hub === hub) ? "block" : "none";
+      });
+    }
+
+    // Ansicht-Umschalter (Auto / Handy / PC)
+    function setViewMode(m) {
+      localStorage.setItem("msw_view", m);
+      document.body.classList.remove("view-pc", "view-mobile");
+      document.querySelectorAll("#quickDock button").forEach(b => b.classList.remove("active-view"));
+      if (m === "pc") {
+        document.body.classList.add("view-pc");
+        document.getElementById("btnPc").classList.add("active-view");
+      } else if (m === "mobile") {
+        document.body.classList.add("view-mobile");
+        document.getElementById("btnMobile").classList.add("active-view");
+      } else {
+        document.getElementById("btnAuto").classList.add("active-view");
+      }
+    }
+    setViewMode(localStorage.getItem("msw_view") || "auto");
+
+    // Synchroner Weihnachts-Modus
+    let subXmas = localStorage.getItem("msw_xmas") !== "off";
+    function applySubXmas() {
+      document.body.classList.toggle("xmas-mode", subXmas);
+      document.getElementById("xmasSubBtn").textContent = subXmas ? "🎄 AN" : "❄️ AUS";
+    }
+    function toggleSubXmas() {
+      subXmas = !subXmas;
+      localStorage.setItem("msw_xmas", subXmas ? "on" : "off");
+      applySubXmas();
+    }
+    applySubXmas();
+
+    // Schneefall-Animation
+    const sc = document.getElementById("snowLayer"), sctx = sc.getContext("2d");
+    let sf = Array.from({ length: 60 }, () => ({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r: 1.5 + Math.random() * 2.5,
+      s: 0.6 + Math.random() * 1.2,
+      d: Math.random() * Math.PI * 2
+    }));
+    function snowLoop() {
+      sc.width = innerWidth;
+      sc.height = innerHeight;
+      if (subXmas) {
+        sctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+        sctx.beginPath();
+        sf.forEach(f => {
+          f.y += f.s;
+          f.x += Math.sin(f.d += 0.015) * 0.5;
+          if (f.y > sc.height) { f.y = -5; f.x = Math.random() * sc.width; }
+          sctx.moveTo(f.x, f.y);
+          sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        });
+        sctx.fill();
+      }
+      requestAnimationFrame(snowLoop);
+    }
+    snowLoop();
+  </script>
 </body>
 </html>

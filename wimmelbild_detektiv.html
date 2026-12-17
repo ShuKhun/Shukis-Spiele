@@ -1,810 +1,535 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wimmelbild & Detektiv v0.8</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { background: radial-gradient(circle at top, #1e293b, #0f172a 75%); color: #f8fafc; min-height: 100vh; padding: 14px; }
-  .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; padding: 12px 16px; border-radius: 14px; margin-bottom: 14px; }
-  .btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; padding: 9px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; }
-  .btn:hover { filter: brightness(1.1); }
-  .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
-  .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
-  .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .tab-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 10px 16px; border-radius: 12px; font-weight: 700; cursor: pointer; }
-  .tab-btn.active { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #0f172a; border-color: #fbbf24; }
-  .panel { background: rgba(30, 41, 59, 0.85); border: 1px solid #334155; border-radius: 16px; padding: 16px; }
-  .hidden { display: none !important; }
-  .hud { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #0f172a; padding: 10px 14px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #334155; }
-  .badge { background: #1e293b; border: 1px solid #475569; padding: 5px 10px; border-radius: 8px; font-size: 0.88rem; font-weight: 700; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>Müllers Spielewelt – Kreativ, Wimmelbild & Detektiv</title>
+  <style>
+    :root { --bg: #0f172a; --card: rgba(15, 23, 42, 0.92); --accent: #f59e0b; --text: #f8fafc; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif; color: var(--text);
+      background: #090d16 url('vulkan_bg.png') center/cover fixed no-repeat;
+      min-height: 100vh; padding: 14px;
+    }
+    .container { max-width: 960px; margin: 0 auto; transition: max-width 0.25s ease; }
+    body.view-pc .container { max-width: 1120px; }
+    body.view-mobile .container { max-width: 460px; }
+    body.xmas-mode .panel { border: 1px solid rgba(251, 191, 36, 0.55) !important; box-shadow: 0 0 18px rgba(220, 38, 38, 0.22) !important; }
 
-  /* Wimmelbild */
-  .wb-wrap { position: relative; width: 100%; max-width: 860px; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 2px solid #475569; background: #0b132b; cursor: crosshair; user-select: none; }
-  .wb-wrap img, .wb-wrap svg { width: 100%; height: auto; display: block; }
-  .wb-marker { position: absolute; width: 42px; height: 42px; margin-left: -21px; margin-top: -21px; border: 3px solid #22c55e; border-radius: 50%; background: rgba(34, 197, 94, 0.22); box-shadow: 0 0 14px #22c55e; pointer-events: none; animation: popIn 0.3s ease; }
-  .wb-hint-ring { position: absolute; width: 64px; height: 64px; margin-left: -32px; margin-top: -32px; border: 3px dashed #fbbf24; border-radius: 50%; animation: pulse 1s infinite; pointer-events: none; }
-  .wb-miss { position: absolute; color: #ef4444; font-weight: 900; font-size: 1.3rem; margin-left: -10px; margin-top: -14px; pointer-events: none; animation: fadeUp 0.8s forwards; }
-  .item-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
-  .chip { background: #0f172a; border: 1px solid #475569; padding: 6px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; transition: 0.2s; }
-  .chip.found { background: #065f46; border-color: #10b981; color: #a7f3d0; text-decoration: line-through; opacity: 0.75; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--card); border: 1px solid #334155; border-radius: 16px; padding: 12px 16px; margin-bottom: 14px;
+    }
+    .home-btn {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; text-decoration: none;
+      padding: 8px 14px; border-radius: 10px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .hud-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.88rem; font-weight: 700; }
+    .pill { background: #1e293b; border: 1px solid #475569; padding: 6px 11px; border-radius: 999px; }
+    .view-bar button {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 8px;
+      padding: 5px 9px; font-weight: 700; cursor: pointer; font-size: 0.8rem;
+    }
+    .view-bar button.active { background: #f59e0b; color: #0f172a; border-color: #fef08a; }
 
-  /* 10 Unterschiede */
-  .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 980px; margin: 0 auto; }
-  @media (max-width: 720px) { .diff-grid { grid-template-columns: 1fr; } }
-  .diff-box { position: relative; border: 2px solid #475569; border-radius: 12px; overflow: hidden; background: #090d16; cursor: crosshair; }
-  .diff-label { position: absolute; top: 8px; left: 8px; background: rgba(15,23,42,0.85); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; border: 1px solid #475569; z-index: 5; }
-  .diff-box svg { width: 100%; height: auto; display: block; }
-  .diff-circle { position: absolute; width: 38px; height: 38px; margin-left: -19px; margin-top: -19px; border: 3px solid #fbbf24; border-radius: 50%; box-shadow: 0 0 12px #f59e0b; pointer-events: none; animation: popIn 0.25s ease; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1 1 180px; background: var(--card); color: #cbd5e1; border: 1px solid #334155;
+      border-radius: 12px; padding: 11px; font-weight: 800; cursor: pointer; font-size: 0.95rem;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; border-color: #fef08a; }
 
-  /* Tresor */
-  .vault-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .vault-card { background: #0f172a; border: 1px solid #475569; padding: 8px 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; font-size: 0.88rem; }
+    .panel {
+      display: none; background: var(--card); border: 1px solid #334155; border-radius: 16px; padding: 16px;
+    }
+    .panel.active { display: block; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .btn {
+      background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 8px 14px;
+      font-weight: 800; cursor: pointer; font-size: 0.88rem;
+    }
+    .btn.gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
+    .btn.green { background: #059669; }
+    .btn.red { background: #dc2626; }
+    select, input[type="color"] { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 10px; font-weight: 700; }
 
-  @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-  @keyframes pulse { 0%,100% { transform: scale(0.9); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.5; } }
-  @keyframes fadeUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-22px); } }
-</style>
+    /* Wimmelbild */
+    .wb-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden;
+      border: 2px solid #475569; background: #1e293b; user-select: none;
+    }
+    .wb-stage img, .wb-stage svg.bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+    .wb-pin {
+      position: absolute; z-index: 10; transform: translate(-50%, -50%);
+      width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.45rem; cursor: pointer; background: rgba(15, 23, 42, 0.35);
+      border: 1px dashed rgba(255,255,255,0.28); transition: transform 0.2s, background 0.2s;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+    }
+    .wb-pin:hover { transform: translate(-50%, -50%) scale(1.15); }
+    .wb-pin.found {
+      background: rgba(16, 185, 129, 0.88); border: 2px solid #fef08a;
+      transform: translate(-50%, -50%) scale(1.1); pointer-events: none;
+    }
+    .wb-pin.hinted { animation: pulseHint 0.8s infinite alternate; border: 2px solid #fbbf24; background: rgba(245,158,11,0.55); }
+    @keyframes pulseHint { from { transform: translate(-50%,-50%) scale(1); } to { transform: translate(-50%,-50%) scale(1.3); } }
+    .wb-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .wb-chip { background: #1e293b; border: 1px solid #475569; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; }
+    .wb-chip.done { text-decoration: line-through; opacity: 0.55; background: #064e3b; border-color: #10b981; }
+
+    /* 10 Unterschiede */
+    .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 680px) { .diff-grid { grid-template-columns: 1fr; } }
+    .diff-box { position: relative; border: 2px solid #475569; border-radius: 12px; overflow: hidden; cursor: crosshair; }
+    .diff-box svg { display: block; width: 100%; height: auto; }
+    .diff-mark {
+      position: absolute; width: 32px; height: 32px; border: 3px solid #22c55e; border-radius: 50%;
+      transform: translate(-50%, -50%); pointer-events: none; box-shadow: 0 0 10px #22c55e;
+    }
+
+    /* Malen nach Zahlen & Paint */
+    .pbn-grid { display: grid; gap: 2px; background: #334155; padding: 4px; border-radius: 10px; max-width: 480px; margin: 0 auto; touch-action: none; }
+    .pbn-cell {
+      aspect-ratio: 1; background: #f8fafc; color: #0f172a; font-weight: 900; font-size: 0.78rem;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; border-radius: 3px;
+    }
+    .pbn-palette { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
+    .pal-btn {
+      padding: 8px 14px; border-radius: 10px; border: 2px solid #fff; font-weight: 900; cursor: pointer;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.7); color: #fff;
+    }
+    .pal-btn.active { transform: scale(1.1); box-shadow: 0 0 12px #fbbf24; border-color: #fbbf24; }
+    #paintCanvas { width: 100%; max-width: 640px; height: 380px; background: #ffffff; border-radius: 12px; display: block; margin: 0 auto; cursor: crosshair; touch-action: none; border: 2px solid #475569; }
+    #snowLayer { position: fixed; inset: 0; pointer-events: none; z-index: 9997; }
+  </style>
 </head>
 <body>
-
-<div class="top-bar">
-  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-    <a href="index.html" class="btn">⬅️ Startseite</a>
-    <h2 style="font-size:1.2rem;">🔍 Wimmelbild & Detektiv <span style="font-size:0.8rem; color:#fbbf24;">v0.8</span></h2>
-  </div>
-  <div style="display:flex; gap:8px; flex-wrap:wrap;">
-    <span class="badge">👤 <span id="hudPlayer">Gast</span></span>
-    <span class="badge">🎂 <span id="hudAge">Erwachsenenalter</span></span>
-    <span class="badge" style="color:#fbbf24;">🏆 <span id="hudPts">0</span> Pkt</span>
-  </div>
-</div>
-
-<div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('wb', this)">🏴‍☠️ Karibik-Wimmelbild & Foto-Tresor</button>
-  <button class="tab-btn" onclick="switchTab('diff', this)">🔎 10 Unterschiede finden (Neu illustriert)</button>
-</div>
-
-<!-- TAB 1: WIMMELBILD -->
-<div id="tab-wb" class="panel">
-  <div class="hud">
-    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-      <button class="btn btn-green" onclick="initWimmelbild()">🔄 Neue Runde</button>
-      <button class="btn btn-gold" onclick="useWbHint()">💡 Shop-Lupe (<span id="shopTips">0</span>)</button>
-      <button class="btn btn-purple" onclick="toggleVault()">📸 Familien-Foto-Tresor</button>
+<canvas id="snowLayer"></canvas>
+<div class="container">
+  <div class="topbar">
+    <a href="index.html" class="home-btn">🏠 Startseite</a>
+    <div class="hud-pills">
+      <span class="pill" id="hudPlayer">👤 Gast</span>
+      <span class="pill" id="hudPoints">🏆 0 Pkt</span>
+      <span class="pill" id="hudCoins">🪙 0 Münzen</span>
+      <span class="pill" id="hudLevel">🎯 Stufe: Erwachsene</span>
     </div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <span class="badge">🎯 Gefunden: <span id="wbFound">0</span> / <span id="wbTotal">8</span></span>
-      <span class="badge" style="color:#fda4af;">❤️ Fehler: <span id="wbErrors">0</span> / 5</span>
+    <div class="view-bar">
+      <button id="vAuto" onclick="setView('auto')">Auto</button>
+      <button id="vMob" onclick="setView('mobile')">📱 Handy</button>
+      <button id="vPc" onclick="setView('pc')">🖥️ PC</button>
+      <button id="xmasBtn" onclick="toggleXmas()">🎄 AN</button>
     </div>
   </div>
 
-  <!-- Privater Foto-Tresor -->
-  <div id="vaultPanel" class="hidden" style="background:#0f172a; border:1px solid #6d28d9; border-radius:12px; padding:12px; margin-bottom:12px;">
-    <h3 style="margin-bottom:6px; color:#c4b5fd;">🔒 Privater Familien-Foto-Tresor (bleibt nur auf diesem Gerät)</h3>
-    <p style="font-size:0.86rem; color:#cbd5e1; margin-bottom:8px;">Lade ein eigenes Foto hoch, klicke im Editor-Modus auf bis zu 8 Verstecke und spiele euer eigenes Wimmelbild!</p>
-    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-      <input type="file" id="vaultFile" accept="image/*" style="color:#cbd5e1;">
-      <input type="text" id="vaultTitle" placeholder="Titel (z.B. Omas Garten)" style="padding:7px 10px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#fff;">
-      <button class="btn btn-purple" onclick="startCustomEdit()">📍 Verstecke markieren</button>
-      <button class="btn btn-green hidden" id="saveCustomBtn" onclick="saveCustomVault()">💾 Foto-Rätsel speichern</button>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('wb', this)">🏴‍☠️ Karibik-Wimmelbild</button>
+    <button class="tab-btn" onclick="switchTab('diff', this)">🔎 10 Unterschiede</button>
+    <button class="tab-btn" onclick="switchTab('pbn', this)">🎨 Malen nach Zahlen</button>
+    <button class="tab-btn" onclick="switchTab('paint', this)">🖌️ Freies Paint-Studio</button>
+  </div>
+
+  <!-- TAB 1: WIMMELBILD -->
+  <div id="tab-wb" class="panel active">
+    <div class="controls">
+      <button class="btn green" onclick="initWimmelbild()">🔄 Neue Suchrunde</button>
+      <button class="btn gold" onclick="useWimmelHint()">💡 Shop-Lupe</button>
+      <label class="btn" style="cursor:pointer;">📸 Eigenes Foto laden<input type="file" accept="image/*" style="display:none" onchange="loadCustomPhoto(event)"></label>
+      <span id="wbStatus" style="font-weight:800; color:#fbbf24;"></span>
     </div>
-    <div id="vaultEditHint" class="hidden" style="margin-top:8px; color:#fbbf24; font-weight:700;">👉 Klicke jetzt auf dein Bild, um Verstecke festzulegen (und gib jedem kurz einen Namen)!</div>
-    <div class="vault-list" id="vaultList"></div>
+    <div class="wb-stage" id="wbStage"></div>
+    <div class="wb-list" id="wbList"></div>
   </div>
 
-  <div class="wb-wrap" id="wbCanvasWrap" onclick="handleWbClick(event)">
-    <img id="wbImg" src="kapitaenskajuete_wimmelbild.png" alt="Kapitänskajüte" onerror="this.style.display='none'; document.getElementById('wbFallbackSvg').style.display='block';">
-    <!-- Detaillierte Fallback-Kapitänskajüte mit allen Suchobjekten -->
-    <svg id="wbFallbackSvg" viewBox="0 0 800 460" style="display:none;">
-      <defs>
-        <linearGradient id="woodWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="100%" stop-color="#290f02"/></linearGradient>
-        <linearGradient id="seaSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="60%" stop-color="#38bdf8"/><stop offset="61%" stop-color="#0369a1"/><stop offset="100%" stop-color="#0c4a6e"/></linearGradient>
-        <radialGradient id="lanternGlow"><stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
-      </defs>
-      <rect width="800" height="460" fill="url(#woodWall)"/>
-      <!-- Holzbalken -->
-      <rect x="0" y="90" width="800" height="8" fill="#1c0a00"/>
-      <rect x="0" y="180" width="800" height="8" fill="#1c0a00"/>
-      <rect x="0" y="270" width="800" height="8" fill="#1c0a00"/>
-      <!-- Großes Kajütenfenster -->
-      <rect x="250" y="35" width="300" height="175" rx="16" fill="url(#seaSky)" stroke="#92400e" stroke-width="12"/>
-      <line x1="400" y1="35" x2="400" y2="210" stroke="#92400e" stroke-width="8"/>
-      <line x1="250" y1="122" x2="550" y2="122" stroke="#92400e" stroke-width="8"/>
-      <!-- Fernrohr am Fenster (x:310, y:165) -->
-      <g transform="translate(295,152) rotate(-18)">
-        <rect x="0" y="4" width="46" height="10" rx="3" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
-        <rect x="42" y="2" width="14" height="14" rx="2" fill="#fbbf24"/>
-      </g>
-      <!-- Schatzkarte an der Wand links (x:115, y:115) -->
-      <g transform="translate(75,75)">
-        <rect width="82" height="68" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
-        <path d="M12 52 Q32 22 48 38 T70 16" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 3"/>
-        <text x="64" y="20" fill="#dc2626" font-weight="900" font-size="14">X</text>
-      </g>
-      <!-- Papagei auf Stange (x:655, y:115) -->
-      <g transform="translate(640,85)">
-        <line x1="-15" y1="55" x2="45" y2="55" stroke="#a16207" stroke-width="5"/>
-        <ellipse cx="15" cy="32" rx="12" ry="20" fill="#ef4444"/>
-        <path d="M10 25 Q22 28 18 45" fill="#3b82f6"/>
-        <circle cx="15" cy="14" r="9" fill="#ef4444"/>
-        <path d="M22 14 L30 17 L22 20 Z" fill="#facc15"/>
-        <circle cx="18" cy="12" r="2" fill="#000"/>
-      </g>
-      <!-- Holztisch -->
-      <rect x="40" y="310" width="720" height="150" rx="12" fill="#78350f" stroke="#451a03" stroke-width="6"/>
-      <!-- Kompass (x:150, y:365) -->
-      <g transform="translate(150,365)">
-        <circle r="24" fill="#fbbf24" stroke="#92400e" stroke-width="3"/>
-        <circle r="18" fill="#fef9c3"/>
-        <polygon points="0,-15 4,0 0,15 -4,0" fill="#dc2626"/>
-      </g>
-      <!-- Goldpokal (x:275, y:345) -->
-      <g transform="translate(260,322)">
-        <path d="M4 4 L28 4 L24 24 Q16 32 8 24 Z" fill="#facc15" stroke="#b45309" stroke-width="2"/>
-        <rect x="13" y="26" width="6" height="14" fill="#eab308"/>
-        <ellipse cx="16" cy="41" rx="12" ry="4" fill="#facc15"/>
-      </g>
-      <!-- Globus (x:420, y:335) -->
-      <g transform="translate(420,335)">
-        <circle r="26" fill="#0284c7" stroke="#d97706" stroke-width="3"/>
-        <path d="M-12 -10 Q0 -18 10 -6 Q16 6 2 14 Q-14 8 -12 -10 Z" fill="#22c55e"/>
-        <path d="M-20 28 L20 28 M0 26 L0 34" stroke="#b45309" stroke-width="4"/>
-      </g>
-      <!-- Flaschenpost (x:555, y:375) -->
-      <g transform="translate(535,365) rotate(-12)">
-        <rect x="0" y="4" width="38" height="18" rx="6" fill="#a7f3d0" fill-opacity="0.75" stroke="#059669" stroke-width="2"/>
-        <rect x="38" y="9" width="10" height="8" fill="#a7f3d0" stroke="#059669" stroke-width="2"/>
-        <rect x="46" y="10" width="5" height="6" fill="#92400e"/>
-        <rect x="8" y="9" width="22" height="8" fill="#fef3c7"/>
-      </g>
-      <!-- Schatztruhe rechts (x:675, y:345) -->
-      <g transform="translate(635,315)">
-        <rect x="0" y="18" width="84" height="48" rx="6" fill="#92400e" stroke="#451a03" stroke-width="3"/>
-        <path d="M0 18 Q42 -4 84 18 Z" fill="#b45309" stroke="#451a03" stroke-width="3"/>
-        <rect x="35" y="14" width="14" height="16" rx="2" fill="#fbbf24"/>
-      </g>
-      <!-- Totenkopf-Kerzenhalter (x:215, y:265) -->
-      <g transform="translate(215,265)">
-        <circle r="13" fill="#f1f5f9"/>
-        <rect x="-7" y="8" width="14" height="8" rx="2" fill="#f1f5f9"/>
-        <circle cx="-4" cy="-2" r="2.5" fill="#0f172a"/>
-        <circle cx="4" cy="-2" r="2.5" fill="#0f172a"/>
-      </g>
-      <!-- Goldener Schlüssel (x:490, y:285) -->
-      <g transform="translate(475,280) rotate(25)">
-        <circle cx="8" cy="8" r="7" fill="none" stroke="#fbbf24" stroke-width="3"/>
-        <line x1="15" y1="8" x2="38" y2="8" stroke="#fbbf24" stroke-width="3"/>
-        <line x1="30" y1="8" x2="30" y2="14" stroke="#fbbf24" stroke-width="3"/>
-        <line x1="36" y1="8" x2="36" y2="14" stroke="#fbbf24" stroke-width="3"/>
-      </g>
-    </svg>
-  </div>
-
-  <div class="item-chips" id="wbChips"></div>
-</div>
-
-<!-- TAB 2: 10 UNTERSCHIEDE -->
-<div id="tab-diff" class="panel hidden">
-  <div class="hud">
-    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-      <select id="diffSceneSelect" onchange="initDiffGame()" style="padding:8px 12px; border-radius:10px; background:#1e293b; color:#fff; border:1px solid #475569; font-weight:700;">
+  <!-- TAB 2: 10 UNTERSCHIEDE -->
+  <div id="tab-diff" class="panel">
+    <div class="controls">
+      <select id="diffSceneSelect" onchange="initDiffScene()">
         <option value="0">🎄 Szene 1: Weihnachtsmarkt & Winterdorf</option>
         <option value="1">🏰 Szene 2: Mittelalterliche Ritterburg</option>
         <option value="2">🐠 Szene 3: Tiefsee-Korallenriff</option>
       </select>
-      <button class="btn btn-green" onclick="initDiffGame()">🔄 Szene neu starten</button>
-      <button class="btn btn-gold" onclick="useDiffHint()">💡 Shop-Lupe (<span id="shopTips2">0</span>)</button>
+      <button class="btn gold" onclick="hintDiff()">💡 Shop-Lupe</button>
+      <span id="diffStatus" style="font-weight:800; color:#38bdf8;">Finde alle 10 Unterschiede im rechten Bild!</span>
     </div>
-    <div style="display:flex; gap:10px;">
-      <span class="badge">🔎 Gefunden: <span id="diffFound">0</span> / 10</span>
-      <span class="badge" style="color:#fda4af;">❤️ Fehler: <span id="diffErrors">0</span> / 5</span>
+    <div class="diff-grid">
+      <div class="diff-box" id="diffLeft"></div>
+      <div class="diff-box" id="diffRight" onclick="checkDiffClick(event)"></div>
     </div>
   </div>
 
-  <div class="diff-grid">
-    <div class="diff-box" id="diffOrigBox">
-      <span class="diff-label">🖼️ Originalbild</span>
-      <div id="diffOrigMount"></div>
+  <!-- TAB 3: MALEN NACH ZAHLEN -->
+  <div id="tab-pbn" class="panel">
+    <div class="controls">
+      <select id="pbnTemplate" onchange="initPbn()">
+        <option value="tree">🎄 Weihnachtsbaum (10×10)</option>
+        <option value="heart">❤️ Pixel-Herz (10×10)</option>
+        <option value="ship">🏴‍☠️ Piratenschiff (12×12)</option>
+      </select>
+      <button class="btn gold" onclick="autoFillOneColor()">✨ 1 Farbe automatisch ausmalen</button>
+      <span id="pbnStatus" style="font-weight:800; color:#34d399;">Wähle unten eine Zahl und male die Felder aus!</span>
     </div>
-    <div class="diff-box" id="diffFakeBox" onclick="handleDiffClick(event)">
-      <span class="diff-label">🕵️ Fälschung (Hier klicken!)</span>
-      <div id="diffFakeMount"></div>
+    <div class="pbn-palette" id="pbnPalette"></div>
+    <div class="pbn-grid" id="pbnGrid"></div>
+  </div>
+
+  <!-- TAB 4: FREIES PAINT -->
+  <div id="tab-paint" class="panel">
+    <div class="controls">
+      <input type="color" id="paintColor" value="#ef4444" />
+      <select id="paintSize">
+        <option value="4">Dünner Stift (4px)</option>
+        <option value="10" selected>Pinsel (10px)</option>
+        <option value="22">Dicker Marker (22px)</option>
+      </select>
+      <button class="btn" onclick="setEraser()">🧽 Radiergummi</button>
+      <button class="btn red" onclick="clearPaint()">🗑️ Neu / Löschen</button>
+      <button class="btn green" onclick="savePaintPng()">💾 Als Bild speichern (+5 🪙)</button>
     </div>
+    <canvas id="paintCanvas" width="640" height="380"></canvas>
   </div>
 </div>
 
 <script>
   const FIREBASE_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
   const player = localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player") || "Gast";
-  const stufe = localStorage.getItem("msw_age_group") || "erwachsen";
-  const stufeLabel = stufe === "kind" ? "Kindesalter" : (stufe === "jugend" ? "Jugendalter" : "Erwachsenenalter");
+  const stufe = localStorage.getItem("msw_stufe") || "erwachsen";
 
-  document.getElementById("hudPlayer").textContent = player;
-  document.getElementById("hudAge").textContent = stufeLabel;
-
-  function getTips() { return Number(localStorage.getItem("msw_shop_tips") || 2); }
-  function setTips(v) {
-    localStorage.setItem("msw_shop_tips", Math.max(0, v));
-    document.getElementById("shopTips").textContent = getTips();
-    document.getElementById("shopTips2").textContent = getTips();
-  }
-  setTips(getTips());
-
-  function updateGlobalHud() {
+  function updateHud() {
     const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-    const entry = scores[player] || { points: 0 };
-    document.getElementById("hudPts").textContent = entry.points || 0;
-  }
-  updateGlobalHud();
-
-  async function addPoints(pts) {
-    if (!player || player === "Gast") return;
-    const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
-    const cur = typeof scores[player] === "number" ? { points: scores[player] } : (scores[player] || { points: 0 });
-    cur.points = (Number(cur.points) || 0) + pts;
-    cur.arcade = (Number(cur.arcade) || 0) + pts;
-    cur.bereiche = cur.bereiche || {};
-    cur.bereiche.wimmelbild = (Number(cur.bereiche.wimmelbild) || 0) + pts;
-    scores[player] = cur;
-    localStorage.setItem("msw_global_scores", JSON.stringify(scores));
-    updateGlobalHud();
-    try {
-      await fetch(`${FIREBASE_URL}/rangliste/${encodeURIComponent(player)}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(cur)
-      });
-    } catch (e) {}
+    const pData = scores[player] || { points: 0 };
+    const coins = Number(localStorage.getItem("msw_coins") || 0);
+    document.getElementById("hudPlayer").textContent = `👤 ${player}`;
+    document.getElementById("hudPoints").textContent = `🏆 ${pData.points || 0} Pkt`;
+    document.getElementById("hudCoins").textContent = `🪙 ${coins} Münzen`;
+    const label = stufe === "kind" ? "Kindesalter" : (stufe === "jugend" ? "Jugendalter" : "Erwachsene");
+    document.getElementById("hudLevel").textContent = `🎯 ${label}`;
   }
 
-  function switchTab(tab, btn) {
+  async function rewardPlayer(pts, coins) {
+    if (pts > 0 && player !== "Gast") {
+      const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
+      if (!scores[player]) scores[player] = { points: 0, wort: 0, taktik: 0, arcade: 0, bereiche: {} };
+      scores[player].points = (Number(scores[player].points) || 0) + pts;
+      if (!scores[player].bereiche) scores[player].bereiche = {};
+      scores[player].bereiche.wimmelbild = (Number(scores[player].bereiche.wimmelbild) || 0) + pts;
+      localStorage.setItem("msw_global_scores", JSON.stringify(scores));
+      try {
+        await fetch(`${FIREBASE_URL}/rangliste/${encodeURIComponent(player)}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(scores[player])
+        });
+      } catch (e) {}
+    }
+    if (coins > 0) {
+      const cur = Number(localStorage.getItem("msw_coins") || 0);
+      localStorage.setItem("msw_coins", cur + coins);
+    }
+    updateHud();
+  }
+
+  function switchTab(id, btn) {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
-    document.getElementById("tab-wb").classList.toggle("hidden", tab !== "wb");
-    document.getElementById("tab-diff").classList.toggle("hidden", tab !== "diff");
-    if (tab === "diff") initDiffGame();
+    document.getElementById("tab-" + id).classList.add("active");
   }
 
-  /* --- 1. KARIBIK-WIMMELBILD + FOTO-TRESOR --- */
-  const defaultWbItems = [
-    { name: "🔭 Fernrohr", x: 39, y: 35 },
-    { name: "🗺️ Schatzkarte", x: 14, y: 24 },
-    { name: "🦜 Papagei", x: 82, y: 25 },
-    { name: "🧭 Kompass", x: 19, y: 79 },
-    { name: "🏆 Goldpokal", x: 34, y: 74 },
-    { name: "🌍 Globus", x: 52, y: 73 },
-    { name: "🍾 Flaschenpost", x: 69, y: 81 },
-    { name: "🧰 Schatztruhe", x: 84, y: 75 },
-    { name: "💀 Totenkopf", x: 27, y: 58 },
-    { name: "🗝️ Goldschlüssel", x: 61, y: 62 }
+  /* --- 1. KARIBIK-WIMMELBILD --- */
+  const WB_ITEMS = [
+    { icon: "🧭", name: "Goldener Kompass" }, { icon: "🗝️", name: "Kajüten-Schlüssel" },
+    { icon: "💎", name: "Blauer Diamant" }, { icon: "🦜", name: "Papagei" },
+    { icon: "📜", name: "Schatzkarte" }, { icon: "⚓", name: "Schiffsanker" },
+    { icon: "🔭", name: "Fernrohr" }, { icon: "👑", name: "Piratenkrone" },
+    { icon: "🕯️", name: "Wachskerze" }, { icon: "🎲", name: "Glückswürfel" },
+    { icon: "🐚", name: "Muschelhorn" }, { icon: "🪙", name: "Dublone" }
   ];
+  let wbActive = [], wbErrors = 0, customPhotoUrl = "";
 
-  let activeWbItems = [], foundWb = [], wbErrors = 0, customEditMode = false, customDraftItems = [], customImgData = "";
+  function loadCustomPhoto(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    customPhotoUrl = URL.createObjectURL(file);
+    initWimmelbild();
+  }
 
-  function initWimmelbild(customSet = null) {
-    const wrap = document.getElementById("wbCanvasWrap");
-    wrap.querySelectorAll(".wb-marker, .wb-hint-ring, .wb-miss").forEach(el => el.remove());
-    foundWb = [];
+  function initWimmelbild() {
+    const count = stufe === "kind" ? 6 : (stufe === "jugend" ? 8 : 10);
     wbErrors = 0;
-    document.getElementById("wbErrors").textContent = "0";
-
-    const imgEl = document.getElementById("wbImg");
-    const svgEl = document.getElementById("wbFallbackSvg");
-
-    if (customSet) {
-      imgEl.src = customSet.img;
-      imgEl.style.display = "block";
-      svgEl.style.display = "none";
-      activeWbItems = [...customSet.items];
-    } else {
-      imgEl.src = "kapitaenskajuete_wimmelbild.png";
-      const count = stufe === "kind" ? 6 : (stufe === "jugend" ? 8 : 10);
-      activeWbItems = [...defaultWbItems].sort(() => Math.random() - 0.5).slice(0, count);
-    }
-
-    document.getElementById("wbTotal").textContent = activeWbItems.length;
-    document.getElementById("wbFound").textContent = "0";
-    renderWbChips();
+    const shuffled = [...WB_ITEMS].sort(() => Math.random() - 0.5).slice(0, count);
+    wbActive = shuffled.map((it, idx) => ({
+      ...it, id: idx, found: false,
+      x: 10 + ((idx * 17 + Math.floor(Math.random() * 12)) % 82),
+      y: 14 + ((idx * 23 + Math.floor(Math.random() * 14)) % 74)
+    }));
+    renderWimmelbild();
   }
 
-  function renderWbChips() {
-    const box = document.getElementById("wbChips");
-    box.innerHTML = activeWbItems.map((it, idx) =>
-      `<span class="chip ${foundWb.includes(idx) ? 'found' : ''}">${it.name}</span>`
+  function renderWimmelbild() {
+    const stage = document.getElementById("wbStage");
+    const imgSrc = customPhotoUrl || "kapitaenskajuete_wimmelbild.png";
+    const fallbackSvg = `<svg class="bg-svg" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="cab" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="100%" stop-color="#1c1917"/></linearGradient></defs>
+      <rect width="800" height="500" fill="url(#cab)"/>
+      <circle cx="400" cy="180" r="110" fill="#0284c7" stroke="#b45309" stroke-width="16"/>
+      <rect x="80" y="340" width="640" height="130" rx="14" fill="#78350f" stroke="#451a03" stroke-width="6"/>
+      <rect x="540" y="250" width="160" height="100" rx="10" fill="#92400e" stroke="#fbbf24" stroke-width="4"/>
+    </svg>`;
+    stage.innerHTML = `${fallbackSvg}<img src="${imgSrc}" onerror="this.style.display='none'" alt="Wimmelbild"/>` +
+      wbActive.map(it => `<div class="wb-pin ${it.found ? 'found' : ''}" id="wbpin-${it.id}" style="left:${it.x}%;top:${it.y}%;" onclick="clickWimmelItem(${it.id})">${it.icon}</div>`).join("");
+
+    document.getElementById("wbList").innerHTML = wbActive.map(it =>
+      `<span class="wb-chip ${it.found ? 'done' : ''}">${it.icon} ${it.name}</span>`
     ).join("");
+    const left = wbActive.filter(i => !i.found).length;
+    document.getElementById("wbStatus").textContent = `Noch ${left} gesucht | Fehlklicks: ${wbErrors}/5`;
   }
 
-  function handleWbClick(e) {
-    const wrap = document.getElementById("wbCanvasWrap");
-    const rect = wrap.getBoundingClientRect();
-    const xPct = ((e.clientX - rect.left) / rect.width) * 100;
-    const yPct = ((e.clientY - rect.top) / rect.height) * 100;
-
-    if (customEditMode) {
-      if (customDraftItems.length >= 8) { alert("Maximal 8 Verstecke pro Foto!"); return; }
-      const label = prompt(`Name für Versteck #${customDraftItems.length + 1} (z.B. Roter Ball):`, `Versteck ${customDraftItems.length + 1}`);
-      if (!label) return;
-      customDraftItems.push({ name: "📍 " + label, x: Math.round(xPct), y: Math.round(yPct) });
-      addMarker(wrap, xPct, yPct, "wb-marker");
-      document.getElementById("saveCustomBtn").classList.remove("hidden");
-      return;
-    }
-
-    if (wbErrors >= 5 || foundWb.length === activeWbItems.length) return;
-    const radius = stufe === "kind" ? 9.5 : (stufe === "jugend" ? 7.5 : 6.0);
-    let hitIdx = -1;
-    activeWbItems.forEach((it, idx) => {
-      if (!foundWb.includes(idx)) {
-        const dist = Math.hypot(it.x - xPct, it.y - yPct);
-        if (dist <= radius) hitIdx = idx;
-      }
-    });
-
-    if (hitIdx !== -1) {
-      foundWb.push(hitIdx);
-      addMarker(wrap, activeWbItems[hitIdx].x, activeWbItems[hitIdx].y, "wb-marker");
-      document.getElementById("wbFound").textContent = foundWb.length;
-      renderWbChips();
-      if (foundWb.length === activeWbItems.length) {
-        const bonus = stufe === "kind" ? 40 : (stufe === "jugend" ? 60 : 85);
-        addPoints(bonus);
-        setTimeout(() => alert(`🎉 Stark! Alle Objekte gefunden (+${bonus} Punkte)!`), 200);
-      }
-    } else {
-      wbErrors++;
-      document.getElementById("wbErrors").textContent = wbErrors;
-      const miss = document.createElement("div");
-      miss.className = "wb-miss";
-      miss.style.left = xPct + "%";
-      miss.style.top = yPct + "%";
-      miss.textContent = "✖";
-      wrap.appendChild(miss);
-      setTimeout(() => miss.remove(), 800);
-      if (wbErrors >= 5) {
-        setTimeout(() => alert("💥 5 Fehlklicks! Starte eine neue Runde."), 150);
-      }
+  function clickWimmelItem(id) {
+    const item = wbActive.find(i => i.id === id);
+    if (!item || item.found) return;
+    item.found = true;
+    renderWimmelbild();
+    if (wbActive.every(i => i.found)) {
+      document.getElementById("wbStatus").textContent = "🎉 Alle Gegenstände gefunden! (+20 Pkt, +8 🪙)";
+      rewardPlayer(20, 8);
     }
   }
 
-  function addMarker(parent, xPct, yPct, cls) {
-    const m = document.createElement("div");
-    m.className = cls;
-    m.style.left = xPct + "%";
-    m.style.top = yPct + "%";
-    parent.appendChild(m);
+  function useWimmelHint() {
+    const next = wbActive.find(i => !i.found);
+    if (!next) return;
+    const el = document.getElementById("wbpin-" + next.id);
+    if (el) el.classList.add("hinted");
   }
 
-  function useWbHint() {
-    if (getTips() <= 0) { alert("Keine Shop-Tipps mehr übrig! Hol dir neue im Punkte-Shop."); return; }
-    const remaining = activeWbItems.map((_, i) => i).filter(i => !foundWb.includes(i));
-    if (!remaining.length) return;
-    setTips(getTips() - 1);
-    const target = activeWbItems[remaining[0]];
-    const wrap = document.getElementById("wbCanvasWrap");
-    addMarker(wrap, target.x, target.y, "wb-hint-ring");
-  }
-
-  /* IndexedDB Foto-Tresor */
-  function toggleVault() {
-    document.getElementById("vaultPanel").classList.toggle("hidden");
-    loadVaultList();
-  }
-
-  function openVaultDB() {
-    return new Promise((res, rej) => {
-      const req = indexedDB.open("MSW_FotoTresor", 1);
-      req.onupgradeneeded = e => e.target.result.createObjectStore("fotos", { keyPath: "id", autoIncrement: true });
-      req.onsuccess = e => res(e.target.result);
-      req.onerror = rej;
-    });
-  }
-
-  function startCustomEdit() {
-    const file = document.getElementById("vaultFile").files[0];
-    if (!file) { alert("Bitte zuerst ein Foto auswählen!"); return; }
-    const reader = new FileReader();
-    reader.onload = ev => {
-      customImgData = ev.target.result;
-      customDraftItems = [];
-      customEditMode = true;
-      const wrap = document.getElementById("wbCanvasWrap");
-      wrap.querySelectorAll(".wb-marker, .wb-hint-ring").forEach(el => el.remove());
-      document.getElementById("wbImg").src = customImgData;
-      document.getElementById("wbImg").style.display = "block";
-      document.getElementById("wbFallbackSvg").style.display = "none";
-      document.getElementById("vaultEditHint").classList.remove("hidden");
-    };
-    reader.readAsDataURL(file);
-  }
-
-  async function saveCustomVault() {
-    if (!customDraftItems.length) return;
-    const title = document.getElementById("vaultTitle").value.trim() || "Familien-Foto";
-    const db = await openVaultDB();
-    const tx = db.transaction("fotos", "readwrite");
-    tx.objectStore("fotos").add({ title, img: customImgData, items: customDraftItems });
-    tx.oncomplete = () => {
-      customEditMode = false;
-      document.getElementById("vaultEditHint").classList.add("hidden");
-      document.getElementById("saveCustomBtn").classList.add("hidden");
-      loadVaultList();
-      initWimmelbild({ img: customImgData, items: customDraftItems });
-    };
-  }
-
-  async function loadVaultList() {
-    const db = await openVaultDB();
-    const tx = db.transaction("fotos", "readonly");
-    const req = tx.objectStore("fotos").getAll();
-    req.onsuccess = () => {
-      const list = document.getElementById("vaultList");
-      list.innerHTML = req.result.map(item =>
-        `<div class="vault-card">
-          <span>🖼️ <b>${item.title}</b> (${item.items.length})</span>
-          <button class="btn btn-green" style="padding:4px 8px; font-size:0.8rem;" onclick='playVaultItem(${item.id})'>Spielen</button>
-        </div>`
-      ).join("");
-    };
-  }
-
-  async function playVaultItem(id) {
-    const db = await openVaultDB();
-    const tx = db.transaction("fotos", "readonly");
-    const req = tx.objectStore("fotos").get(id);
-    req.onsuccess = () => { if (req.result) initWimmelbild(req.result); };
-  }
-
-  /* --- 2. 10 UNTERSCHIEDE (MEHRSCHICHTIGE DETAIL-SZENEN) --- */
-  const diffScenes = [
-    {
-      // Szene 0: Weihnachtsmarkt & Winterdorf
-      spots: [
-        { x: 16, y: 17 }, // 1. Mond / Stern rechts-links
-        { x: 50, y: 18 }, // 2. Stern auf dem großen Tannenbaum
-        { x: 43, y: 46 }, // 3. Rote Christbaumkugel
-        { x: 56, y: 58 }, // 4. Blaue Geschenkbox unter Baum
-        { x: 20, y: 48 }, // 5. Marktdach-Streifenfarbe
-        { x: 22, y: 65 }, // 6. Lebkuchenherz am Stand
-        { x: 78, y: 45 }, // 7. Rauch aus Schornstein
-        { x: 76, y: 68 }, // 8. Fensterlicht in der Hütte
-        { x: 86, y: 78 }, // 9. Schneemann-Schal
-        { x: 35, y: 84 }  // 10. Schlitten-Kufe / Paket
-      ],
-      render: (fake) => `
-        <svg viewBox="0 0 500 320">
-          <defs>
-            <linearGradient id="xSky${fake}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#090d24"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
-            <linearGradient id="snowG${fake}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
-          </defs>
-          <rect width="500" height="320" fill="url(#xSky${fake})"/>
-          <!-- Sterne -->
-          <circle cx="45" cy="30" r="2" fill="#fff"/><circle cx="140" cy="25" r="2.2" fill="#fef08a"/><circle cx="340" cy="35" r="2" fill="#fff"/><circle cx="445" cy="28" r="2.5" fill="#fef08a"/>
-          <!-- Diff 1: Mondposition / Größe -->
-          <circle cx="${fake ? 95 : 80}" cy="54" r="${fake ? 13 : 18}" fill="#fef08a"/>
-          <!-- Hintergrund-Berge -->
-          <polygon points="0,210 110,115 230,210" fill="#1e293b"/>
-          <polygon points="180,210 320,105 460,210" fill="#334155"/>
-          <polygon points="85,136 110,115 135,136" fill="#e2e8f0"/>
-          <polygon points="292,126 320,105 348,126" fill="#e2e8f0"/>
-          <!-- Schneeboden -->
-          <path d="M0 205 Q250 188 500 205 L500 320 L0 320 Z" fill="url(#snowG${fake})"/>
-
-          <!-- Marktstand links -->
-          <rect x="45" y="168" width="110" height="65" fill="#78350f"/>
-          <rect x="40" y="138" width="120" height="24" rx="4" fill="${fake ? '#16a34a' : '#dc2626'}"/>
-          <!-- Diff 5: Marktdach-Zierleiste -->
-          <rect x="40" y="158" width="120" height="6" fill="#fbbf24"/>
-          <rect x="55" y="198" width="90" height="35" fill="#92400e"/>
-          <!-- Diff 6: Lebkuchenherz -->
-          <circle cx="110" cy="208" r="${fake ? 0 : 9}" fill="#b45309" stroke="#fef3c7" stroke-width="2"/>
-
-          <!-- Großer Weihnachtsbaum in der Mitte -->
-          <rect x="242" y="218" width="16" height="26" fill="#451a03"/>
-          <polygon points="250,65 195,140 305,140" fill="#15803d"/>
-          <polygon points="250,105 182,182 318,182" fill="#166534"/>
-          <polygon points="250,145 170,222 330,222" fill="#14532d"/>
-          <!-- Diff 2: Baumspitze Stern vs Kugel -->
-          ${fake ? '<circle cx="250" cy="58" r="9" fill="#ef4444"/>' : '<polygon points="250,44 254,55 266,55 256,62 260,73 250,66 240,73 244,62 234,55 246,55" fill="#fbbf24"/>'}
-          <!-- Lichterkette & Kugeln -->
-          <circle cx="235" cy="122" r="5" fill="#fbbf24"/><circle cx="268" cy="130" r="5" fill="#38bdf8"/>
-          <!-- Diff 3: Rote Kugel fehlt/verschoben -->
-          <circle cx="215" cy="150" r="${fake ? 0 : 6}" fill="#ef4444"/>
-          <circle cx="282" cy="165" r="5" fill="#f472b6"/><circle cx="205" cy="200" r="6" fill="#fbbf24"/><circle cx="290" cy="204" r="6" fill="#38bdf8"/>
-          <!-- Diff 4: Geschenke unter dem Baum -->
-          <rect x="210" y="224" width="22" height="18" fill="#dc2626"/>
-          <rect x="270" y="222" width="24" height="20" fill="${fake ? '#a855f7' : '#0284c7'}"/>
-
-          <!-- Holzhütte rechts -->
-          <rect x="345" y="165" width="95" height="68" fill="#5c2d16"/>
-          <polygon points="338,165 392,122 448,165" fill="#991b1b"/>
-          <rect x="405" y="125" width="12" height="22" fill="#475569"/>
-          <!-- Diff 7: Rauchwolken -->
-          ${fake ? '' : '<circle cx="411" cy="112" r="6" fill="#cbd5e1" opacity="0.7"/><circle cx="418" cy="99" r="8" fill="#cbd5e1" opacity="0.5"/>'}
-          <!-- Diff 8: Fenster beleuchtet vs dunkel -->
-          <rect x="362" y="185" width="24" height="22" rx="3" fill="${fake ? '#1e293b' : '#fef08a'}" stroke="#451a03" stroke-width="2"/>
-          <rect x="402" y="185" width="20" height="48" fill="#451a03"/>
-
-          <!-- Schneemann rechts vorne -->
-          <circle cx="430" cy="268" r="18" fill="#fff" stroke="#cbd5e1"/>
-          <circle cx="430" cy="242" r="13" fill="#fff" stroke="#cbd5e1"/>
-          <circle cx="430" cy="222" r="9" fill="#fff" stroke="#cbd5e1"/>
-          <!-- Diff 9: Schal-Farbe -->
-          <rect x="421" y="230" width="18" height="5" rx="2" fill="${fake ? '#22c55e' : '#ef4444'}"/>
-          <polygon points="430,222 441,224 430,226" fill="#f97316"/>
-
-          <!-- Diff 10: Schlitten im Vordergrund -->
-          <path d="M145 275 L205 275 Q215 275 215 265" fill="none" stroke="#92400e" stroke-width="4"/>
-          <rect x="150" y="262" width="50" height="8" fill="#b45309"/>
-          ${fake ? '<circle cx="175" cy="254" r="8" fill="#ef4444"/>' : ''}
-        </svg>`
-    },
-    {
-      // Szene 1: Mittelalterliche Ritterburg
-      spots: [
-        { x: 82, y: 18 }, // 1. Sonne / Wolke
-        { x: 25, y: 20 }, // 2. Linke Turmfahne
-        { x: 50, y: 15 }, // 3. Mittlere Fahne
-        { x: 37, y: 45 }, // 4. Burgfenster
-        { x: 50, y: 66 }, // 5. Fallgitter / Burgtor
-        { x: 75, y: 36 }, // 6. Drache am Himmel
-        { x: 18, y: 74 }, // 7. Ritter-Schild
-        { x: 66, y: 76 }, // 8. Schatzfass
-        { x: 34, y: 86 }, // 9. Stein am Fluss
-        { x: 84, y: 84 }  // 10. Tanne rechts
-      ],
-      render: (fake) => `
-        <svg viewBox="0 0 500 320">
-          <defs>
-            <linearGradient id="cSky${fake}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient>
-          </defs>
-          <rect width="500" height="320" fill="url(#cSky${fake})"/>
-          <!-- Diff 1: Sonne -->
-          <circle cx="415" cy="52" r="${fake ? 14 : 22}" fill="#fde047"/>
-          <!-- Wiese & Burggraben -->
-          <rect x="0" y="215" width="500" height="105" fill="#15803d"/>
-          <path d="M130 320 Q180 265 155 215 L195 215 Q220 265 180 320 Z" fill="#0ea5e9"/>
-          <!-- Diff 9: Stein am Ufer -->
-          ${fake ? '' : '<ellipse cx="168" cy="276" rx="12" ry="7" fill="#64748b"/>'}
-
-          <!-- Burgmauer & Türme -->
-          <rect x="110" y="105" width="38" height="115" fill="#64748b" stroke="#334155" stroke-width="2"/>
-          <polygon points="105,105 129,70 153,105" fill="#dc2626"/>
-          <!-- Diff 2: Fahne links -->
-          <polygon points="129,52 152,58 129,65" fill="${fake ? '#facc15' : '#2563eb'}"/>
-
-          <rect x="148" y="130" width="204" height="90" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
-          <rect x="222" y="88" width="56" height="132" fill="#64748b" stroke="#334155" stroke-width="2"/>
-          <polygon points="216,88 250,48 284,88" fill="#b91c1c"/>
-          <!-- Diff 3: Hauptfahne -->
-          ${fake ? '' : '<polygon points="250,30 278,38 250,46" fill="#fbbf24"/>'}
-
-          <rect x="352" y="105" width="38" height="115" fill="#64748b" stroke="#334155" stroke-width="2"/>
-          <polygon points="347,105 371,70 395,105" fill="#dc2626"/>
-
-          <!-- Diff 4: Burgfenster -->
-          <rect x="176" y="146" width="16" height="22" rx="8" fill="${fake ? '#fef08a' : '#1e293b'}"/>
-          <rect x="308" y="146" width="16" height="22" rx="8" fill="#1e293b"/>
-
-          <!-- Diff 5: Burgtor offen vs Fallgitter -->
-          <path d="M232 220 L232 182 Q250 168 268 182 L268 220 Z" fill="${fake ? '#451a03' : '#0f172a'}"/>
-
-          <!-- Diff 6: Drache rechts oben -->
-          <g transform="translate(365,105)">
-            <ellipse cx="15" cy="12" rx="16" ry="7" fill="${fake ? '#9333ea' : '#16a34a'}"/>
-            <polygon points="8,8 18,-6 24,8" fill="#22c55e"/>
-            <circle cx="32" cy="9" r="5" fill="#16a34a"/>
-          </g>
-
-          <!-- Diff 7: Ritter links -->
-          <circle cx="88" cy="222" r="8" fill="#cbd5e1"/>
-          <rect x="80" y="230" width="16" height="24" fill="#475569"/>
-          <ellipse cx="95" cy="242" rx="7" ry="10" fill="${fake ? '#ef4444' : '#fbbf24'}"/>
-
-          <!-- Diff 8: Holzfass rechts -->
-          ${fake ? '' : '<rect x="322" y="232" width="20" height="24" rx="4" fill="#92400e" stroke="#451a03" stroke-width="2"/>'}
-
-          <!-- Diff 10: Tanne rechts vorne -->
-          <polygon points="425,215 402,275 448,275" fill="${fake ? '#15803d' : '#065f46'}"/>
-          ${fake ? '<circle cx="425" cy="252" r="6" fill="#ef4444"/>' : ''}
-        </svg>`
-    },
-    {
-      // Szene 2: Tiefsee-Korallenriff
-      spots: [
-        { x: 24, y: 24 }, // 1. Gelbes U-Boot Bullauge
-        { x: 38, y: 18 }, // 2. Periskop
-        { x: 74, y: 26 }, // 3. Qualle oben rechts
-        { x: 52, y: 46 }, // 4. Clownfisch Streifen
-        { x: 18, y: 58 }, // 5. Seepferdchen
-        { x: 84, y: 60 }, // 6. Kugelfisch
-        { x: 30, y: 82 }, // 7. Schatztruhe Perle
-        { x: 54, y: 84 }, // 8. Seestern
-        { x: 72, y: 82 }, // 9. Muschel
-        { x: 14, y: 84 }  // 10. Rote Koralle
-      ],
-      render: (fake) => `
-        <svg viewBox="0 0 500 320">
-          <defs>
-            <linearGradient id="deepSea${fake}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#082f49"/></linearGradient>
-          </defs>
-          <rect width="500" height="320" fill="url(#deepSea${fake})"/>
-          <!-- Meeresboden -->
-          <path d="M0 265 Q250 245 500 265 L500 320 L0 320 Z" fill="#eab308"/>
-
-          <!-- Gelbes U-Boot -->
-          <g transform="translate(80,55)">
-            <ellipse cx="55" cy="28" rx="48" ry="20" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
-            <!-- Diff 2: Periskop Höhe -->
-            <path d="M55 8 L55 ${fake ? 0 : -10} L68 ${fake ? 0 : -10}" fill="none" stroke="#eab308" stroke-width="5"/>
-            <circle cx="38" cy="28" r="6" fill="#38bdf8"/>
-            <!-- Diff 1: Zweites Bullauge -->
-            <circle cx="62" cy="28" r="${fake ? 0 : 6}" fill="#38bdf8"/>
-            <circle cx="84" cy="28" r="6" fill="#38bdf8"/>
-          </g>
-
-          <!-- Diff 3: Qualle oben rechts -->
-          <g transform="translate(355,65)">
-            <path d="M0 18 Q18 -8 36 18 Z" fill="${fake ? '#38bdf8' : '#f472b6'}"/>
-            <line x1="8" y1="18" x2="6" y2="38" stroke="#fbcfe8" stroke-width="2"/>
-            <line x1="18" y1="18" x2="18" y2="42" stroke="#fbcfe8" stroke-width="2"/>
-            <line x1="28" y1="18" x2="30" y2="38" stroke="#fbcfe8" stroke-width="2"/>
-          </g>
-
-          <!-- Diff 4: Clownfisch Mitte -->
-          <g transform="translate(245,135)">
-            <ellipse cx="20" cy="14" rx="20" ry="11" fill="#f97316"/>
-            <polygon points="0,14 -12,5 -12,23" fill="#f97316"/>
-            <rect x="14" y="4" width="5" height="20" fill="#fff"/>
-            ${fake ? '' : '<rect x="26" y="6" width="4" height="16" fill="#fff"/>'}
-          </g>
-
-          <!-- Diff 5: Seepferdchen links -->
-          <path d="M88 165 Q98 155 92 175 Q84 190 95 202" fill="none" stroke="${fake ? '#a855f7' : '#fb923c'}" stroke-width="6" stroke-linecap="round"/>
-
-          <!-- Diff 6: Kugelfisch rechts -->
-          <circle cx="420" cy="190" r="${fake ? 12 : 18}" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
-          <circle cx="426" cy="186" r="2.5" fill="#0f172a"/>
-
-          <!-- Diff 10: Rote Koralle links unten -->
-          <path d="M68 275 L68 242 M68 258 L55 245 M68 254 L82 242" stroke="${fake ? '#22c55e' : '#ef4444'}" stroke-width="6" stroke-linecap="round"/>
-
-          <!-- Diff 7: Schatztruhe -->
-          <rect x="130" y="245" width="44" height="28" rx="4" fill="#92400e"/>
-          <rect x="147" y="253" width="10" height="10" fill="${fake ? '#38bdf8' : '#fbbf24'}"/>
-
-          <!-- Diff 8: Seestern -->
-          ${fake ? '' : '<polygon points="270,255 274,266 286,266 276,273 280,284 270,277 260,284 264,273 254,266 266,266" fill="#fb7185"/>'}
-
-          <!-- Diff 9: Muschel rechts unten -->
-          <ellipse cx="362" cy="266" rx="16" ry="11" fill="#e2e8f0"/>
-          ${fake ? '<circle cx="362" cy="266" r="5" fill="#38bdf8"/>' : ''}
-        </svg>`
-    }
+  /* --- 2. 10 UNTERSCHIEDE --- */
+  const DIFF_SPOTS = [
+    { x: 18, y: 22 }, { x: 35, y: 18 }, { x: 52, y: 28 }, { x: 74, y: 20 }, { x: 86, y: 36 },
+    { x: 22, y: 58 }, { x: 42, y: 64 }, { x: 60, y: 54 }, { x: 78, y: 68 }, { x: 50, y: 84 }
   ];
+  let foundDiffs = [];
 
-  let currentDiffScene = 0, foundDiffs = [], diffErrors = 0;
-
-  function initDiffGame() {
-    currentDiffScene = Number(document.getElementById("diffSceneSelect").value || 0);
-    foundDiffs = [];
-    diffErrors = 0;
-    document.getElementById("diffFound").textContent = "0";
-    document.getElementById("diffErrors").textContent = "0";
-    const fakeBox = document.getElementById("diffFakeBox");
-    fakeBox.querySelectorAll(".diff-circle, .wb-hint-ring, .wb-miss").forEach(el => el.remove());
-
-    document.getElementById("diffOrigMount").innerHTML = diffScenes[currentDiffScene].render(0);
-    document.getElementById("diffFakeMount").innerHTML = diffScenes[currentDiffScene].render(1);
+  function buildSceneSvg(sceneIdx, isRight) {
+    const bgColors = [["#0f172a","#1e3a8a"],["#1e1b4b","#312e81"],["#042f2e","#0f766e"]][sceneIdx];
+    const items = [
+      ["⭐","🌙","🎄","🎅","🎁","⛄","🕯️","🔔","🦌","🛷"],
+      ["🐉","🏰","👑","🛡️","⚔️","🔥","🚩","🦅","💎","🗝️"],
+      ["🐳","🐠","🐙","🦀","🐚","⚓","🧜‍♀️","🐡","🦈","🪸"]
+    ][sceneIdx];
+    let svg = `<svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="g${sceneIdx}${isRight}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${bgColors[0]}"/><stop offset="100%" stop-color="${bgColors[1]}"/></linearGradient></defs>
+      <rect width="400" height="280" fill="url(#g${sceneIdx}${isRight})"/>
+      <circle cx="330" cy="48" r="24" fill="#fef08a" opacity="0.85"/>
+      <path d="M0 210 Q100 180 200 210 T400 200 L400 280 L0 280 Z" fill="rgba(15,23,42,0.55)"/>`;
+    DIFF_SPOTS.forEach((s, idx) => {
+      const cx = (s.x / 100) * 400;
+      const cy = (s.y / 100) * 280;
+      if (!isRight || idx % 2 === 0) {
+        const label = isRight ? "✨" : items[idx];
+        svg += `<text x="${cx}" y="${cy}" font-size="24" text-anchor="middle" dominant-baseline="central">${label}</text>`;
+      }
+    });
+    svg += `</svg>`;
+    return svg;
   }
 
-  function handleDiffClick(e) {
-    if (diffErrors >= 5 || foundDiffs.length >= 10) return;
-    const box = document.getElementById("diffFakeBox");
-    const rect = box.getBoundingClientRect();
-    const xPct = ((e.clientX - rect.left) / rect.width) * 100;
-    const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+  function initDiffScene() {
+    foundDiffs = [];
+    const idx = Number(document.getElementById("diffSceneSelect").value || 0);
+    document.getElementById("diffLeft").innerHTML = buildSceneSvg(idx, false);
+    document.getElementById("diffRight").innerHTML = buildSceneSvg(idx, true);
+    document.getElementById("diffStatus").textContent = "Finde alle 10 Unterschiede im rechten Bild! (0/10)";
+  }
 
-    const spots = diffScenes[currentDiffScene].spots;
-    let hit = -1;
-    spots.forEach((sp, idx) => {
-      if (!foundDiffs.includes(idx) && Math.hypot(sp.x - xPct, sp.y - yPct) <= 7.5) hit = idx;
-    });
-
-    if (hit !== -1) {
-      foundDiffs.push(hit);
-      addMarker(box, spots[hit].x, spots[hit].y, "diff-circle");
-      document.getElementById("diffFound").textContent = foundDiffs.length;
-      if (foundDiffs.length === 10) {
-        addPoints(80);
-        setTimeout(() => alert("🏆 Genial! Alle 10 Unterschiede gefunden (+80 Punkte)!"), 200);
+  function checkDiffClick(ev) {
+    const rect = ev.currentTarget.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * 100;
+    const py = ((ev.clientY - rect.top) / rect.height) * 100;
+    DIFF_SPOTS.forEach((s, idx) => {
+      if (!foundDiffs.includes(idx) && Math.hypot(px - s.x, py - s.y) < 9) {
+        foundDiffs.push(idx);
+        const mark = document.createElement("div");
+        mark.className = "diff-mark";
+        mark.style.left = s.x + "%";
+        mark.style.top = s.y + "%";
+        ev.currentTarget.appendChild(mark);
+        document.getElementById("diffStatus").textContent = `Gefunden: ${foundDiffs.length} / 10 Unterschiede!`;
+        if (foundDiffs.length === 10) {
+          document.getElementById("diffStatus").textContent = "🏆 Alle 10 Unterschiede entdeckt! (+25 Pkt, +10 🪙)";
+          rewardPlayer(25, 10);
+        }
       }
-    } else {
-      diffErrors++;
-      document.getElementById("diffErrors").textContent = diffErrors;
-      const miss = document.createElement("div");
-      miss.className = "wb-miss";
-      miss.style.left = xPct + "%";
-      miss.style.top = yPct + "%";
-      miss.textContent = "✖";
-      box.appendChild(miss);
-      setTimeout(() => miss.remove(), 800);
-      if (diffErrors >= 5) setTimeout(() => alert("💥 5 Fehlklicks! Starte die Szene neu."), 150);
+    });
+  }
+
+  function hintDiff() {
+    const missing = DIFF_SPOTS.findIndex((_, i) => !foundDiffs.includes(i));
+    if (missing === -1) return;
+    const s = DIFF_SPOTS[missing];
+    foundDiffs.push(missing);
+    const mark = document.createElement("div");
+    mark.className = "diff-mark";
+    mark.style.left = s.x + "%";
+    mark.style.top = s.y + "%";
+    document.getElementById("diffRight").appendChild(mark);
+    document.getElementById("diffStatus").textContent = `💡 Lupe genutzt: ${foundDiffs.length} / 10 gefunden!`;
+  }
+
+  /* --- 3. MALEN NACH ZAHLEN --- */
+  const PBN_COLORS = { 1: "#1e293b", 2: "#16a34a", 3: "#dc2626", 4: "#f59e0b", 5: "#38bdf8" };
+  let pbnMatrix = [], pbnPainted = [], selectedNum = 2;
+
+  function initPbn() {
+    const tpl = document.getElementById("pbnTemplate").value;
+    const size = tpl === "ship" ? 12 : 10;
+    pbnMatrix = [];
+    for (let r = 0; r < size; r++) {
+      const row = [];
+      for (let c = 0; c < size; c++) {
+        if (tpl === "tree") {
+          const mid = Math.abs(c - 4.5);
+          if (r === 0 && mid < 1) row.push(4);
+          else if (r >= 1 && r <= 7 && mid <= r * 0.65) row.push((r + c) % 4 === 0 ? 3 : 2);
+          else if (r >= 8 && mid < 1.2) row.push(1);
+          else row.push(5);
+        } else if (tpl === "heart") {
+          const d = Math.hypot(c - 4.5, r - 4.5);
+          row.push(d < 3.8 && !(r < 2 && Math.abs(c - 4.5) < 1) ? 3 : 5);
+        } else {
+          if (r >= 7 && c >= 2 && c <= 9) row.push(1);
+          else if (r >= 2 && r <= 6 && c >= 4 && c <= 7) row.push(4);
+          else row.push(5);
+        }
+      }
+      pbnMatrix.push(row);
+    }
+    pbnPainted = pbnMatrix.map(row => row.map(() => false));
+    renderPbn();
+  }
+
+  function renderPbn() {
+    const size = pbnMatrix.length;
+    const usedNums = [...new Set(pbnMatrix.flat())].sort();
+    if (!usedNums.includes(selectedNum)) selectedNum = usedNums[0];
+    document.getElementById("pbnPalette").innerHTML = usedNums.map(n =>
+      `<button class="pal-btn ${selectedNum === n ? 'active' : ''}" style="background:${PBN_COLORS[n]};" onclick="selectedNum=${n};renderPbn()">Farbe ${n}</button>`
+    ).join("");
+
+    const grid = document.getElementById("pbnGrid");
+    grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+    let html = "";
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const val = pbnMatrix[r][c];
+        const done = pbnPainted[r][c];
+        html += `<div class="pbn-cell" style="background:${done ? PBN_COLORS[val] : '#f8fafc'}; color:${done ? 'transparent' : '#0f172a'};" onclick="paintCell(${r},${c})">${val}</div>`;
+      }
+    }
+    grid.innerHTML = html;
+  }
+
+  function paintCell(r, c) {
+    if (pbnMatrix[r][c] === selectedNum && !pbnPainted[r][c]) {
+      pbnPainted[r][c] = true;
+      renderPbn();
+      if (pbnPainted.flat().every(Boolean)) {
+        document.getElementById("pbnStatus").textContent = "🎨 Kunstwerk fertig ausgemalt! (+15 Pkt, +6 🪙)";
+        rewardPlayer(15, 6);
+      }
     }
   }
 
-  function useDiffHint() {
-    if (getTips() <= 0) { alert("Keine Shop-Tipps mehr übrig!"); return; }
-    const spots = diffScenes[currentDiffScene].spots;
-    const rem = spots.map((_, i) => i).filter(i => !foundDiffs.includes(i));
-    if (!rem.length) return;
-    setTips(getTips() - 1);
-    const sp = spots[rem[0]];
-    addMarker(document.getElementById("diffFakeBox"), sp.x, sp.y, "wb-hint-ring");
+  function autoFillOneColor() {
+    const size = pbnMatrix.length;
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (pbnMatrix[r][c] === selectedNum) pbnPainted[r][c] = true;
+      }
+    }
+    renderPbn();
+    if (pbnPainted.flat().every(Boolean)) {
+      document.getElementById("pbnStatus").textContent = "🎨 Kunstwerk fertig ausgemalt! (+15 Pkt, +6 🪙)";
+      rewardPlayer(15, 6);
+    }
   }
 
-  initWimmelbild();
-</script>
-<style>
-  body.view-pc .container, body.view-pc .wrap { max-width: 960px !important; }
-  body.view-mobile .container, body.view-mobile .wrap { max-width: 460px !important; }
-  body.xmas-mode .panel, body.xmas-mode .card {
-    border: 1px solid rgba(251, 191, 36, 0.5) !important;
-    box-shadow: 0 0 16px rgba(220, 38, 38, 0.2) !important;
+  /* --- 4. FREIES PAINT --- */
+  const pCanvas = document.getElementById("paintCanvas");
+  const pCtx = pCanvas.getContext("2d");
+  let drawing = false, erasing = false;
+
+  function setEraser() { erasing = !erasing; }
+  function clearPaint() { pCtx.fillStyle = "#ffffff"; pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height); }
+  function savePaintPng() {
+    const link = document.createElement("a");
+    link.download = "muellers_kunstwerk.png";
+    link.href = pCanvas.toDataURL();
+    link.click();
+    rewardPlayer(5, 5);
   }
-  #quickDock {
-    position: fixed; bottom: 12px; right: 12px; z-index: 9998;
-    display: flex; gap: 6px; background: rgba(15,23,42,0.88);
-    padding: 6px 10px; border-radius: 999px; border: 1px solid #475569;
+
+  function getPos(e) {
+    const rect = pCanvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: (clientX - rect.left) * (pCanvas.width / rect.width), y: (clientY - rect.top) * (pCanvas.height / rect.height) };
   }
-  #quickDock button {
-    background: #1e293b; color: #fff; border: 1px solid #64748b;
-    border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
-  }
-  #snowLayer { position: fixed; inset: 0; pointer-events: none; z-index: 9997; }
-</style>
-<canvas id="snowLayer"></canvas>
-<div id="quickDock">
-  <button onclick="setViewMode('auto')">Auto</button>
-  <button onclick="setViewMode('mobile')">📱 Handy</button>
-  <button onclick="setViewMode('pc')">🖥️ PC</button>
-  <button id="xmasSubBtn" onclick="toggleSubXmas()">🎄 AN</button>
-</div>
-<script>
-  let subXmas = localStorage.getItem("msw_xmas") !== "off";
-  function setViewMode(m) {
-    localStorage.setItem("msw_view", m);
+  pCanvas.addEventListener("pointerdown", e => { drawing = true; const pos = getPos(e); pCtx.beginPath(); pCtx.moveTo(pos.x, pos.y); });
+  pCanvas.addEventListener("pointermove", e => {
+    if (!drawing) return;
+    const pos = getPos(e);
+    pCtx.lineWidth = Number(document.getElementById("paintSize").value);
+    pCtx.lineCap = "round";
+    pCtx.strokeStyle = erasing ? "#ffffff" : document.getElementById("paintColor").value;
+    pCtx.lineTo(pos.x, pos.y);
+    pCtx.stroke();
+  });
+  window.addEventListener("pointerup", () => drawing = false);
+
+  /* --- ANSICHT & WEIHNACHTS-SYNC --- */
+  let xmasOn = localStorage.getItem("msw_xmas") !== "off";
+  function setView(mode) {
+    localStorage.setItem("msw_view", mode);
     document.body.classList.remove("view-pc", "view-mobile");
-    if (m === "pc") document.body.classList.add("view-pc");
-    if (m === "mobile") document.body.classList.add("view-mobile");
+    document.querySelectorAll(".view-bar button").forEach(b => b.classList.remove("active"));
+    if (mode === "pc") { document.body.classList.add("view-pc"); document.getElementById("vPc").classList.add("active"); }
+    else if (mode === "mobile") { document.body.classList.add("view-mobile"); document.getElementById("vMob").classList.add("active"); }
+    else { document.getElementById("vAuto").classList.add("active"); }
   }
-  function toggleSubXmas() {
-    subXmas = !subXmas;
-    localStorage.setItem("msw_xmas", subXmas ? "on" : "off");
-    applySubXmas();
+  function toggleXmas() {
+    xmasOn = !xmasOn;
+    localStorage.setItem("msw_xmas", xmasOn ? "on" : "off");
+    applyXmas();
   }
-  function applySubXmas() {
-    document.body.classList.toggle("xmas-mode", subXmas);
-    document.getElementById("xmasSubBtn").textContent = subXmas ? "🎄 AN" : "❄️ AUS";
+  function applyXmas() {
+    document.body.classList.toggle("xmas-mode", xmasOn);
+    document.getElementById("xmasBtn").textContent = xmasOn ? "🎄 AN" : "❄️ AUS";
   }
-  setViewMode(localStorage.getItem("msw_view") || "auto");
-  applySubXmas();
 
   const sc = document.getElementById("snowLayer"), sctx = sc.getContext("2d");
-  let sf = Array.from({length: 55}, () => ({ x: Math.random()*innerWidth, y: Math.random()*innerHeight, r: 1.5+Math.random()*2.5, s: 0.7+Math.random()*1.2 }));
+  const flakes = Array.from({ length: 55 }, () => ({ x: Math.random()*1200, y: Math.random()*900, r: 1.5+Math.random()*2.5, s: 0.7+Math.random()*1.2 }));
   function snowLoop() {
-    sc.width = innerWidth; sc.height = innerHeight;
-    if (subXmas) {
-      sctx.fillStyle = "rgba(255,255,255,0.8)"; sctx.beginPath();
-      sf.forEach(f => { f.y += f.s; if (f.y > sc.height) f.y = -5; sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI*2); });
+    sc.width = window.innerWidth; sc.height = window.innerHeight;
+    if (xmasOn) {
+      sctx.fillStyle = "rgba(255,255,255,0.82)"; sctx.beginPath();
+      flakes.forEach(f => { f.y += f.s; if (f.y > sc.height) f.y = -5; sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI*2); });
       sctx.fill();
     }
     requestAnimationFrame(snowLoop);
   }
+
+  updateHud();
+  setView(localStorage.getItem("msw_view") || "auto");
+  applyXmas();
+  clearPaint();
+  initWimmelbild();
+  initDiffScene();
+  initPbn();
   snowLoop();
 </script>
-
 </body>
 </html>
