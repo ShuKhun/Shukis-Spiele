@@ -750,5 +750,24 @@
     syncLeaderboard();
     snowLoop();
   </script>
+<button id="tempResetBtn" onclick="wipeAllLeaderboardData()" style="position:fixed; top:14px; right:14px; z-index:99999; background:#dc2626; color:#fff; border:2px solid #fef08a; border-radius:10px; padding:10px 14px; font-weight:900; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.6);">
+  🗑️ Rangliste & Punkte komplett löschen
+</button>
+<script>
+  function wipeAllLeaderboardData() {
+    if (!confirm("Wirklich ALLE Spieler-Daten und Punkte in Firebase & Browser löschen?")) return;
+    localStorage.removeItem("msw_global_scores");
+    localStorage.setItem("msw_coins", "0");
+    fetch("https://firebasedatabase.app", {
+      method: "DELETE"
+    })
+    .then(() => {
+      alert("Alle Ranglisten-Daten in Firebase wurden gelöscht!");
+      location.reload();
+    })
+    .catch(err => alert("Fehler beim Löschen: " + err));
+  }
+</script>
+
 </body>
 </html>
