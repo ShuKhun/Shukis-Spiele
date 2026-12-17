@@ -1,599 +1,751 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wimmelbild & Detektiv v0.7 – Müllers Spielewelt</title>
-  <style>
-    :root { --bg: linear-gradient(135deg, #0f172a, #1e293b); --card: rgba(30, 41, 59, 0.94); --accent: #38bdf8; --gold: #fbbf24; --green: #22c55e; --red: #ef4444; --text: #f8fafc; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); padding: 14px; background-size: cover; background-position: center; background-attachment: fixed; }
-    .container { max-width: 1060px; margin: 0 auto; background: var(--card); border-radius: 18px; padding: 18px; box-shadow: 0 12px 35px rgba(0,0,0,0.5); backdrop-filter: blur(8px); }
-    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px; margin-bottom: 14px; }
-    .stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.88rem; }
-    .badge { background: rgba(15,23,42,0.85); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.35); font-weight: 600; }
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
-    .f-btn { padding: 5px 12px; border-radius: 999px; border: 1px solid #475569; background: #0f172a; color: #cbd5e1; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-    .f-btn.active { background: var(--gold); color: #0f172a; border-color: var(--gold); }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .tab-btn { flex: 1; min-width: 180px; padding: 11px 14px; border: none; border-radius: 12px; background: rgba(15,23,42,0.85); color: var(--text); font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.12); }
-    .tab-btn.active { background: var(--accent); color: #0f172a; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .btn { padding: 9px 15px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; background: var(--accent); color: #0f172a; margin: 4px 2px; }
-    .btn-gold { background: var(--gold); color: #0f172a; }
-    .btn-green { background: var(--green); color: #0f172a; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-dark { background: #334155; color: #fff; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wimmelbild & Detektiv v0.8</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: radial-gradient(circle at top, #1e293b, #0f172a 75%); color: #f8fafc; min-height: 100vh; padding: 14px; }
+  .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; padding: 12px 16px; border-radius: 14px; margin-bottom: 14px; }
+  .btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; padding: 9px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
+  .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
+  .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 10px 16px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+  .tab-btn.active { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #0f172a; border-color: #fbbf24; }
+  .panel { background: rgba(30, 41, 59, 0.85); border: 1px solid #334155; border-radius: 16px; padding: 16px; }
+  .hidden { display: none !important; }
+  .hud { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #0f172a; padding: 10px 14px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #334155; }
+  .badge { background: #1e293b; border: 1px solid #475569; padding: 5px 10px; border-radius: 8px; font-size: 0.88rem; font-weight: 700; }
 
-    /* Wimmelbild Stage */
-    .wb-stage-wrap { position: relative; width: 100%; max-width: 860px; margin: 12px auto; border-radius: 14px; overflow: hidden; border: 2px solid #475569; background: #0b132b; box-shadow: 0 8px 25px rgba(0,0,0,0.55); }
-    .wb-stage-wrap img { display: block; width: 100%; height: auto; user-select: none; }
-    .wb-hotspot { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.18s, box-shadow 0.18s; z-index: 4; }
-    .wb-hotspot.found { border: 3px solid #22c55e; background: rgba(34, 197, 94, 0.25); box-shadow: 0 0 14px #22c55e; pointer-events: none; }
-    .wb-hotspot.hint-pulse { border: 3px dashed #fbbf24; background: rgba(251, 191, 36, 0.28); animation: pulse 1s infinite; }
-    .wb-item-badge { font-size: 1.35rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.85)); opacity: 0.92; transition: transform 0.15s; }
-    .wb-hotspot:hover .wb-item-badge { transform: scale(1.18); }
-    @keyframes pulse { 0%,100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.22); } }
-    .wb-items-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
-    .wb-tag { padding: 6px 12px; border-radius: 10px; background: #0f172a; border: 1px solid #475569; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
-    .wb-tag.done { background: rgba(34,197,94,0.2); border-color: #22c55e; color: #86efac; text-decoration: line-through; }
-    .vault-box { background: rgba(15,23,42,0.75); border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-top: 14px; }
-    .vault-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .vault-thumb { width: 84px; height: 58px; object-fit: cover; border-radius: 8px; border: 2px solid #475569; cursor: pointer; }
+  /* Wimmelbild */
+  .wb-wrap { position: relative; width: 100%; max-width: 860px; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 2px solid #475569; background: #0b132b; cursor: crosshair; user-select: none; }
+  .wb-wrap img, .wb-wrap svg { width: 100%; height: auto; display: block; }
+  .wb-marker { position: absolute; width: 42px; height: 42px; margin-left: -21px; margin-top: -21px; border: 3px solid #22c55e; border-radius: 50%; background: rgba(34, 197, 94, 0.22); box-shadow: 0 0 14px #22c55e; pointer-events: none; animation: popIn 0.3s ease; }
+  .wb-hint-ring { position: absolute; width: 64px; height: 64px; margin-left: -32px; margin-top: -32px; border: 3px dashed #fbbf24; border-radius: 50%; animation: pulse 1s infinite; pointer-events: none; }
+  .wb-miss { position: absolute; color: #ef4444; font-weight: 900; font-size: 1.3rem; margin-left: -10px; margin-top: -14px; pointer-events: none; animation: fadeUp 0.8s forwards; }
+  .item-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  .chip { background: #0f172a; border: 1px solid #475569; padding: 6px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; transition: 0.2s; }
+  .chip.found { background: #065f46; border-color: #10b981; color: #a7f3d0; text-decoration: line-through; opacity: 0.75; }
 
-    /* 10 Unterschiede Dual Canvas */
-    .diff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; margin-top: 12px; }
-    .diff-card { background: #0b132b; border: 2px solid #475569; border-radius: 14px; padding: 8px; text-align: center; }
-    .diff-card canvas { width: 100%; height: auto; border-radius: 10px; display: block; cursor: crosshair; }
-  </style>
+  /* 10 Unterschiede */
+  .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 980px; margin: 0 auto; }
+  @media (max-width: 720px) { .diff-grid { grid-template-columns: 1fr; } }
+  .diff-box { position: relative; border: 2px solid #475569; border-radius: 12px; overflow: hidden; background: #090d16; cursor: crosshair; }
+  .diff-label { position: absolute; top: 8px; left: 8px; background: rgba(15,23,42,0.85); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; border: 1px solid #475569; z-index: 5; }
+  .diff-box svg { width: 100%; height: auto; display: block; }
+  .diff-circle { position: absolute; width: 38px; height: 38px; margin-left: -19px; margin-top: -19px; border: 3px solid #fbbf24; border-radius: 50%; box-shadow: 0 0 12px #f59e0b; pointer-events: none; animation: popIn 0.25s ease; }
+
+  /* Tresor */
+  .vault-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .vault-card { background: #0f172a; border: 1px solid #475569; padding: 8px 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; font-size: 0.88rem; }
+
+  @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes pulse { 0%,100% { transform: scale(0.9); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.5; } }
+  @keyframes fadeUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-22px); } }
+</style>
 </head>
 <body>
-<div class="container">
-  <div class="topbar">
-    <div>
-      <button class="btn btn-dark" onclick="goHome()">⬅️ Startseite</button>
-      <strong style="font-size:1.18rem; margin-left:8px;">🔍 Wimmelbild & Detektiv <span style="font-size:0.75rem; background:#fbbf24; color:#0f172a; padding:2px 7px; border-radius:999px;">v0.7</span></strong>
+
+<div class="top-bar">
+  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+    <a href="index.html" class="btn">⬅️ Startseite</a>
+    <h2 style="font-size:1.2rem;">🔍 Wimmelbild & Detektiv <span style="font-size:0.8rem; color:#fbbf24;">v0.8</span></h2>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <span class="badge">👤 <span id="hudPlayer">Gast</span></span>
+    <span class="badge">🎂 <span id="hudAge">Erwachsenenalter</span></span>
+    <span class="badge" style="color:#fbbf24;">🏆 <span id="hudPts">0</span> Pkt</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('wb', this)">🏴‍☠️ Karibik-Wimmelbild & Foto-Tresor</button>
+  <button class="tab-btn" onclick="switchTab('diff', this)">🔎 10 Unterschiede finden (Neu illustriert)</button>
+</div>
+
+<!-- TAB 1: WIMMELBILD -->
+<div id="tab-wb" class="panel">
+  <div class="hud">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <button class="btn btn-green" onclick="initWimmelbild()">🔄 Neue Runde</button>
+      <button class="btn btn-gold" onclick="useWbHint()">💡 Shop-Lupe (<span id="shopTips">0</span>)</button>
+      <button class="btn btn-purple" onclick="toggleVault()">📸 Familien-Foto-Tresor</button>
     </div>
-    <div class="stats">
-      <span class="badge" id="uiPlayer">👤 Gast</span>
-      <span class="badge" id="uiStufe">🎚️ Jugendalter</span>
-      <span class="badge" id="uiBereichPts">🔍 Wimmelbild: 0</span>
-      <span class="badge" id="uiGlobalPts">🏆 Global: 0</span>
-      <span class="badge" id="uiTips">💡 Tipps: 0</span>
-      <span class="badge" id="uiLives">❤️ Leben: 0</span>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <span class="badge">🎯 Gefunden: <span id="wbFound">0</span> / <span id="wbTotal">8</span></span>
+      <span class="badge" style="color:#fda4af;">❤️ Fehler: <span id="wbErrors">0</span> / 5</span>
     </div>
   </div>
 
-  <div class="filter-bar">
-    <span style="font-size:0.84rem; color:#94a3b8; font-weight:700;">Filter:</span>
-    <button class="f-btn active" onclick="filterGames('all', this)">Alle Spiele (2)</button>
-    <button class="f-btn" onclick="filterGames('wimmel', this)">🏴‍☠️ Wimmelbild & Foto-Tresor</button>
-    <button class="f-btn" onclick="filterGames('diff', this)">🔎 Fehlersuche & Auge</button>
+  <!-- Privater Foto-Tresor -->
+  <div id="vaultPanel" class="hidden" style="background:#0f172a; border:1px solid #6d28d9; border-radius:12px; padding:12px; margin-bottom:12px;">
+    <h3 style="margin-bottom:6px; color:#c4b5fd;">🔒 Privater Familien-Foto-Tresor (bleibt nur auf diesem Gerät)</h3>
+    <p style="font-size:0.86rem; color:#cbd5e1; margin-bottom:8px;">Lade ein eigenes Foto hoch, klicke im Editor-Modus auf bis zu 8 Verstecke und spiele euer eigenes Wimmelbild!</p>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+      <input type="file" id="vaultFile" accept="image/*" style="color:#cbd5e1;">
+      <input type="text" id="vaultTitle" placeholder="Titel (z.B. Omas Garten)" style="padding:7px 10px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#fff;">
+      <button class="btn btn-purple" onclick="startCustomEdit()">📍 Verstecke markieren</button>
+      <button class="btn btn-green hidden" id="saveCustomBtn" onclick="saveCustomVault()">💾 Foto-Rätsel speichern</button>
+    </div>
+    <div id="vaultEditHint" class="hidden" style="margin-top:8px; color:#fbbf24; font-weight:700;">👉 Klicke jetzt auf dein Bild, um Verstecke festzulegen (und gib jedem kurz einen Namen)!</div>
+    <div class="vault-list" id="vaultList"></div>
   </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" data-cat="wimmel" onclick="switchTab('wimmel', this)">🏴‍☠️ Karibik-Wimmelbild</button>
-    <button class="tab-btn" data-cat="diff" onclick="switchTab('diff', this)">🔎 10 Unterschiede finden</button>
+  <div class="wb-wrap" id="wbCanvasWrap" onclick="handleWbClick(event)">
+    <img id="wbImg" src="kapitaenskajuete_wimmelbild.png" alt="Kapitänskajüte" onerror="this.style.display='none'; document.getElementById('wbFallbackSvg').style.display='block';">
+    <!-- Detaillierte Fallback-Kapitänskajüte mit allen Suchobjekten -->
+    <svg id="wbFallbackSvg" viewBox="0 0 800 460" style="display:none;">
+      <defs>
+        <linearGradient id="woodWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="100%" stop-color="#290f02"/></linearGradient>
+        <linearGradient id="seaSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="60%" stop-color="#38bdf8"/><stop offset="61%" stop-color="#0369a1"/><stop offset="100%" stop-color="#0c4a6e"/></linearGradient>
+        <radialGradient id="lanternGlow"><stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="800" height="460" fill="url(#woodWall)"/>
+      <!-- Holzbalken -->
+      <rect x="0" y="90" width="800" height="8" fill="#1c0a00"/>
+      <rect x="0" y="180" width="800" height="8" fill="#1c0a00"/>
+      <rect x="0" y="270" width="800" height="8" fill="#1c0a00"/>
+      <!-- Großes Kajütenfenster -->
+      <rect x="250" y="35" width="300" height="175" rx="16" fill="url(#seaSky)" stroke="#92400e" stroke-width="12"/>
+      <line x1="400" y1="35" x2="400" y2="210" stroke="#92400e" stroke-width="8"/>
+      <line x1="250" y1="122" x2="550" y2="122" stroke="#92400e" stroke-width="8"/>
+      <!-- Fernrohr am Fenster (x:310, y:165) -->
+      <g transform="translate(295,152) rotate(-18)">
+        <rect x="0" y="4" width="46" height="10" rx="3" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+        <rect x="42" y="2" width="14" height="14" rx="2" fill="#fbbf24"/>
+      </g>
+      <!-- Schatzkarte an der Wand links (x:115, y:115) -->
+      <g transform="translate(75,75)">
+        <rect width="82" height="68" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+        <path d="M12 52 Q32 22 48 38 T70 16" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <text x="64" y="20" fill="#dc2626" font-weight="900" font-size="14">X</text>
+      </g>
+      <!-- Papagei auf Stange (x:655, y:115) -->
+      <g transform="translate(640,85)">
+        <line x1="-15" y1="55" x2="45" y2="55" stroke="#a16207" stroke-width="5"/>
+        <ellipse cx="15" cy="32" rx="12" ry="20" fill="#ef4444"/>
+        <path d="M10 25 Q22 28 18 45" fill="#3b82f6"/>
+        <circle cx="15" cy="14" r="9" fill="#ef4444"/>
+        <path d="M22 14 L30 17 L22 20 Z" fill="#facc15"/>
+        <circle cx="18" cy="12" r="2" fill="#000"/>
+      </g>
+      <!-- Holztisch -->
+      <rect x="40" y="310" width="720" height="150" rx="12" fill="#78350f" stroke="#451a03" stroke-width="6"/>
+      <!-- Kompass (x:150, y:365) -->
+      <g transform="translate(150,365)">
+        <circle r="24" fill="#fbbf24" stroke="#92400e" stroke-width="3"/>
+        <circle r="18" fill="#fef9c3"/>
+        <polygon points="0,-15 4,0 0,15 -4,0" fill="#dc2626"/>
+      </g>
+      <!-- Goldpokal (x:275, y:345) -->
+      <g transform="translate(260,322)">
+        <path d="M4 4 L28 4 L24 24 Q16 32 8 24 Z" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <rect x="13" y="26" width="6" height="14" fill="#eab308"/>
+        <ellipse cx="16" cy="41" rx="12" ry="4" fill="#facc15"/>
+      </g>
+      <!-- Globus (x:420, y:335) -->
+      <g transform="translate(420,335)">
+        <circle r="26" fill="#0284c7" stroke="#d97706" stroke-width="3"/>
+        <path d="M-12 -10 Q0 -18 10 -6 Q16 6 2 14 Q-14 8 -12 -10 Z" fill="#22c55e"/>
+        <path d="M-20 28 L20 28 M0 26 L0 34" stroke="#b45309" stroke-width="4"/>
+      </g>
+      <!-- Flaschenpost (x:555, y:375) -->
+      <g transform="translate(535,365) rotate(-12)">
+        <rect x="0" y="4" width="38" height="18" rx="6" fill="#a7f3d0" fill-opacity="0.75" stroke="#059669" stroke-width="2"/>
+        <rect x="38" y="9" width="10" height="8" fill="#a7f3d0" stroke="#059669" stroke-width="2"/>
+        <rect x="46" y="10" width="5" height="6" fill="#92400e"/>
+        <rect x="8" y="9" width="22" height="8" fill="#fef3c7"/>
+      </g>
+      <!-- Schatztruhe rechts (x:675, y:345) -->
+      <g transform="translate(635,315)">
+        <rect x="0" y="18" width="84" height="48" rx="6" fill="#92400e" stroke="#451a03" stroke-width="3"/>
+        <path d="M0 18 Q42 -4 84 18 Z" fill="#b45309" stroke="#451a03" stroke-width="3"/>
+        <rect x="35" y="14" width="14" height="16" rx="2" fill="#fbbf24"/>
+      </g>
+      <!-- Totenkopf-Kerzenhalter (x:215, y:265) -->
+      <g transform="translate(215,265)">
+        <circle r="13" fill="#f1f5f9"/>
+        <rect x="-7" y="8" width="14" height="8" rx="2" fill="#f1f5f9"/>
+        <circle cx="-4" cy="-2" r="2.5" fill="#0f172a"/>
+        <circle cx="4" cy="-2" r="2.5" fill="#0f172a"/>
+      </g>
+      <!-- Goldener Schlüssel (x:490, y:285) -->
+      <g transform="translate(475,280) rotate(25)">
+        <circle cx="8" cy="8" r="7" fill="none" stroke="#fbbf24" stroke-width="3"/>
+        <line x1="15" y1="8" x2="38" y2="8" stroke="#fbbf24" stroke-width="3"/>
+        <line x1="30" y1="8" x2="30" y2="14" stroke="#fbbf24" stroke-width="3"/>
+        <line x1="36" y1="8" x2="36" y2="14" stroke="#fbbf24" stroke-width="3"/>
+      </g>
+    </svg>
   </div>
 
-  <!-- TAB 1: KARIBIK-WIMMELBILD + PRIVATER FOTO-TRESOR -->
-  <div id="tab-wimmel" class="panel active">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <h3 style="margin:0;">🏴‍☠️ Kapitänskajüte & Privater Foto-Tresor</h3>
-      <div>
-        <span class="badge" id="wbErrors">⚠️ Fehlklicks: 0 / 5</span>
-        <span class="badge" id="wbFoundBadge">Gefunden: 0 / 8</span>
-      </div>
-    </div>
-    <div style="margin:10px 0; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-      <button class="btn btn-gold" onclick="useWbHint()">💡 Shop-Lupe einsetzen</button>
-      <button class="btn" onclick="loadStandardScene()">🏴‍☠️ Standard-Karibikszene laden</button>
-      <label class="btn btn-green" style="display:inline-block;">
-        📷 Eigenes Foto laden
-        <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
-      </label>
-      <button class="btn btn-dark" id="editSpotsBtn" onclick="toggleSpotEditor()" style="display:none;">📍 Verstecke auf eigenem Foto setzen</button>
-    </div>
+  <div class="item-chips" id="wbChips"></div>
+</div>
 
-    <div id="wbItemsList" class="wb-items-list"></div>
-
-    <div class="wb-stage-wrap" id="wbStage" onclick="handleStageClick(event)">
-      <img id="wbImage" src="kapitaenskajuete_wimmelbild.png" alt="Wimmelbild Szene" onerror="useFallbackScene()" />
+<!-- TAB 2: 10 UNTERSCHIEDE -->
+<div id="tab-diff" class="panel hidden">
+  <div class="hud">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <select id="diffSceneSelect" onchange="initDiffGame()" style="padding:8px 12px; border-radius:10px; background:#1e293b; color:#fff; border:1px solid #475569; font-weight:700;">
+        <option value="0">🎄 Szene 1: Weihnachtsmarkt & Winterdorf</option>
+        <option value="1">🏰 Szene 2: Mittelalterliche Ritterburg</option>
+        <option value="2">🐠 Szene 3: Tiefsee-Korallenriff</option>
+      </select>
+      <button class="btn btn-green" onclick="initDiffGame()">🔄 Szene neu starten</button>
+      <button class="btn btn-gold" onclick="useDiffHint()">💡 Shop-Lupe (<span id="shopTips2">0</span>)</button>
     </div>
-    <div id="wbMsg" style="text-align:center; font-weight:700; margin-top:8px;"></div>
-
-    <div class="vault-box">
-      <strong>🔒 Privater Familien-Foto-Tresor (bleibt nur lokal auf diesem Gerät via IndexedDB):</strong>
-      <div id="vaultThumbs" class="vault-thumbs"></div>
+    <div style="display:flex; gap:10px;">
+      <span class="badge">🔎 Gefunden: <span id="diffFound">0</span> / 10</span>
+      <span class="badge" style="color:#fda4af;">❤️ Fehler: <span id="diffErrors">0</span> / 5</span>
     </div>
   </div>
 
-  <!-- TAB 2: 10 UNTERSCHIEDE FINDEN (DETAILREICHE SZENEN) -->
-  <div id="tab-diff" class="panel">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <h3 style="margin:0;">🔎 10 Unterschiede finden – Tatort-Vergleich</h3>
-      <div>
-        <span class="badge" id="diffSceneBadge">Szene 1 / 5</span>
-        <span class="badge" id="diffErrBadge">⚠️ Fehlklicks: 0 / 5</span>
-        <span class="badge" id="diffFoundBadge">Unterschiede: 0 / 10</span>
-      </div>
+  <div class="diff-grid">
+    <div class="diff-box" id="diffOrigBox">
+      <span class="diff-label">🖼️ Originalbild</span>
+      <div id="diffOrigMount"></div>
     </div>
-    <p style="color:#cbd5e1; font-size:0.9rem; margin:6px 0;">Vergleiche das <strong>Originalbild (links)</strong> mit der <strong>Fälschung (rechts)</strong> und klicke alle <strong>10 Abweichungen</strong> direkt im rechten Bild an!</p>
-    <div>
-      <button class="btn btn-gold" onclick="useDiffHint()">💡 Shop-Tipp (Unterschied zeigen)</button>
-      <button class="btn btn-dark" onclick="nextDiffScene()">⏭️ Nächste Szene</button>
+    <div class="diff-box" id="diffFakeBox" onclick="handleDiffClick(event)">
+      <span class="diff-label">🕵️ Fälschung (Hier klicken!)</span>
+      <div id="diffFakeMount"></div>
     </div>
-    <div class="diff-grid">
-      <div class="diff-card">
-        <div style="font-weight:700; color:#38bdf8; margin-bottom:4px;">🖼️ ORIGINAL</div>
-        <canvas id="canvasOrig" width="480" height="320"></canvas>
-      </div>
-      <div class="diff-card">
-        <div style="font-weight:700; color:#fbbf24; margin-bottom:4px;">🔍 FÄLSCHUNG (Hier klicken!)</div>
-        <canvas id="canvasFake" width="480" height="320"></canvas>
-      </div>
-    </div>
-    <div id="diffMsg" style="text-align:center; font-weight:700; margin-top:10px;"></div>
   </div>
 </div>
 
 <script>
   const FIREBASE_URL = "https://shukis-spiele-default-rtdb.europe-west1.firebasedatabase.app";
-  const params = new URLSearchParams(window.location.search);
-  let player = params.get("player") || localStorage.getItem("msw_active_user") || "Gast";
-  let stufe = params.get("stufe") || localStorage.getItem("msw_active_level") || "jugend";
-  if (player !== "Gast") localStorage.setItem("msw_active_user", player);
-  localStorage.setItem("msw_active_level", stufe);
+  const player = localStorage.getItem("msw_active_user") || localStorage.getItem("msw_player") || "Gast";
+  const stufe = localStorage.getItem("msw_age_group") || "erwachsen";
+  const stufeLabel = stufe === "kind" ? "Kindesalter" : (stufe === "jugend" ? "Jugendalter" : "Erwachsenenalter");
 
-  function applyTheme() {
-    const bgPhoto = localStorage.getItem("msw_bg_photo");
-    const theme = localStorage.getItem("msw_theme") || "default";
-    if (bgPhoto) { document.body.style.backgroundImage = `url(${bgPhoto})`; return; }
-    const themes = { default: "linear-gradient(135deg, #0f172a, #1e293b)", ocean: "linear-gradient(135deg, #082f49, #0f766e)", forest: "linear-gradient(135deg, #052e16, #14532d)", volcano: "linear-gradient(135deg, #450a0a, #78350f)" };
-    document.body.style.background = themes[theme] || themes.default;
-  }
-  applyTheme();
+  document.getElementById("hudPlayer").textContent = player;
+  document.getElementById("hudAge").textContent = stufeLabel;
 
-  function getCleanScores() {
-    let raw = {};
-    try { raw = JSON.parse(localStorage.getItem("msw_global_scores") || "{}"); } catch(e) { raw = {}; }
-    for (let k in raw) {
-      if (typeof raw[k] === "number") raw[k] = { points: raw[k], bereiche: {} };
-      if (!raw[k] || typeof raw[k] !== "object") raw[k] = { points: 0, bereiche: {} };
-      if (!raw[k].bereiche) raw[k].bereiche = {};
-      raw[k].points = Number(raw[k].points) || 0;
-      raw[k].bereiche.wimmelbild = Number(raw[k].bereiche.wimmelbild) || 0;
-    }
-    return raw;
+  function getTips() { return Number(localStorage.getItem("msw_shop_tips") || 2); }
+  function setTips(v) {
+    localStorage.setItem("msw_shop_tips", Math.max(0, v));
+    document.getElementById("shopTips").textContent = getTips();
+    document.getElementById("shopTips2").textContent = getTips();
   }
+  setTips(getTips());
+
+  function updateGlobalHud() {
+    const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
+    const entry = scores[player] || { points: 0 };
+    document.getElementById("hudPts").textContent = entry.points || 0;
+  }
+  updateGlobalHud();
 
   async function addPoints(pts) {
-    let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"coins":0,"tips":2,"lives":0}');
-    wallet.coins = (Number(wallet.coins) || 0) + pts;
-    localStorage.setItem("msw_wallet", JSON.stringify(wallet));
-    if (player && player !== "Gast") {
-      let scores = getCleanScores();
-      if (!scores[player]) scores[player] = { points: 0, bereiche: { wimmelbild: 0 } };
-      scores[player].points += pts;
-      scores[player].bereiche.wimmelbild = (scores[player].bereiche.wimmelbild || 0) + pts;
-      localStorage.setItem("msw_global_scores", JSON.stringify(scores));
-      try {
-        await fetch(`${FIREBASE_URL}/rangliste/${encodeURIComponent(player)}.json`, {
-          method: "PATCH",
-          body: JSON.stringify({ points: scores[player].points, bereiche: scores[player].bereiche })
-        });
-      } catch(e) {}
-    }
-    updateHeader();
+    if (!player || player === "Gast") return;
+    const scores = JSON.parse(localStorage.getItem("msw_global_scores") || "{}");
+    const cur = typeof scores[player] === "number" ? { points: scores[player] } : (scores[player] || { points: 0 });
+    cur.points = (Number(cur.points) || 0) + pts;
+    cur.arcade = (Number(cur.arcade) || 0) + pts;
+    cur.bereiche = cur.bereiche || {};
+    cur.bereiche.wimmelbild = (Number(cur.bereiche.wimmelbild) || 0) + pts;
+    scores[player] = cur;
+    localStorage.setItem("msw_global_scores", JSON.stringify(scores));
+    updateGlobalHud();
+    try {
+      await fetch(`${FIREBASE_URL}/rangliste/${encodeURIComponent(player)}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cur)
+      });
+    } catch (e) {}
   }
 
-  function updateHeader() {
-    const stufeMap = { kind: "Kindesalter", jugend: "Jugendalter", erwachsen: "Erwachsenenalter" };
-    document.getElementById("uiPlayer").textContent = "👤 " + player;
-    document.getElementById("uiStufe").textContent = "🎚️ " + (stufeMap[stufe] || "Jugendalter");
-    let scores = getCleanScores();
-    let my = scores[player] || { points: 0, bereiche: { wimmelbild: 0 } };
-    document.getElementById("uiBereichPts").textContent = "🔍 Wimmelbild: " + (my.bereiche.wimmelbild || 0);
-    document.getElementById("uiGlobalPts").textContent = "🏆 Global: " + my.points;
-    let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"coins":0,"tips":2,"lives":0}');
-    document.getElementById("uiTips").textContent = "💡 Tipps: " + (wallet.tips || 0);
-    document.getElementById("uiLives").textContent = "❤️ Leben: " + (wallet.lives || 0);
-  }
-
-  function goHome() { window.location.href = `index.html?player=${encodeURIComponent(player)}&stufe=${encodeURIComponent(stufe)}`; }
-  function filterGames(cat, btn) {
-    document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    document.querySelectorAll(".tab-btn").forEach(t => { t.style.display = (cat === "all" || t.dataset.cat === cat) ? "block" : "none"; });
-  }
-  function switchTab(id, btn) {
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  function switchTab(tab, btn) {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById("tab-" + id).classList.add("active");
     btn.classList.add("active");
+    document.getElementById("tab-wb").classList.toggle("hidden", tab !== "wb");
+    document.getElementById("tab-diff").classList.toggle("hidden", tab !== "diff");
+    if (tab === "diff") initDiffGame();
   }
 
-  /* =========================================================
-     1. KARIBIK-WIMMELBILD + PRIVATER INDEXEDDB FOTO-TRESOR
-     ========================================================= */
+  /* --- 1. KARIBIK-WIMMELBILD + FOTO-TRESOR --- */
   const defaultWbItems = [
-    { id: "kompass", name: "Goldener Kompass", icon: "🧭", x: 64, y: 63 },
-    { id: "fernrohr", name: "Messing-Fernrohr", icon: "🔭", x: 54, y: 54 },
-    { id: "papagei", name: "Bunter Papagei", icon: "🦜", x: 22, y: 31 },
-    { id: "karte", name: "Schatzkarte", icon: "🗺️", x: 72, y: 69 },
-    { id: "schluessel", name: "Kabinenschlüssel", icon: "🗝️", x: 42, y: 74 },
-    { id: "anker", name: "Mini-Anker", icon: "⚓", x: 87, y: 79 },
-    { id: "dublone", name: "Golddublone", icon: "🪙", x: 16, y: 81 },
-    { id: "flasche", name: "Flaschenpost", icon: "🍾", x: 35, y: 56 },
-    { id: "sanduhr", name: "Sanduhr", icon: "⏳", x: 78, y: 53 },
-    { id: "krone", name: "Goldkrone", icon: "👑", x: 85, y: 34 }
+    { name: "🔭 Fernrohr", x: 39, y: 35 },
+    { name: "🗺️ Schatzkarte", x: 14, y: 24 },
+    { name: "🦜 Papagei", x: 82, y: 25 },
+    { name: "🧭 Kompass", x: 19, y: 79 },
+    { name: "🏆 Goldpokal", x: 34, y: 74 },
+    { name: "🌍 Globus", x: 52, y: 73 },
+    { name: "🍾 Flaschenpost", x: 69, y: 81 },
+    { name: "🧰 Schatztruhe", x: 84, y: 75 },
+    { name: "💀 Totenkopf", x: 27, y: 58 },
+    { name: "🗝️ Goldschlüssel", x: 61, y: 62 }
   ];
 
-  let activeWbItems = [], wbFound = [], wbErrors = 0, isCustomPhoto = false, editSpotsMode = false, currentVaultId = null;
+  let activeWbItems = [], foundWb = [], wbErrors = 0, customEditMode = false, customDraftItems = [], customImgData = "";
 
-  function useFallbackScene() {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="860" height="500" viewBox="0 0 860 500">
-      <defs>
-        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="100%" stop-color="#78350f"/></linearGradient>
-        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient>
-      </defs>
-      <rect width="860" height="500" fill="url(#wood)"/>
-      <rect x="240" y="65" width="380" height="210" rx="14" fill="url(#sea)" stroke="#92400e" stroke-width="12"/>
-      <circle cx="540" cy="115" r="26" fill="#fde047"/>
-      <path d="M240 225 Q360 205 470 225 T620 220 L620 275 L240 275 Z" fill="#0284c7"/>
-      <rect x="0" y="340" width="860" height="160" fill="#291509"/>
-      <rect x="490" y="295" width="290" height="145" rx="8" fill="#5c2d16" stroke="#b45309" stroke-width="4"/>
-      <rect x="75" y="365" width="150" height="95" rx="8" fill="#7c2d12" stroke="#fbbf24" stroke-width="3"/>
-      <circle cx="465" cy="285" r="34" fill="#d97706" stroke="#78350f" stroke-width="4"/>
-    </svg>`;
-    document.getElementById("wbImage").src = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-  }
-
-  function loadStandardScene() {
-    isCustomPhoto = false;
-    editSpotsMode = false;
-    currentVaultId = null;
-    document.getElementById("editSpotsBtn").style.display = "none";
-    document.getElementById("wbImage").src = "kapitaenskajuete_wimmelbild.png";
-    const count = stufe === "kind" ? 6 : (stufe === "jugend" ? 8 : 10);
-    activeWbItems = defaultWbItems.slice(0, count);
-    wbFound = [];
+  function initWimmelbild(customSet = null) {
+    const wrap = document.getElementById("wbCanvasWrap");
+    wrap.querySelectorAll(".wb-marker, .wb-hint-ring, .wb-miss").forEach(el => el.remove());
+    foundWb = [];
     wbErrors = 0;
-    document.getElementById("wbMsg").textContent = "";
-    renderWbStage();
+    document.getElementById("wbErrors").textContent = "0";
+
+    const imgEl = document.getElementById("wbImg");
+    const svgEl = document.getElementById("wbFallbackSvg");
+
+    if (customSet) {
+      imgEl.src = customSet.img;
+      imgEl.style.display = "block";
+      svgEl.style.display = "none";
+      activeWbItems = [...customSet.items];
+    } else {
+      imgEl.src = "kapitaenskajuete_wimmelbild.png";
+      const count = stufe === "kind" ? 6 : (stufe === "jugend" ? 8 : 10);
+      activeWbItems = [...defaultWbItems].sort(() => Math.random() - 0.5).slice(0, count);
+    }
+
+    document.getElementById("wbTotal").textContent = activeWbItems.length;
+    document.getElementById("wbFound").textContent = "0";
+    renderWbChips();
   }
 
-  function renderWbStage() {
-    const stage = document.getElementById("wbStage");
-    stage.querySelectorAll(".wb-hotspot").forEach(el => el.remove());
-
-    const radius = stufe === "kind" ? 56 : (stufe === "jugend" ? 44 : 36);
-    activeWbItems.forEach((item, idx) => {
-      const spot = document.createElement("div");
-      spot.className = "wb-hotspot" + (wbFound.includes(item.id) ? " found" : "");
-      spot.dataset.id = item.id;
-      spot.style.left = item.x + "%";
-      spot.style.top = item.y + "%";
-      spot.style.width = radius + "px";
-      spot.style.height = radius + "px";
-      if (!isCustomPhoto) {
-        spot.innerHTML = `<span class="wb-item-badge">${item.icon}</span>`;
-      } else if (editSpotsMode || wbFound.includes(item.id)) {
-        spot.innerHTML = `<span class="wb-item-badge">${item.icon || "📍"}</span>`;
-        spot.style.border = "2px dashed #fbbf24";
-      }
-      spot.onclick = (e) => {
-        e.stopPropagation();
-        if (editSpotsMode) {
-          activeWbItems.splice(idx, 1);
-          saveCustomSpots();
-          renderWbStage();
-          return;
-        }
-        if (!wbFound.includes(item.id)) {
-          wbFound.push(item.id);
-          renderWbStage();
-          if (wbFound.length === activeWbItems.length && activeWbItems.length > 0) {
-            document.getElementById("wbMsg").style.color = "var(--green)";
-            document.getElementById("wbMsg").textContent = "🎉 Alle versteckten Objekte gefunden! +80 Punkte!";
-            addPoints(80);
-          }
-        }
-      };
-      stage.appendChild(spot);
-    });
-
-    const listDiv = document.getElementById("wbItemsList");
-    listDiv.innerHTML = "";
-    activeWbItems.forEach(item => {
-      const tag = document.createElement("span");
-      tag.className = "wb-tag" + (wbFound.includes(item.id) ? " done" : "");
-      tag.textContent = `${item.icon || "📍"} ${item.name}`;
-      listDiv.appendChild(tag);
-    });
-
-    document.getElementById("wbFoundBadge").textContent = `Gefunden: ${wbFound.length} / ${activeWbItems.length}`;
-    document.getElementById("wbErrors").textContent = `⚠️ Fehlklicks: ${wbErrors} / 5`;
+  function renderWbChips() {
+    const box = document.getElementById("wbChips");
+    box.innerHTML = activeWbItems.map((it, idx) =>
+      `<span class="chip ${foundWb.includes(idx) ? 'found' : ''}">${it.name}</span>`
+    ).join("");
   }
 
-  function handleStageClick(e) {
-    const rect = document.getElementById("wbStage").getBoundingClientRect();
-    const x = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
-    const y = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
+  function handleWbClick(e) {
+    const wrap = document.getElementById("wbCanvasWrap");
+    const rect = wrap.getBoundingClientRect();
+    const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+    const yPct = ((e.clientY - rect.top) / rect.height) * 100;
 
-    if (editSpotsMode) {
-      const label = prompt("Name des Verstecks auf eurem Foto (z. B. Teddybär, Schlüssel):");
+    if (customEditMode) {
+      if (customDraftItems.length >= 8) { alert("Maximal 8 Verstecke pro Foto!"); return; }
+      const label = prompt(`Name für Versteck #${customDraftItems.length + 1} (z.B. Roter Ball):`, `Versteck ${customDraftItems.length + 1}`);
       if (!label) return;
-      activeWbItems.push({ id: "spot_" + Date.now(), name: label, icon: "📍", x, y });
-      saveCustomSpots();
-      renderWbStage();
+      customDraftItems.push({ name: "📍 " + label, x: Math.round(xPct), y: Math.round(yPct) });
+      addMarker(wrap, xPct, yPct, "wb-marker");
+      document.getElementById("saveCustomBtn").classList.remove("hidden");
       return;
     }
 
-    if (activeWbItems.length === 0) return;
-    wbErrors++;
-    if (wbErrors >= 5) {
-      let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"coins":0,"tips":0,"lives":0}');
-      if ((wallet.lives || 0) > 0 && confirm("5 Fehlklicks! Ein ❤️ Shop-Extra-Leben einsetzen, um weiterzusuchen?")) {
-        wallet.lives--;
-        localStorage.setItem("msw_wallet", JSON.stringify(wallet));
-        wbErrors = 2;
-        updateHeader();
-      } else {
-        document.getElementById("wbMsg").style.color = "var(--red)";
-        document.getElementById("wbMsg").textContent = "❌ Zu viele Fehlklicks! Runde wird neu gestartet...";
-        setTimeout(() => isCustomPhoto ? (wbFound = [], wbErrors = 0, renderWbStage()) : loadStandardScene(), 1600);
+    if (wbErrors >= 5 || foundWb.length === activeWbItems.length) return;
+    const radius = stufe === "kind" ? 9.5 : (stufe === "jugend" ? 7.5 : 6.0);
+    let hitIdx = -1;
+    activeWbItems.forEach((it, idx) => {
+      if (!foundWb.includes(idx)) {
+        const dist = Math.hypot(it.x - xPct, it.y - yPct);
+        if (dist <= radius) hitIdx = idx;
+      }
+    });
+
+    if (hitIdx !== -1) {
+      foundWb.push(hitIdx);
+      addMarker(wrap, activeWbItems[hitIdx].x, activeWbItems[hitIdx].y, "wb-marker");
+      document.getElementById("wbFound").textContent = foundWb.length;
+      renderWbChips();
+      if (foundWb.length === activeWbItems.length) {
+        const bonus = stufe === "kind" ? 40 : (stufe === "jugend" ? 60 : 85);
+        addPoints(bonus);
+        setTimeout(() => alert(`🎉 Stark! Alle Objekte gefunden (+${bonus} Punkte)!`), 200);
+      }
+    } else {
+      wbErrors++;
+      document.getElementById("wbErrors").textContent = wbErrors;
+      const miss = document.createElement("div");
+      miss.className = "wb-miss";
+      miss.style.left = xPct + "%";
+      miss.style.top = yPct + "%";
+      miss.textContent = "✖";
+      wrap.appendChild(miss);
+      setTimeout(() => miss.remove(), 800);
+      if (wbErrors >= 5) {
+        setTimeout(() => alert("💥 5 Fehlklicks! Starte eine neue Runde."), 150);
       }
     }
-    renderWbStage();
+  }
+
+  function addMarker(parent, xPct, yPct, cls) {
+    const m = document.createElement("div");
+    m.className = cls;
+    m.style.left = xPct + "%";
+    m.style.top = yPct + "%";
+    parent.appendChild(m);
   }
 
   function useWbHint() {
-    let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"coins":0,"tips":0,"lives":0}');
-    if ((wallet.tips || 0) <= 0) { alert("Keine Shop-Tipps mehr übrig!"); return; }
-    const missing = activeWbItems.find(it => !wbFound.includes(it.id));
-    if (!missing) return;
-    wallet.tips--;
-    localStorage.setItem("msw_wallet", JSON.stringify(wallet));
-    updateHeader();
-    const el = document.querySelector(`.wb-hotspot[data-id="${missing.id}"]`);
-    if (el) { el.classList.add("hint-pulse"); setTimeout(() => el.classList.remove("hint-pulse"), 4000); }
+    if (getTips() <= 0) { alert("Keine Shop-Tipps mehr übrig! Hol dir neue im Punkte-Shop."); return; }
+    const remaining = activeWbItems.map((_, i) => i).filter(i => !foundWb.includes(i));
+    if (!remaining.length) return;
+    setTips(getTips() - 1);
+    const target = activeWbItems[remaining[0]];
+    const wrap = document.getElementById("wbCanvasWrap");
+    addMarker(wrap, target.x, target.y, "wb-hint-ring");
   }
 
-  /* IndexedDB Privater Familien-Foto-Tresor */
-  let db = null;
-  const req = indexedDB.open("MSW_PhotoVault", 1);
-  req.onupgradeneeded = e => { e.target.result.createObjectStore("photos", { keyPath: "id" }); };
-  req.onsuccess = e => { db = e.target.result; renderVaultThumbs(); };
+  /* IndexedDB Foto-Tresor */
+  function toggleVault() {
+    document.getElementById("vaultPanel").classList.toggle("hidden");
+    loadVaultList();
+  }
 
-  function handlePhotoUpload(e) {
-    const file = e.target.files[0];
-    if (!file || !db) return;
+  function openVaultDB() {
+    return new Promise((res, rej) => {
+      const req = indexedDB.open("MSW_FotoTresor", 1);
+      req.onupgradeneeded = e => e.target.result.createObjectStore("fotos", { keyPath: "id", autoIncrement: true });
+      req.onsuccess = e => res(e.target.result);
+      req.onerror = rej;
+    });
+  }
+
+  function startCustomEdit() {
+    const file = document.getElementById("vaultFile").files[0];
+    if (!file) { alert("Bitte zuerst ein Foto auswählen!"); return; }
     const reader = new FileReader();
     reader.onload = ev => {
-      const id = "photo_" + Date.now();
-      const entry = { id, dataUrl: ev.target.result, spots: [] };
-      const tx = db.transaction("photos", "readwrite");
-      tx.objectStore("photos").put(entry);
-      tx.oncomplete = () => { renderVaultThumbs(); openCustomPhoto(entry); };
+      customImgData = ev.target.result;
+      customDraftItems = [];
+      customEditMode = true;
+      const wrap = document.getElementById("wbCanvasWrap");
+      wrap.querySelectorAll(".wb-marker, .wb-hint-ring").forEach(el => el.remove());
+      document.getElementById("wbImg").src = customImgData;
+      document.getElementById("wbImg").style.display = "block";
+      document.getElementById("wbFallbackSvg").style.display = "none";
+      document.getElementById("vaultEditHint").classList.remove("hidden");
     };
     reader.readAsDataURL(file);
   }
 
-  function renderVaultThumbs() {
-    if (!db) return;
-    const box = document.getElementById("vaultThumbs");
-    box.innerHTML = "";
-    db.transaction("photos", "readonly").objectStore("photos").getAll().onsuccess = e => {
-      (e.target.result || []).forEach(entry => {
-        const img = document.createElement("img");
-        img.src = entry.dataUrl;
-        img.className = "vault-thumb";
-        img.title = "Privates Foto laden";
-        img.onclick = () => openCustomPhoto(entry);
-        box.appendChild(img);
-      });
+  async function saveCustomVault() {
+    if (!customDraftItems.length) return;
+    const title = document.getElementById("vaultTitle").value.trim() || "Familien-Foto";
+    const db = await openVaultDB();
+    const tx = db.transaction("fotos", "readwrite");
+    tx.objectStore("fotos").add({ title, img: customImgData, items: customDraftItems });
+    tx.oncomplete = () => {
+      customEditMode = false;
+      document.getElementById("vaultEditHint").classList.add("hidden");
+      document.getElementById("saveCustomBtn").classList.add("hidden");
+      loadVaultList();
+      initWimmelbild({ img: customImgData, items: customDraftItems });
     };
   }
 
-  function openCustomPhoto(entry) {
-    isCustomPhoto = true;
-    currentVaultId = entry.id;
-    document.getElementById("wbImage").src = entry.dataUrl;
-    document.getElementById("editSpotsBtn").style.display = "inline-block";
-    activeWbItems = entry.spots || [];
-    wbFound = [];
-    wbErrors = 0;
-    editSpotsMode = activeWbItems.length === 0;
-    document.getElementById("wbMsg").style.color = "var(--gold)";
-    document.getElementById("wbMsg").textContent = editSpotsMode ? "📍 Klicke auf das Foto, um eigene Verstecke zu markieren!" : "";
-    renderWbStage();
-  }
-
-  function toggleSpotEditor() {
-    editSpotsMode = !editSpotsMode;
-    document.getElementById("editSpotsBtn").textContent = editSpotsMode ? "✅ Verstecke fertig & spielen" : "📍 Verstecke auf eigenem Foto setzen";
-    renderWbStage();
-  }
-
-  function saveCustomSpots() {
-    if (!db || !currentVaultId) return;
-    const store = db.transaction("photos", "readwrite").objectStore("photos");
-    store.get(currentVaultId).onsuccess = e => {
-      const rec = e.target.result;
-      if (rec) { rec.spots = activeWbItems; store.put(rec); }
+  async function loadVaultList() {
+    const db = await openVaultDB();
+    const tx = db.transaction("fotos", "readonly");
+    const req = tx.objectStore("fotos").getAll();
+    req.onsuccess = () => {
+      const list = document.getElementById("vaultList");
+      list.innerHTML = req.result.map(item =>
+        `<div class="vault-card">
+          <span>🖼️ <b>${item.title}</b> (${item.items.length})</span>
+          <button class="btn btn-green" style="padding:4px 8px; font-size:0.8rem;" onclick='playVaultItem(${item.id})'>Spielen</button>
+        </div>`
+      ).join("");
     };
   }
 
-  /* =========================================================
-     2. 10 UNTERSCHIEDE FINDEN (5 DETAILREICHE SZENEN)
-     ========================================================= */
+  async function playVaultItem(id) {
+    const db = await openVaultDB();
+    const tx = db.transaction("fotos", "readonly");
+    const req = tx.objectStore("fotos").get(id);
+    req.onsuccess = () => { if (req.result) initWimmelbild(req.result); };
+  }
+
+  /* --- 2. 10 UNTERSCHIEDE (MEHRSCHICHTIGE DETAIL-SZENEN) --- */
   const diffScenes = [
     {
-      name: "Piratenbucht & Schatzinsel",
-      bgTop: "#0ea5e9", bgBot: "#fde047", sea: "#0284c7",
-      diffs: [
-        { x: 75, y: 55, r: 24, drawOrig: c => { c.fillStyle="#facc15"; c.beginPath(); c.arc(75,55,22,0,7); c.fill(); }, drawFake: c => { c.fillStyle="#fb7185"; c.beginPath(); c.arc(75,55,22,0,7); c.fill(); } },
-        { x: 185, y: 48, r: 26, drawOrig: c => { c.fillStyle="#fff"; c.beginPath(); c.arc(175,48,14,0,7); c.arc(195,48,16,0,7); c.fill(); }, drawFake: c => {} },
-        { x: 145, y: 155, r: 28, drawOrig: c => { c.fillStyle="#dc2626"; c.fillRect(140,120,24,14); }, drawFake: c => { c.fillStyle="#22c55e"; c.fillRect(140,120,24,14); } },
-        { x: 115, y: 185, r: 22, drawOrig: c => { c.fillStyle="#fde047"; c.beginPath(); c.arc(115,185,6,0,7); c.fill(); }, drawFake: c => {} },
-        { x: 265, y: 165, r: 24, drawOrig: c => { c.fillStyle="#94a3b8"; c.beginPath(); c.arc(265,165,12,0,7); c.fill(); }, drawFake: c => { c.fillStyle="#94a3b8"; c.beginPath(); c.arc(265,165,12,0,7); c.fill(); c.fillStyle="#ef4444"; c.fillRect(262,148,14,8); } },
-        { x: 375, y: 120, r: 26, drawOrig: c => { c.fillStyle="#78350f"; c.beginPath(); c.arc(368,125,6,0,7); c.arc(382,125,6,0,7); c.fill(); }, drawFake: c => { c.fillStyle="#78350f"; c.beginPath(); c.arc(368,125,6,0,7); c.fill(); } },
-        { x: 410, y: 235, r: 26, drawOrig: c => { c.fillStyle="#b45309"; c.fillRect(395,222,32,22); c.fillStyle="#fbbf24"; c.fillRect(395,230,32,5); }, drawFake: c => { c.fillStyle="#b45309"; c.fillRect(395,222,32,22); c.fillStyle="#38bdf8"; c.fillRect(395,230,32,5); } },
-        { x: 335, y: 265, r: 22, drawOrig: c => { c.strokeStyle="#dc2626"; c.lineWidth=4; c.beginPath(); c.moveTo(327,257); c.lineTo(343,273); c.moveTo(343,257); c.lineTo(327,273); c.stroke(); }, drawFake: c => {} },
-        { x: 235, y: 245, r: 24, drawOrig: c => { c.fillStyle="#ef4444"; c.beginPath(); c.arc(235,245,9,0,7); c.fill(); }, drawFake: c => { c.fillStyle="#a855f7"; c.beginPath(); c.arc(235,245,9,0,7); c.fill(); } },
-        { x: 45, y: 255, r: 24, drawOrig: c => { c.fillStyle="#15803d"; c.fillRect(42,240,6,26); }, drawFake: c => { c.fillStyle="#15803d"; c.fillRect(42,240,6,26); c.fillStyle="#f43f5e"; c.beginPath(); c.arc(45,238,7,0,7); c.fill(); } }
+      // Szene 0: Weihnachtsmarkt & Winterdorf
+      spots: [
+        { x: 16, y: 17 }, // 1. Mond / Stern rechts-links
+        { x: 50, y: 18 }, // 2. Stern auf dem großen Tannenbaum
+        { x: 43, y: 46 }, // 3. Rote Christbaumkugel
+        { x: 56, y: 58 }, // 4. Blaue Geschenkbox unter Baum
+        { x: 20, y: 48 }, // 5. Marktdach-Streifenfarbe
+        { x: 22, y: 65 }, // 6. Lebkuchenherz am Stand
+        { x: 78, y: 45 }, // 7. Rauch aus Schornstein
+        { x: 76, y: 68 }, // 8. Fensterlicht in der Hütte
+        { x: 86, y: 78 }, // 9. Schneemann-Schal
+        { x: 35, y: 84 }  // 10. Schlitten-Kufe / Paket
       ],
-      drawBase: c => {
-        c.fillStyle="#0ea5e9"; c.fillRect(0,0,480,190);
-        c.fillStyle="#0284c7"; c.fillRect(0,155,480,55);
-        c.fillStyle="#fde047"; c.beginPath(); c.moveTo(0,210); Q=c.quadraticCurveTo(240,185,480,215); c.lineTo(480,320); c.lineTo(0,320); c.fill();
-        // Piratenschiff
-        c.fillStyle="#78350f"; c.beginPath(); c.moveTo(95,165); c.lineTo(195,165); c.lineTo(180,195); c.lineTo(110,195); c.fill();
-        c.fillStyle="#451a03"; c.fillRect(140,115,4,50);
-        c.fillStyle="#f8fafc"; c.beginPath(); c.moveTo(144,135); c.lineTo(182,150); c.lineTo(144,162); c.fill();
-        // Palme rechts
-        c.strokeStyle="#78350f"; c.lineWidth=10; c.beginPath(); c.moveTo(395,222); c.quadraticCurveTo(385,165,375,120); c.stroke();
-        c.fillStyle="#16a34a";
-        for(let a=0;a<5;a++){ c.beginPath(); c.ellipse(375+Math.cos(a*1.2)*26, 120+Math.sin(a*1.2)*14, 24, 7, a*1.2, 0, 7); c.fill(); }
-      }
+      render: (fake) => `
+        <svg viewBox="0 0 500 320">
+          <defs>
+            <linearGradient id="xSky${fake}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#090d24"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+            <linearGradient id="snowG${fake}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
+          </defs>
+          <rect width="500" height="320" fill="url(#xSky${fake})"/>
+          <!-- Sterne -->
+          <circle cx="45" cy="30" r="2" fill="#fff"/><circle cx="140" cy="25" r="2.2" fill="#fef08a"/><circle cx="340" cy="35" r="2" fill="#fff"/><circle cx="445" cy="28" r="2.5" fill="#fef08a"/>
+          <!-- Diff 1: Mondposition / Größe -->
+          <circle cx="${fake ? 95 : 80}" cy="54" r="${fake ? 13 : 18}" fill="#fef08a"/>
+          <!-- Hintergrund-Berge -->
+          <polygon points="0,210 110,115 230,210" fill="#1e293b"/>
+          <polygon points="180,210 320,105 460,210" fill="#334155"/>
+          <polygon points="85,136 110,115 135,136" fill="#e2e8f0"/>
+          <polygon points="292,126 320,105 348,126" fill="#e2e8f0"/>
+          <!-- Schneeboden -->
+          <path d="M0 205 Q250 188 500 205 L500 320 L0 320 Z" fill="url(#snowG${fake})"/>
+
+          <!-- Marktstand links -->
+          <rect x="45" y="168" width="110" height="65" fill="#78350f"/>
+          <rect x="40" y="138" width="120" height="24" rx="4" fill="${fake ? '#16a34a' : '#dc2626'}"/>
+          <!-- Diff 5: Marktdach-Zierleiste -->
+          <rect x="40" y="158" width="120" height="6" fill="#fbbf24"/>
+          <rect x="55" y="198" width="90" height="35" fill="#92400e"/>
+          <!-- Diff 6: Lebkuchenherz -->
+          <circle cx="110" cy="208" r="${fake ? 0 : 9}" fill="#b45309" stroke="#fef3c7" stroke-width="2"/>
+
+          <!-- Großer Weihnachtsbaum in der Mitte -->
+          <rect x="242" y="218" width="16" height="26" fill="#451a03"/>
+          <polygon points="250,65 195,140 305,140" fill="#15803d"/>
+          <polygon points="250,105 182,182 318,182" fill="#166534"/>
+          <polygon points="250,145 170,222 330,222" fill="#14532d"/>
+          <!-- Diff 2: Baumspitze Stern vs Kugel -->
+          ${fake ? '<circle cx="250" cy="58" r="9" fill="#ef4444"/>' : '<polygon points="250,44 254,55 266,55 256,62 260,73 250,66 240,73 244,62 234,55 246,55" fill="#fbbf24"/>'}
+          <!-- Lichterkette & Kugeln -->
+          <circle cx="235" cy="122" r="5" fill="#fbbf24"/><circle cx="268" cy="130" r="5" fill="#38bdf8"/>
+          <!-- Diff 3: Rote Kugel fehlt/verschoben -->
+          <circle cx="215" cy="150" r="${fake ? 0 : 6}" fill="#ef4444"/>
+          <circle cx="282" cy="165" r="5" fill="#f472b6"/><circle cx="205" cy="200" r="6" fill="#fbbf24"/><circle cx="290" cy="204" r="6" fill="#38bdf8"/>
+          <!-- Diff 4: Geschenke unter dem Baum -->
+          <rect x="210" y="224" width="22" height="18" fill="#dc2626"/>
+          <rect x="270" y="222" width="24" height="20" fill="${fake ? '#a855f7' : '#0284c7'}"/>
+
+          <!-- Holzhütte rechts -->
+          <rect x="345" y="165" width="95" height="68" fill="#5c2d16"/>
+          <polygon points="338,165 392,122 448,165" fill="#991b1b"/>
+          <rect x="405" y="125" width="12" height="22" fill="#475569"/>
+          <!-- Diff 7: Rauchwolken -->
+          ${fake ? '' : '<circle cx="411" cy="112" r="6" fill="#cbd5e1" opacity="0.7"/><circle cx="418" cy="99" r="8" fill="#cbd5e1" opacity="0.5"/>'}
+          <!-- Diff 8: Fenster beleuchtet vs dunkel -->
+          <rect x="362" y="185" width="24" height="22" rx="3" fill="${fake ? '#1e293b' : '#fef08a'}" stroke="#451a03" stroke-width="2"/>
+          <rect x="402" y="185" width="20" height="48" fill="#451a03"/>
+
+          <!-- Schneemann rechts vorne -->
+          <circle cx="430" cy="268" r="18" fill="#fff" stroke="#cbd5e1"/>
+          <circle cx="430" cy="242" r="13" fill="#fff" stroke="#cbd5e1"/>
+          <circle cx="430" cy="222" r="9" fill="#fff" stroke="#cbd5e1"/>
+          <!-- Diff 9: Schal-Farbe -->
+          <rect x="421" y="230" width="18" height="5" rx="2" fill="${fake ? '#22c55e' : '#ef4444'}"/>
+          <polygon points="430,222 441,224 430,226" fill="#f97316"/>
+
+          <!-- Diff 10: Schlitten im Vordergrund -->
+          <path d="M145 275 L205 275 Q215 275 215 265" fill="none" stroke="#92400e" stroke-width="4"/>
+          <rect x="150" y="262" width="50" height="8" fill="#b45309"/>
+          ${fake ? '<circle cx="175" cy="254" r="8" fill="#ef4444"/>' : ''}
+        </svg>`
     },
     {
-      name: "Ritterburg & Feuerdrache",
-      bgTop: "#1e1b4b", bgBot: "#14532d",
-      diffs: [
-        { x: 65, y: 55, r: 24, drawOrig: c => { c.fillStyle="#fef08a"; c.beginPath(); c.arc(65,55,20,0,7); c.fill(); }, drawFake: c => { c.fillStyle="#38bdf8"; c.beginPath(); c.arc(65,55,20,0,7); c.fill(); } },
-        { x: 155, y: 72, r: 22, drawOrig: c => { c.fillStyle="#dc2626"; c.fillRect(150,55,22,12); }, drawFake: c => { c.fillStyle="#facc15"; c.fillRect(150,55,22,12); } },
-        { x: 265, y: 72, r: 22, drawOrig: c => { c.fillStyle="#dc2626"; c.fillRect(260,55,22,12); }, drawFake: c => {} },
-        { x: 205, y: 145, r: 22, drawOrig: c => { c.fillStyle="#fbbf24"; c.fillRect(198,136,14,18); }, drawFake: c => { c.fillStyle="#0f172a"; c.fillRect(198,136,14,18); } },
-        { x: 205, y: 215, r: 26, drawOrig: c => { c.fillStyle="#78350f"; c.beginPath(); c.arc(205,225,18,Math.PI,0); c.fillRect(187,225,36,20); c.fill(); }, drawFake: c => { c.fillStyle="#94a3b8"; c.beginPath(); c.arc(205,225,18,Math.PI,0); c.fillRect(187,225,36,20); c.fill(); } },
-        { x: 375, y: 95, r: 28, drawOrig: c => { c.fillStyle="#16a34a"; c.beginPath(); c.ellipse(380,95,26,14,0,0,7); c.fill(); }, drawFake: c => { c.fillStyle="#9333ea"; c.beginPath(); c.ellipse(380,95,26,14,0,0,7); c.fill(); } },
-        { x: 335, y: 100, r: 24, drawOrig: c => { c.fillStyle="#f97316"; c.beginPath(); c.moveTo(354,95); c.lineTo(324,88); c.lineTo(328,104); c.fill(); }, drawFake: c => {} },
-        { x: 95, y: 255, r: 22, drawOrig: c => { c.fillStyle="#cbd5e1"; c.fillRect(92,235,6,28); c.fillStyle="#fbbf24"; c.fillRect(85,244,20,4); }, drawFake: c => {} },
-        { x: 315, y: 260, r: 24, drawOrig: c => { c.fillStyle="#ef4444"; c.beginPath(); c.arc(315,255,12,Math.PI,0); c.fill(); c.fillStyle="#fff"; c.fillRect(312,255,6,12); }, drawFake: c => { c.fillStyle="#3b82f6"; c.beginPath(); c.arc(315,255,12,Math.PI,0); c.fill(); c.fillStyle="#fff"; c.fillRect(312,255,6,12); } },
-        { x: 430, y: 250, r: 24, drawOrig: c => { c.fillStyle="#64748b"; c.beginPath(); c.arc(430,255,14,0,7); c.fill(); }, drawFake: c => { c.fillStyle="#64748b"; c.beginPath(); c.arc(430,255,14,0,7); c.fill(); c.fillStyle="#fbbf24"; c.beginPath(); c.arc(430,238,6,0,7); c.fill(); } }
+      // Szene 1: Mittelalterliche Ritterburg
+      spots: [
+        { x: 82, y: 18 }, // 1. Sonne / Wolke
+        { x: 25, y: 20 }, // 2. Linke Turmfahne
+        { x: 50, y: 15 }, // 3. Mittlere Fahne
+        { x: 37, y: 45 }, // 4. Burgfenster
+        { x: 50, y: 66 }, // 5. Fallgitter / Burgtor
+        { x: 75, y: 36 }, // 6. Drache am Himmel
+        { x: 18, y: 74 }, // 7. Ritter-Schild
+        { x: 66, y: 76 }, // 8. Schatzfass
+        { x: 34, y: 86 }, // 9. Stein am Fluss
+        { x: 84, y: 84 }  // 10. Tanne rechts
       ],
-      drawBase: c => {
-        c.fillStyle="#1e1b4b"; c.fillRect(0,0,480,220);
-        c.fillStyle="#15803d"; c.fillRect(0,220,480,100);
-        // Burg
-        c.fillStyle="#64748b"; c.fillRect(135,115,140,130);
-        c.fillRect(125,85,35,160); c.fillRect(250,85,35,160);
-        c.fillStyle="#dc2626";
-        c.beginPath(); c.moveTo(122,85); c.lineTo(142,58); c.lineTo(163,85); c.fill();
-        c.beginPath(); c.moveTo(247,85); c.lineTo(267,58); c.lineTo(288,85); c.fill();
-      }
+      render: (fake) => `
+        <svg viewBox="0 0 500 320">
+          <defs>
+            <linearGradient id="cSky${fake}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient>
+          </defs>
+          <rect width="500" height="320" fill="url(#cSky${fake})"/>
+          <!-- Diff 1: Sonne -->
+          <circle cx="415" cy="52" r="${fake ? 14 : 22}" fill="#fde047"/>
+          <!-- Wiese & Burggraben -->
+          <rect x="0" y="215" width="500" height="105" fill="#15803d"/>
+          <path d="M130 320 Q180 265 155 215 L195 215 Q220 265 180 320 Z" fill="#0ea5e9"/>
+          <!-- Diff 9: Stein am Ufer -->
+          ${fake ? '' : '<ellipse cx="168" cy="276" rx="12" ry="7" fill="#64748b"/>'}
+
+          <!-- Burgmauer & Türme -->
+          <rect x="110" y="105" width="38" height="115" fill="#64748b" stroke="#334155" stroke-width="2"/>
+          <polygon points="105,105 129,70 153,105" fill="#dc2626"/>
+          <!-- Diff 2: Fahne links -->
+          <polygon points="129,52 152,58 129,65" fill="${fake ? '#facc15' : '#2563eb'}"/>
+
+          <rect x="148" y="130" width="204" height="90" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+          <rect x="222" y="88" width="56" height="132" fill="#64748b" stroke="#334155" stroke-width="2"/>
+          <polygon points="216,88 250,48 284,88" fill="#b91c1c"/>
+          <!-- Diff 3: Hauptfahne -->
+          ${fake ? '' : '<polygon points="250,30 278,38 250,46" fill="#fbbf24"/>'}
+
+          <rect x="352" y="105" width="38" height="115" fill="#64748b" stroke="#334155" stroke-width="2"/>
+          <polygon points="347,105 371,70 395,105" fill="#dc2626"/>
+
+          <!-- Diff 4: Burgfenster -->
+          <rect x="176" y="146" width="16" height="22" rx="8" fill="${fake ? '#fef08a' : '#1e293b'}"/>
+          <rect x="308" y="146" width="16" height="22" rx="8" fill="#1e293b"/>
+
+          <!-- Diff 5: Burgtor offen vs Fallgitter -->
+          <path d="M232 220 L232 182 Q250 168 268 182 L268 220 Z" fill="${fake ? '#451a03' : '#0f172a'}"/>
+
+          <!-- Diff 6: Drache rechts oben -->
+          <g transform="translate(365,105)">
+            <ellipse cx="15" cy="12" rx="16" ry="7" fill="${fake ? '#9333ea' : '#16a34a'}"/>
+            <polygon points="8,8 18,-6 24,8" fill="#22c55e"/>
+            <circle cx="32" cy="9" r="5" fill="#16a34a"/>
+          </g>
+
+          <!-- Diff 7: Ritter links -->
+          <circle cx="88" cy="222" r="8" fill="#cbd5e1"/>
+          <rect x="80" y="230" width="16" height="24" fill="#475569"/>
+          <ellipse cx="95" cy="242" rx="7" ry="10" fill="${fake ? '#ef4444' : '#fbbf24'}"/>
+
+          <!-- Diff 8: Holzfass rechts -->
+          ${fake ? '' : '<rect x="322" y="232" width="20" height="24" rx="4" fill="#92400e" stroke="#451a03" stroke-width="2"/>'}
+
+          <!-- Diff 10: Tanne rechts vorne -->
+          <polygon points="425,215 402,275 448,275" fill="${fake ? '#15803d' : '#065f46'}"/>
+          ${fake ? '<circle cx="425" cy="252" r="6" fill="#ef4444"/>' : ''}
+        </svg>`
     },
     {
-      name: "Tiefsee & Gelbes U-Boot",
-      bgTop: "#0369a1", bgBot: "#0f172a",
-      diffs: [
-        { x: 185, y: 145, r: 30, drawOrig: c => { c.fillStyle="#facc15"; c.beginPath(); c.ellipse(185,145,55,26,0,0,7); c.fill(); }, drawFake: c => { c.fillStyle="#fb923c"; c.beginPath(); c.ellipse(185,145,55,26,0,0,7); c.fill(); } },
-        { x: 165, y: 145, r: 20, drawOrig: c => { c.fillStyle="#38bdf8"; c.beginPath(); c.arc(165,145,8,0,7); c.fill(); }, drawFake: c => { c.fillStyle="#f43f5e"; c.beginPath(); c.arc(165,145,8,0,7); c.fill(); } },
-        { x: 185, y: 112, r: 22, drawOrig: c => { c.fillStyle="#facc15"; c.fillRect(181,100,8,20); }, drawFake: c => {} },
-        { x: 345, y: 85, r: 24, drawOrig: c => { c.fillStyle="#f472b6"; c.beginPath(); c.ellipse(345,85,18,10,0,0,7); c.fill(); }, drawFake: c => { c.fillStyle="#4ade80"; c.beginPath(); c.ellipse(345,85,18,10,0,0,7); c.fill(); } },
-        { x: 85, y: 75, r: 22, drawOrig: c => { c.strokeStyle="#bae6fd"; c.lineWidth=2; c.beginPath(); c.arc(85,75,8,0,7); c.stroke(); }, drawFake: c => {} },
-        { x: 395, y: 195, r: 26, drawOrig: c => { c.fillStyle="#a855f7"; c.beginPath(); c.arc(395,190,16,Math.PI,0); c.fill(); }, drawFake: c => { c.fillStyle="#ef4444"; c.beginPath(); c.arc(395,190,16,Math.PI,0); c.fill(); } },
-        { x: 75, y: 265, r: 24, drawOrig: c => { c.fillStyle="#22c55e"; c.fillRect(72,225,8,55); }, drawFake: c => { c.fillStyle="#22c55e"; c.fillRect(72,225,8,55); c.fillRect(86,235,8,45); } },
-        { x: 245, y: 275, r: 24, drawOrig: c => { c.fillStyle="#fb7185"; c.beginPath(); c.arc(245,275,11,0,7); c.fill(); }, drawFake: c => { c.fillStyle="#facc15"; c.beginPath(); c.arc(245,275,11,0,7); c.fill(); } },
-        { x: 340, y: 270, r: 24, drawOrig: c => { c.fillStyle="#78350f"; c.fillRect(325,258,30,20); }, drawFake: c => {} },
-        { x: 435, y: 265, r: 24, drawOrig: c => { c.fillStyle="#f8fafc"; c.beginPath(); c.arc(435,272,10,0,7); c.fill(); }, drawFake: c => { c.fillStyle="#38bdf8"; c.beginPath(); c.arc(435,272,10,0,7); c.fill(); } }
+      // Szene 2: Tiefsee-Korallenriff
+      spots: [
+        { x: 24, y: 24 }, // 1. Gelbes U-Boot Bullauge
+        { x: 38, y: 18 }, // 2. Periskop
+        { x: 74, y: 26 }, // 3. Qualle oben rechts
+        { x: 52, y: 46 }, // 4. Clownfisch Streifen
+        { x: 18, y: 58 }, // 5. Seepferdchen
+        { x: 84, y: 60 }, // 6. Kugelfisch
+        { x: 30, y: 82 }, // 7. Schatztruhe Perle
+        { x: 54, y: 84 }, // 8. Seestern
+        { x: 72, y: 82 }, // 9. Muschel
+        { x: 14, y: 84 }  // 10. Rote Koralle
       ],
-      drawBase: c => {
-        const g = c.createLinearGradient(0,0,0,320); g.addColorStop(0,"#0284c7"); g.addColorStop(1,"#0f172a");
-        c.fillStyle=g; c.fillRect(0,0,480,320);
-        c.fillStyle="#eab308"; c.fillRect(0,275,480,45);
-        c.fillStyle="#38bdf8"; c.beginPath(); c.arc(195,145,8,0,7); c.arc(220,145,8,0,7); c.fill();
-      }
+      render: (fake) => `
+        <svg viewBox="0 0 500 320">
+          <defs>
+            <linearGradient id="deepSea${fake}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#082f49"/></linearGradient>
+          </defs>
+          <rect width="500" height="320" fill="url(#deepSea${fake})"/>
+          <!-- Meeresboden -->
+          <path d="M0 265 Q250 245 500 265 L500 320 L0 320 Z" fill="#eab308"/>
+
+          <!-- Gelbes U-Boot -->
+          <g transform="translate(80,55)">
+            <ellipse cx="55" cy="28" rx="48" ry="20" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+            <!-- Diff 2: Periskop Höhe -->
+            <path d="M55 8 L55 ${fake ? 0 : -10} L68 ${fake ? 0 : -10}" fill="none" stroke="#eab308" stroke-width="5"/>
+            <circle cx="38" cy="28" r="6" fill="#38bdf8"/>
+            <!-- Diff 1: Zweites Bullauge -->
+            <circle cx="62" cy="28" r="${fake ? 0 : 6}" fill="#38bdf8"/>
+            <circle cx="84" cy="28" r="6" fill="#38bdf8"/>
+          </g>
+
+          <!-- Diff 3: Qualle oben rechts -->
+          <g transform="translate(355,65)">
+            <path d="M0 18 Q18 -8 36 18 Z" fill="${fake ? '#38bdf8' : '#f472b6'}"/>
+            <line x1="8" y1="18" x2="6" y2="38" stroke="#fbcfe8" stroke-width="2"/>
+            <line x1="18" y1="18" x2="18" y2="42" stroke="#fbcfe8" stroke-width="2"/>
+            <line x1="28" y1="18" x2="30" y2="38" stroke="#fbcfe8" stroke-width="2"/>
+          </g>
+
+          <!-- Diff 4: Clownfisch Mitte -->
+          <g transform="translate(245,135)">
+            <ellipse cx="20" cy="14" rx="20" ry="11" fill="#f97316"/>
+            <polygon points="0,14 -12,5 -12,23" fill="#f97316"/>
+            <rect x="14" y="4" width="5" height="20" fill="#fff"/>
+            ${fake ? '' : '<rect x="26" y="6" width="4" height="16" fill="#fff"/>'}
+          </g>
+
+          <!-- Diff 5: Seepferdchen links -->
+          <path d="M88 165 Q98 155 92 175 Q84 190 95 202" fill="none" stroke="${fake ? '#a855f7' : '#fb923c'}" stroke-width="6" stroke-linecap="round"/>
+
+          <!-- Diff 6: Kugelfisch rechts -->
+          <circle cx="420" cy="190" r="${fake ? 12 : 18}" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+          <circle cx="426" cy="186" r="2.5" fill="#0f172a"/>
+
+          <!-- Diff 10: Rote Koralle links unten -->
+          <path d="M68 275 L68 242 M68 258 L55 245 M68 254 L82 242" stroke="${fake ? '#22c55e' : '#ef4444'}" stroke-width="6" stroke-linecap="round"/>
+
+          <!-- Diff 7: Schatztruhe -->
+          <rect x="130" y="245" width="44" height="28" rx="4" fill="#92400e"/>
+          <rect x="147" y="253" width="10" height="10" fill="${fake ? '#38bdf8' : '#fbbf24'}"/>
+
+          <!-- Diff 8: Seestern -->
+          ${fake ? '' : '<polygon points="270,255 274,266 286,266 276,273 280,284 270,277 260,284 264,273 254,266 266,266" fill="#fb7185"/>'}
+
+          <!-- Diff 9: Muschel rechts unten -->
+          <ellipse cx="362" cy="266" rx="16" ry="11" fill="#e2e8f0"/>
+          ${fake ? '<circle cx="362" cy="266" r="5" fill="#38bdf8"/>' : ''}
+        </svg>`
     }
   ];
 
-  let diffIdx = 0, diffFound = [], diffErrors = 0;
+  let currentDiffScene = 0, foundDiffs = [], diffErrors = 0;
 
-  function renderDiffScene() {
-    const sc = diffScenes[diffIdx % diffScenes.length];
-    diffFound = [];
+  function initDiffGame() {
+    currentDiffScene = Number(document.getElementById("diffSceneSelect").value || 0);
+    foundDiffs = [];
     diffErrors = 0;
-    document.getElementById("diffSceneBadge").textContent = `Szene ${(diffIdx % diffScenes.length) + 1} / ${diffScenes.length}: ${sc.name}`;
-    document.getElementById("diffMsg").textContent = "";
-    drawBothDiffCanvases();
-    updateDiffBadges();
+    document.getElementById("diffFound").textContent = "0";
+    document.getElementById("diffErrors").textContent = "0";
+    const fakeBox = document.getElementById("diffFakeBox");
+    fakeBox.querySelectorAll(".diff-circle, .wb-hint-ring, .wb-miss").forEach(el => el.remove());
+
+    document.getElementById("diffOrigMount").innerHTML = diffScenes[currentDiffScene].render(0);
+    document.getElementById("diffFakeMount").innerHTML = diffScenes[currentDiffScene].render(1);
   }
 
-  function drawBothDiffCanvases() {
-    const sc = diffScenes[diffIdx % diffScenes.length];
-    const cOrig = document.getElementById("canvasOrig").getContext("2d");
-    const cFake = document.getElementById("canvasFake").getContext("2d");
-    cOrig.clearRect(0, 0, 480, 320);
-    cFake.clearRect(0, 0, 480, 320);
-    sc.drawBase(cOrig);
-    sc.drawBase(cFake);
-    sc.diffs.forEach((d, idx) => {
-      d.drawOrig(cOrig);
-      d.drawFake(cFake);
-      if (diffFound.includes(idx)) {
-        [cOrig, cFake].forEach(ctx => {
-          ctx.strokeStyle = "#22c55e";
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.stroke();
-        });
-      }
+  function handleDiffClick(e) {
+    if (diffErrors >= 5 || foundDiffs.length >= 10) return;
+    const box = document.getElementById("diffFakeBox");
+    const rect = box.getBoundingClientRect();
+    const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+    const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+
+    const spots = diffScenes[currentDiffScene].spots;
+    let hit = -1;
+    spots.forEach((sp, idx) => {
+      if (!foundDiffs.includes(idx) && Math.hypot(sp.x - xPct, sp.y - yPct) <= 7.5) hit = idx;
     });
-  }
 
-  function updateDiffBadges() {
-    document.getElementById("diffFoundBadge").textContent = `Unterschiede: ${diffFound.length} / 10`;
-    document.getElementById("diffErrBadge").textContent = `⚠️ Fehlklicks: ${diffErrors} / 5`;
-  }
-
-  document.getElementById("canvasFake").addEventListener("click", e => {
-    const rect = e.target.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 480;
-    const y = ((e.clientY - rect.top) / rect.height) * 320;
-    const sc = diffScenes[diffIdx % diffScenes.length];
-    const hitIdx = sc.diffs.findIndex((d, idx) => !diffFound.includes(idx) && Math.hypot(d.x - x, d.y - y) <= d.r + 8);
-    if (hitIdx !== -1) {
-      diffFound.push(hitIdx);
-      drawBothDiffCanvases();
-      updateDiffBadges();
-      if (diffFound.length === sc.diffs.length) {
-        document.getElementById("diffMsg").style.color = "var(--green)";
-        document.getElementById("diffMsg").textContent = "🎉 Alle 10 Unterschiede enttarnt! +75 Punkte!";
-        addPoints(75);
+    if (hit !== -1) {
+      foundDiffs.push(hit);
+      addMarker(box, spots[hit].x, spots[hit].y, "diff-circle");
+      document.getElementById("diffFound").textContent = foundDiffs.length;
+      if (foundDiffs.length === 10) {
+        addPoints(80);
+        setTimeout(() => alert("🏆 Genial! Alle 10 Unterschiede gefunden (+80 Punkte)!"), 200);
       }
     } else {
       diffErrors++;
-      updateDiffBadges();
-      if (diffErrors >= 5) {
-        document.getElementById("diffMsg").style.color = "var(--red)";
-        document.getElementById("diffMsg").textContent = "❌ Zu viele Fehlklicks! Szene wird neu geladen...";
-        setTimeout(renderDiffScene, 1500);
-      }
+      document.getElementById("diffErrors").textContent = diffErrors;
+      const miss = document.createElement("div");
+      miss.className = "wb-miss";
+      miss.style.left = xPct + "%";
+      miss.style.top = yPct + "%";
+      miss.textContent = "✖";
+      box.appendChild(miss);
+      setTimeout(() => miss.remove(), 800);
+      if (diffErrors >= 5) setTimeout(() => alert("💥 5 Fehlklicks! Starte die Szene neu."), 150);
     }
-  });
-
-  function useDiffHint() {
-    let wallet = JSON.parse(localStorage.getItem("msw_wallet") || '{"coins":0,"tips":0,"lives":0}');
-    if ((wallet.tips || 0) <= 0) { alert("Keine Shop-Tipps mehr übrig!"); return; }
-    const sc = diffScenes[diffIdx % diffScenes.length];
-    const nextIdx = sc.diffs.findIndex((_, i) => !diffFound.includes(i));
-    if (nextIdx === -1) return;
-    wallet.tips--;
-    localStorage.setItem("msw_wallet", JSON.stringify(wallet));
-    updateHeader();
-    diffFound.push(nextIdx);
-    drawBothDiffCanvases();
-    updateDiffBadges();
   }
 
-  function nextDiffScene() { diffIdx++; renderDiffScene(); }
+  function useDiffHint() {
+    if (getTips() <= 0) { alert("Keine Shop-Tipps mehr übrig!"); return; }
+    const spots = diffScenes[currentDiffScene].spots;
+    const rem = spots.map((_, i) => i).filter(i => !foundDiffs.includes(i));
+    if (!rem.length) return;
+    setTips(getTips() - 1);
+    const sp = spots[rem[0]];
+    addMarker(document.getElementById("diffFakeBox"), sp.x, sp.y, "wb-hint-ring");
+  }
 
-  updateHeader();
-  loadStandardScene();
-  renderDiffScene();
+  initWimmelbild();
 </script>
 </body>
 </html>
